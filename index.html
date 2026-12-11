@@ -2801,4 +2801,1482 @@
           const mKey = String(m.id);
           if (!scheduleData[key][mKey]) scheduleData[key][mKey] = {};
           for (let d = 1; d <= daysInMonth; d++) {
-            if (isWeekend(year, month, d) && scheduleData[key][m
+            if (isWeekend(year, month, d) && scheduleData[key][mKey][d] === undefined) {
+              scheduleData[key][mKey][d] = 'BLOQ';
+              changed = true;
+            }
+          }
+        }
+      });
+
+      if (changed) {
+        saveScheduleStorage();
+      }
+    }
+
+    function getCellPresentation(val, rowRole = 'NORMAL', shiftMap = null) {
+      const v = (val || '').trim();
+      if (!v) {
+        const emptyCss = rowRole === 'EXPEDIENTE'
+          ? 'row-expediente-cell-empty'
+          : rowRole === 'SUPERVISOR'
+            ? 'row-supervisor-cell-empty'
+            : 'cell-SVC';
+        return {
+          css: emptyCss,
+          text: ''
+        };
+      }
+      const up = v.toUpperCase();
+      if (up === 'F') return { css: 'cell-F', text: '' };
+      if (up === 'V') return { css: 'cell-V', text: '' };
+      if (up === 'X') return { css: 'cell-X', text: '' };
+      if (up === 'A') return { css: 'cell-A', text: 'A' };
+      if (up === 'BLOQ') return { css: 'cell-BLOQ', text: '' };
+      if (up === 'DISP') return { css: 'cell-DISP', text: '' };
+      if (up === 'INAT') return { css: 'cell-INAT', text: '' };
+
+      if (shiftMap && shiftMap.has(up) && shiftMap.get(up).type === 'ATIVIDADE') {
+        return { css: 'cell-ATIVIDADE font-bold', text: v };
+      }
+
+      return { css: 'cell-SVC font-bold', text: v };
+    }
+
+    function getDefaultMemberCHP(member) {
+      if (!member) return '155:00';
+      const funcaoUp = (member.funcao || '').toUpperCase();
+      const chtUp = (member.cht || '').toUpperCase();
+      if (funcaoUp.includes('ESCALANTE')) return '125:00';
+      if (chtUp === 'SUPERVISOR' || SUPERVISOR_GROUP_IDS.includes(member.id)) return '135:00';
+      if (chtUp === 'INSTRUTOR') return '145:00';
+      return '155:00';
+    }
+
+    function getEffectiveMemberCHP(key, member) {
+      const mKey = String(member.id);
+      if (chpData[key] && chpData[key][mKey] !== undefined) {
+        return chpData[key][mKey];
+      }
+      return getDefaultMemberCHP(member);
+    }
+
+    function computeMemberStats(memberDays, daysInMonth, shiftMap) {
+      let svc = 0;
+      let totalMinutes = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const val = (memberDays[d] || '').trim().toUpperCase();
+        if (val && shiftMap.has(val)) {
+          svc++;
+          totalMinutes += getShiftMinutes(shiftMap.get(val));
+        }
+      }
+      return { svc, totalMinutes };
+    }
+
+    function renderMatrixSectionBlock({ sectionTitle, members, key, daysInMonth, subtitle }) {
+      const shiftMap = getShiftMap();
+      const isTypeMode = activeBrush === 'TYPE';
+
+      let html = `
+        <tr class="bg-[#08222d] text-white">
+          <td class="sticky-col-left bg-[#08222d] px-2 sm:px-3 py-2 text-center font-sans font-bold text-[11px] sm:text-sm tracking-wide uppercase border-r-2 border-slate-600">
+            ${sectionTitle}
+          </td>
+          <td colspan="${daysInMonth + 3}" class="bg-[#092734] px-3 py-1.5 text-left font-sans text-[11px] text-slate-300">
+            <i class="fa-solid fa-pen-to-square text-emerald-400 mr-1.5"></i>${subtitle}
+          </td>
+        </tr>
+      `;
+
+      if (members.length === 0) {
+        html += `
+          <tr>
+            <td colspan="${daysInMonth + 4}" class="bg-[#0b2a36] text-slate-400 py-4 text-xs font-sans">
+              Nenhum ATCO enquadrado neste grupo. Adicione ou edite militares na aba <strong>ATCOs</strong>.
+            </td>
+          </tr>
+        `;
+      }
+
+      members.forEach((m, rowIndex) => {
+        const mKey = String(m.id);
+        if (!scheduleData[key][mKey]) scheduleData[key][mKey] = {};
+        const memberDays = scheduleData[key][mKey];
+        const stats = computeMemberStats(memberDays, daysInMonth, shiftMap);
+        const chpVal = getEffectiveMemberCHP(key, m);
+        const isExpediente = m.regime === 'EXPEDIENTE';
+        const isSupervisor = m.cht === 'SUPERVISOR' || SUPERVISOR_GROUP_IDS.includes(m.id);
+        const rowRole = isExpediente ? 'EXPEDIENTE' : isSupervisor ? 'SUPERVISOR' : 'NORMAL';
+
+        const nameTdClass = isExpediente
+          ? 'sticky-col-left row-expediente-name font-sans font-semibold text-[11px] sm:text-xs px-2 sm:px-2.5 py-1.5 text-left sm:text-center whitespace-nowrap transition-colors border-r-2 border-slate-600'
+          : isSupervisor
+            ? 'sticky-col-left row-supervisor-name font-sans font-semibold text-[11px] sm:text-xs px-2 sm:px-2.5 py-1.5 text-left sm:text-center whitespace-nowrap transition-colors border-r-2 border-slate-600'
+            : 'sticky-col-left bg-[#0b2a36] group-hover:bg-[#113b4c] text-white font-sans font-semibold text-[11px] sm:text-xs px-2 sm:px-2.5 py-1.5 text-left sm:text-center whitespace-nowrap transition-colors border-r-2 border-slate-600';
+
+        const statTdClass = isExpediente
+          ? 'row-expediente-stat font-bold text-xs px-2 py-1'
+          : isSupervisor
+            ? 'row-supervisor-stat font-bold text-xs px-2 py-1'
+            : 'bg-[#0b2a36] text-white font-bold text-xs px-2 py-1';
+
+        const chpTdClass = isExpediente
+          ? 'row-expediente-stat hover:brightness-125'
+          : isSupervisor
+            ? 'row-supervisor-stat hover:brightness-125'
+            : 'bg-[#0b2a36] hover:bg-[#144356] text-slate-200';
+
+        html += `
+          <tr class="group" data-member-row="${m.id}">
+            <td class="${nameTdClass}" title="CHT: ${m.cht} • Regime: ${m.regime}">
+              <div class="flex items-center justify-between sm:justify-center gap-1">
+                <span>${m.pg} ${m.nomeGuerra}</span>${isExpediente ? '<span class="text-[9px] font-mono px-1 rounded bg-purple-900/80 text-purple-200 border border-purple-400/40">EXP</span>' : ''}
+              </div>
+            </td>
+        `;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const rawVal = memberDays[d] || '';
+          const upVal = rawVal.toUpperCase();
+          const pres = getCellPresentation(rawVal, rowRole, shiftMap);
+          const cellKey = `${m.id}:${d}`;
+          const isSelectedClass = selectedCells.has(cellKey) ? 'cell-selected' : '';
+
+          if (isTypeMode) {
+            const isColorOnlyStatus = (upVal === 'DISP' || upVal === 'INAT' || upVal === 'BLOQ');
+            const displayInputVal = isColorOnlyStatus ? '' : rawVal;
+            html += `
+              <td class="day-col h-7 sm:h-7 min-w-[26px] sm:min-w-[32px] p-0 transition-colors ${pres.css} ${isSelectedClass}" data-cell-td="${cellKey}">
+                <input
+                  type="text"
+                  maxlength="5"
+                  value="${displayInputVal}"
+                  data-m="${m.id}"
+                  data-d="${d}"
+                  data-raw-val="${rawVal}"
+                  data-row="${rowIndex}"
+                  onmousedown="handleTypeInputMouseDown(event, ${m.id},${d})"
+                  onchange="handleDirectInputCommit(this)"
+                  onkeydown="handleDirectInputKeydown(event, this)"
+                  onfocus="this.select()"
+                  title="${m.pg}${m.nomeGuerra} • Dia ${String(d).padStart(2, '0')} (${rawVal || 'Vazio'})"
+                  class="direct-cell-input"
+                />
+              </td>
+            `;
+          } else {
+            html += `
+              <td
+                data-cell-td="${cellKey}"
+                onmousedown="handleCellMouseDown(event, ${m.id},${d})"
+                onmouseenter="handleCellMouseEnter(${m.id},${d})"
+                ondblclick="openCellModal(${m.id},${d})"
+                title="${m.pg}${m.nomeGuerra} • Dia ${String(d).padStart(2, '0')} (${rawVal || 'Vazio'})"
+                class="day-col h-8 sm:h-7 min-w-[26px] sm:min-w-[30px] cursor-pointer hover:brightness-90 text-[11px] select-none transition-colors ${pres.css}${isSelectedClass}">
+                ${pres.text}
+              </td>
+            `;
+          }
+        }
+
+        const chtFormatted = formatMinutesToHHMM(stats.totalMinutes);
+
+        html += `
+            <td id="stat-svc-${m.id}" class="stat-col ${statTdClass}">${stats.svc}</td>
+            <td onclick="editMemberCHP(${m.id})" title="Padrão: ${getDefaultMemberCHP(m)} • Toque para editar C.H.P (HH:MM)" class="stat-col ${chpTdClass} font-semibold text-xs px-2 py-1 cursor-pointer transition">${chpVal}</td>
+            <td id="stat-cht-${m.id}" class="stat-col ${statTdClass}">${chtFormatted}</td>
+          </tr>
+        `;
+      });
+
+      return html;
+    }
+
+    function renderUnifiedCountsFooter({ key, daysInMonth }) {
+      const shiftMap = getShiftMap();
+      const supervisorCodes = ['MS', 'TS', 'RS'];
+      const otherCodes = ['M1', 'M2', 'R1', 'R2', 'T1', 'T2', 'P'];
+      const allTrackedCodes = [...supervisorCodes, ...otherCodes];
+
+      const dailyCounts = {};
+      allTrackedCodes.forEach(code => {
+        dailyCounts[code] = Array(daysInMonth + 1).fill(0);
+      });
+
+      personnelList.forEach(m => {
+        const memberDays = scheduleData[key]?.[String(m.id)] || {};
+        for (let d = 1; d <= daysInMonth; d++) {
+          const upVal = (memberDays[d] || '').trim().toUpperCase();
+          if (!upVal) continue;
+          const def = shiftMap.get(upVal);
+          if (!def || def.type !== 'TURNO') continue;
+
+          if (upVal === 'MSP') {
+            dailyCounts['MS'][d]++;
+            dailyCounts['P'][d]++;
+          } else if (upVal === 'M1P') {
+            dailyCounts['M1'][d]++;
+            dailyCounts['P'][d]++;
+          } else if (upVal === 'M2P') {
+            dailyCounts['M2'][d]++;
+            dailyCounts['P'][d]++;
+          } else if (dailyCounts[upVal]) {
+            dailyCounts[upVal][d]++;
+          } else if (def.group === 'MS') {
+            dailyCounts['MS'][d]++;
+          } else if (def.group === 'TS') {
+            dailyCounts['TS'][d]++;
+          } else if (def.group === 'RS') {
+            dailyCounts['RS'][d]++;
+          } else if (def.group === 'M+P') {
+            dailyCounts['MS'][d]++;
+            dailyCounts['P'][d]++;
+          }
+        }
+      });
+
+      const rows = [
+        ...supervisorCodes.map(code => ({ label: code, group: 'SUP', arr: dailyCounts[code] })),
+        ...otherCodes.map(code => ({ label: code, group: 'OPE', arr: dailyCounts[code] }))
+      ];
+
+      let html = `<tr class="h-3 bg-[#061820]"><td colspan="${daysInMonth + 4}"></td></tr>`;
+
+      rows.forEach((row, idx) => {
+        const isFirstOther = row.label === 'M1';
+        const topBorderClass = isFirstOther ? 'border-t-2 border-t-cyan-500/50' : '';
+        html += `<tr>`;
+        if (idx === 0) {
+          const labelListHtml = rows
+            .map(r => {
+              const isSup = r.group === 'SUP';
+              const sep = r.label === 'M1' ? 'border-t border-cyan-500/50' : '';
+              const colorCls = isSup ? 'text-amber-300 font-extrabold' : 'text-slate-200 font-bold';
+              return `<span class="h-6 flex items-center justify-center ${colorCls} ${sep}">${r.label}</span>`;
+            })
+            .join('');
+          html += `
+            <td rowspan="${rows.length}" class="sticky-col-left bg-[#08222d] text-white font-sans font-bold text-[11px] sm:text-sm tracking-wide px-2 sm:px-3 py-0 text-center border-r-2 border-slate-600 align-middle">
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex flex-col text-left leading-tight">
+                  <span>CONTAGEM</span>
+                  <span class="text-[9px] font-normal text-amber-300/90 uppercase">Sup. / Geral</span>
+                </div>
+                <div class="flex flex-col text-[10px] sm:text-[11px] font-mono border-l border-slate-600 pl-1.5">
+                  ${labelListHtml}
+                </div>
+              </div>
+            </td>
+          `;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const count = row.arr[d];
+          const isSup = row.group === 'SUP';
+          const cellBg = count >= 1
+            ? (isSup ? 'bg-amber-600 text-white font-extrabold' : 'bg-[#228b22] text-white font-bold')
+            : 'bg-[#0b3948] text-slate-200 font-semibold';
+          html += `<td class="h-6 text-xs ${topBorderClass} ${cellBg}">${count}</td>`;
+        }
+
+        if (idx === 0) {
+          html += `
+            <td rowspan="${rows.length}" colspan="3" class="bg-[#08222d] text-slate-300 text-[10px] font-sans px-2 leading-relaxed">
+              <div class="font-bold text-amber-300 mb-1">Supervisores</div>
+              <div>MS • TS • RS</div>
+              <div class="font-bold text-emerald-400 mt-2 mb-1">Demais Turnos</div>
+              <div>M1 • M2 • R1 • R2 • T1 • T2 • P</div>
+            </td>
+          `;
+        }
+        html += `</tr>`;
+      });
+
+      return html;
+    }
+
+    function renderScheduleMatrix() {
+      const table = document.getElementById('schedule-matrix-table');
+      const year = parseInt(document.getElementById('sched-year').value, 10);
+      const month = parseInt(document.getElementById('sched-month').value, 10);
+      const viewMode = document.getElementById('sched-group').value;
+      const key = `${year}-${month}`;
+      const daysInMonth = getDaysInMonth(year, month);
+
+      if (!scheduleData[key]) scheduleData[key] = {};
+      if (!chpData[key]) chpData[key] = {};
+      ensureExpedienteWeekendBloq(year, month);
+
+      const cornerLabels = {
+        'SUPERVISORES': 'SUPERVISORES',
+        'INSTRUTORES_REF': 'INSTRUTORES',
+        'OPERADORES': 'OPERADORES',
+        'TODOS_ESCALA': 'EFETIVO ESCALA',
+        'TODOS_EFETIVO': 'EFETIVO TOTAL'
+      };
+
+      const firstHalfCols = Math.min(15, daysInMonth);
+      const secondHalfCols = Math.max(0, daysInMonth - 15);
+      const monthNames = ['', 'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+
+      let theadHtml = `
+        <thead>
+          <tr class="bg-[#08222d] text-white text-xs">
+            <th rowspan="3" class="sticky-col-left bg-[#08222d] px-2 sm:px-3 py-2 text-center font-sans font-bold text-xs sm:text-base tracking-wide min-w-[84px] sm:min-w-[165px] border-r-2 border-slate-600">
+              ${cornerLabels[viewMode] || 'ESCALA'}
+            </th>
+            <th colspan="${firstHalfCols}" class="py-1.5 px-2 bg-[#0d3342] text-cyan-300 font-sans font-bold tracking-wider uppercase text-[11px] sm:text-xs">
+              ${monthNames[month]} / ${year} — 1ª QUINZENA
+            </th>
+            ${secondHalfCols > 0 ? `
+              <th colspan="${secondHalfCols}" class="py-1.5 px-2 bg-[#0a2936] text-amber-300 font-sans font-bold tracking-wider uppercase text-[11px] sm:text-xs">
+                2ª QUINZENA
+              </th>
+            ` : ''}
+            <th rowspan="3" class="stat-col bg-[#08222d] px-2 py-2 text-center font-sans font-bold text-[11px] sm:text-xs text-cyan-300 min-w-[44px] sm:min-w-[54px]">SVC</th>
+            <th rowspan="3" class="stat-col bg-[#08222d] px-2 py-2 text-center font-sans font-bold text-[11px] sm:text-xs text-amber-300 min-w-[54px] sm:min-w-[66px]">C.H.P</th>
+            <th rowspan="3" class="stat-col bg-[#08222d] px-2 py-2 text-center font-sans font-bold text-[11px] sm:text-xs text-emerald-300 min-w-[54px] sm:min-w-[66px]">C.H.T</th>
+          </tr>
+          <tr class="bg-[#0b2a36] text-white text-xs">
+      `;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const wknd = isWeekend(year, month, d);
+        const dayBg = wknd ? 'bg-amber-950/70 text-amber-200 font-extrabold' : 'bg-[#0b2a36] text-white font-bold';
+        theadHtml += `<th class="day-col py-1 px-0.5 text-center text-xs ${dayBg}">${String(d).padStart(2, '0')}</th>`;
+      }
+
+      theadHtml += `</tr><tr class="bg-[#09232d] text-[10px]">`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const wknd = isWeekend(year, month, d);
+        const wdLabel = getWeekdayShortBR(year, month, d);
+        const wdBg = wknd ? 'bg-amber-900/60 text-amber-200 font-bold day-wknd-hdr' : 'bg-[#09232d] text-slate-300 font-medium';
+        theadHtml += `<th class="day-col py-1 px-0.5 text-center ${wdBg}">${wdLabel}</th>`;
+      }
+
+      theadHtml += `</tr></thead>`;
+
+      let tbodyHtml = `<tbody>`;
+
+      if (viewMode === 'SUPERVISORES') {
+        tbodyHtml += renderMatrixSectionBlock({
+          sectionTitle: 'SUPERVISORES',
+          members: getSupervisorsMembers(),
+          key,
+          daysInMonth,
+          subtitle: 'Supervisores Operacionais (APP-CT / CINDACTA II)'
+        });
+      } else if (viewMode === 'INSTRUTORES_REF') {
+        tbodyHtml += renderMatrixSectionBlock({
+          sectionTitle: 'SUPERVISORES',
+          members: getSupervisorsMembers(),
+          key,
+          daysInMonth,
+          subtitle: 'Supervisores Operacionais (Referência)'
+        });
+        tbodyHtml += renderMatrixSectionBlock({
+          sectionTitle: 'INSTRUTORES',
+          members: getInstructorsMembers(),
+          key,
+          daysInMonth,
+          subtitle: 'Instrutores Operacionais (CHT: INSTRUTOR)'
+        });
+      } else if (viewMode === 'OPERADORES') {
+        tbodyHtml += renderMatrixSectionBlock({
+          sectionTitle: 'OPERADORES',
+          members: getOperatorsMembers(),
+          key,
+          daysInMonth,
+          subtitle: 'Controladores Operacionais (CHT: OPERADOR)'
+        });
+      } else if (viewMode === 'TODOS_ESCALA') {
+        tbodyHtml += renderMatrixSectionBlock({
+          sectionTitle: 'EFETIVO EM ESCALA / ESTÁGIO',
+          members: getAllScaleMembers(),
+          key,
+          daysInMonth,
+          subtitle: 'Todo o efetivo nos regimes ESCALA e ESTÁGIO'
+        });
+      } else {
+        tbodyHtml += renderMatrixSectionBlock({
+          sectionTitle: 'EFETIVO COMPLETO (ESCALA + EXPEDIENTE)',
+          members: getAllEfetivoMembers(),
+          key,
+          daysInMonth,
+          subtitle: 'Todos os ATCOs cadastrados no APP-CT'
+        });
+      }
+
+      tbodyHtml += renderUnifiedCountsFooter({ key, daysInMonth });
+      tbodyHtml += `</tbody>`;
+
+      table.innerHTML = theadHtml + tbodyHtml;
+      updateSelectionUI();
+    }
+
+    // =========================================================================
+    // INTERAÇÕES NA GRADE (DIGITAÇÃO, PINCEL, SELEÇÃO E MODAL)
+    // =========================================================================
+    function applyValueToCell(memberId, day, newValue, recordUndo = true) {
+      const key = getMonthKey();
+      if (!scheduleData[key]) scheduleData[key] = {};
+      const mKey = String(memberId);
+      if (!scheduleData[key][mKey]) scheduleData[key][mKey] = {};
+
+      const cleanVal = (newValue || '').trim().toUpperCase();
+      const prevVal = (scheduleData[key][mKey][day] || '').trim().toUpperCase();
+
+      if (cleanVal === prevVal) return;
+
+      if (recordUndo) {
+        pushUndoSnapshot(`editar dia ${String(day).padStart(2, '0')}`);
+      }
+
+      scheduleData[key][mKey][day] = cleanVal;
+      saveScheduleStorage();
+      renderScheduleMatrix();
+    }
+
+    function handleTypeInputMouseDown(event, memberId, day) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) {
+        event.preventDefault();
+        if (event.shiftKey && selectionAnchor) {
+          selectRectangularRange(selectionAnchor, { memberId, day });
+        } else {
+          selectionAnchor = { memberId, day };
+          toggleCellSelection(memberId, day);
+        }
+      }
+    }
+
+    function handleDirectInputCommit(inputEl) {
+      const memberId = Number(inputEl.dataset.m);
+      const day = Number(inputEl.dataset.d);
+      const rawPrev = (inputEl.dataset.rawVal || '').trim().toUpperCase();
+      const typed = (inputEl.value || '').trim().toUpperCase();
+
+      const isHiddenStatus = (rawPrev === 'DISP' || rawPrev === 'INAT' || rawPrev === 'BLOQ');
+      if (isHiddenStatus && typed === '') {
+        return;
+      }
+
+      applyValueToCell(memberId, day, typed, true);
+    }
+
+    function handleDirectInputKeydown(event, inputEl) {
+      const memberId = Number(inputEl.dataset.m);
+      const day = Number(inputEl.dataset.d);
+      const year = parseInt(document.getElementById('sched-year').value, 10);
+      const month = parseInt(document.getElementById('sched-month').value, 10);
+      const daysInMonth = getDaysInMonth(year, month);
+
+      if (event.key === 'Enter' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleDirectInputCommit(inputEl);
+        if (day < daysInMonth) {
+          setTimeout(() => {
+            const next = document.querySelector(`.direct-cell-input[data-m="${memberId}"][data-d="${day + 1}"]`);
+            if (next) next.focus();
+          }, 15);
+        }
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handleDirectInputCommit(inputEl);
+        if (day > 1) {
+          setTimeout(() => {
+            const prev = document.querySelector(`.direct-cell-input[data-m="${memberId}"][data-d="${day - 1}"]`);
+            if (prev) prev.focus();
+          }, 15);
+        }
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        handleDirectInputCommit(inputEl);
+        const rows = Array.from(document.querySelectorAll('tr[data-member-row]')).map(r => Number(r.dataset.memberRow));
+        const curIdx = rows.indexOf(memberId);
+        const nextIdx = event.key === 'ArrowDown' ? curIdx + 1 : curIdx - 1;
+        if (nextIdx >= 0 && nextIdx < rows.length) {
+          const targetMemberId = rows[nextIdx];
+          setTimeout(() => {
+            const targetInput = document.querySelector(`.direct-cell-input[data-m="${targetMemberId}"][data-d="${day}"]`);
+            if (targetInput) targetInput.focus();
+          }, 15);
+        }
+      }
+    }
+
+    function handleCellMouseDown(event, memberId, day) {
+      if (event.button !== 0) return;
+
+      if (activeBrush === 'SELECT' || event.ctrlKey || event.metaKey || event.shiftKey) {
+        isSelectingMouse = true;
+        if (event.shiftKey && selectionAnchor) {
+          selectRectangularRange(selectionAnchor, { memberId, day });
+        } else {
+          selectionAnchor = { memberId, day };
+          toggleCellSelection(memberId, day);
+        }
+        return;
+      }
+
+      if (activeBrush === 'MODAL') {
+        openCellModal(memberId, day);
+        return;
+      }
+
+      isPaintingMouse = true;
+      applyValueToCell(memberId, day, activeBrush, true);
+    }
+
+    function handleCellMouseEnter(memberId, day) {
+      if (isSelectingMouse) {
+        toggleCellSelection(memberId, day, true);
+        return;
+      }
+      if (isPaintingMouse && activeBrush !== 'TYPE' && activeBrush !== 'MODAL' && activeBrush !== 'SELECT') {
+        applyValueToCell(memberId, day, activeBrush, false);
+      }
+    }
+
+    function openCellModal(memberId, day) {
+      const member = personnelList.find(p => p.id === memberId);
+      if (!member) return;
+      const year = parseInt(document.getElementById('sched-year').value, 10);
+      const month = parseInt(document.getElementById('sched-month').value, 10);
+      const key = `${year}-${month}`;
+      const currentVal = scheduleData[key]?.[String(memberId)]?.[day] || '';
+
+      cellModalContext = { memberId, day };
+      document.getElementById('cell-modal-title').textContent = `${member.pg} ${member.nomeGuerra}`;
+      document.getElementById('cell-modal-sub').textContent = `Dia ${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year} (${getWeekdayShortBR(year, month, day)})`;
+      const input = document.getElementById('cell-modal-input');
+      input.value = currentVal;
+
+      const shortcutsEl = document.getElementById('cell-modal-shortcuts');
+      let btnsHtml = shiftDefinitions.map(s => {
+        const cls = s.type === 'ATIVIDADE'
+          ? 'bg-[#0284c7] text-white border-sky-700'
+          : 'bg-slate-100 text-slate-900 border-slate-300 hover:bg-slate-200';
+        return `<button type="button" onclick="quickPickCellCode('${s.code}')" class="py-1.5 px-2 rounded-lg border ${cls}">${s.code}</button>`;
+      }).join('');
+
+      btnsHtml += `
+        <button type="button" onclick="quickPickCellCode('F')" class="py-1.5 px-2 rounded-lg border bg-[#FFF200] text-amber-950 border-amber-400">F</button>
+        <button type="button" onclick="quickPickCellCode('V')" class="py-1.5 px-2 rounded-lg border bg-emerald-600 text-white border-emerald-700">V</button>
+        <button type="button" onclick="quickPickCellCode('X')" class="py-1.5 px-2 rounded-lg border bg-slate-500 text-white border-slate-600">X</button>
+        <button type="button" onclick="quickPickCellCode('A')" class="py-1.5 px-2 rounded-lg border bg-blue-600 text-white border-blue-700">A</button>
+        <button type="button" onclick="quickPickCellCode('DISP')" class="py-1.5 px-2 rounded-lg border bg-emerald-200 text-emerald-950 border-emerald-400">DISP</button>
+        <button type="button" onclick="quickPickCellCode('BLOQ')" class="py-1.5 px-2 rounded-lg border bg-slate-700 text-white border-slate-800">BLOQ</button>
+        <button type="button" onclick="quickPickCellCode('INAT')" class="py-1.5 px-2 rounded-lg border bg-slate-600 text-white border-slate-700">INAT</button>
+        <button type="button" onclick="quickPickCellCode('')" class="py-1.5 px-2 rounded-lg border bg-rose-100 text-rose-800 border-rose-300">LIMPAR</button>
+      `;
+
+      shortcutsEl.innerHTML = btnsHtml;
+      document.getElementById('cell-modal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function quickPickCellCode(code) {
+      document.getElementById('cell-modal-input').value = code;
+      saveCellModal();
+    }
+
+    function saveCellModal() {
+      if (!cellModalContext) return;
+      const val = document.getElementById('cell-modal-input').value.trim().toUpperCase();
+      applyValueToCell(cellModalContext.memberId, cellModalContext.day, val, true);
+      closeCellModal();
+    }
+
+    function closeCellModal() {
+      cellModalContext = null;
+      document.getElementById('cell-modal').classList.add('hidden');
+    }
+
+    function editMemberCHP(memberId) {
+      if (!requireAdminAuth('alterar a Carga Horária Prevista (C.H.P)')) return;
+      const member = personnelList.find(p => p.id === memberId);
+      if (!member) return;
+      const key = getMonthKey();
+      const currentVal = getEffectiveMemberCHP(key, member);
+      const novo = window.prompt(
+        `Carga Horária Prevista (C.H.P) para ${member.pg} ${member.nomeGuerra}\n(Formato HH:MM ou "-" se não aplicável):`,
+        currentVal
+      );
+      if (novo === null) return;
+      pushUndoSnapshot(`editar C.H.P de ${member.nomeGuerra}`);
+      if (!chpData[key]) chpData[key] = {};
+      chpData[key][String(memberId)] = novo.trim() || '-';
+      saveScheduleStorage(true);
+      renderScheduleMatrix();
+      showToast(`C.H.P de ${member.nomeGuerra} atualizada.`);
+    }
+
+    function toggleMobileFitMonth() {
+      const wrapper = document.getElementById('matrix-scroll-wrapper');
+      const label = document.getElementById('mobile-fit-label');
+      const isFit = wrapper.classList.toggle('mobile-fit-month');
+      label.textContent = isFit ? 'Tamanho Normal' : 'Ver Mês Inteiro';
+    }
+
+    function loadSampleSchedule() {
+      if (!requireAdminAuth('carregar dados de exemplo')) return;
+      openConfirmModal(
+        'Carregar Exemplo Jan/2027',
+        'Deseja carregar o exemplo operacional em Janeiro/2027 (substituindo os lançamentos de Jan/2027)?',
+        () => {
+          pushUndoSnapshot('carregar exemplo Jan/2027');
+          const { sample, sampleChp } = buildImageSampleData();
+          scheduleData['2027-1'] = sample;
+          chpData['2027-1'] = sampleChp;
+          document.getElementById('sched-year').value = '2027';
+          document.getElementById('sched-month').value = '1';
+          saveScheduleStorage(true);
+          renderScheduleMatrix();
+          showToast('Exemplo de Janeiro/2027 carregado!');
+        }
+      );
+    }
+
+    function confirmClearMonthSchedule() {
+      if (!requireAdminAuth('limpar todos os lançamentos do mês')) return;
+      const year = document.getElementById('sched-year').value;
+      const month = document.getElementById('sched-month').value;
+      const key = `${year}-${month}`;
+      openConfirmModal(
+        'Limpar Lançamentos do Mês',
+        `Deseja apagar todos os turnos e afastamentos lançados em ${String(month).padStart(2, '0')}/${year}?`,
+        () => {
+          pushUndoSnapshot(`limpar mês ${month}/${year}`);
+          scheduleData[key] = {};
+          chpData[key] = {};
+          saveScheduleStorage(true);
+          renderScheduleMatrix();
+          showToast(`Escala de ${String(month).padStart(2, '0')}/${year} limpa.`);
+        }
+      );
+    }
+
+    // =========================================================================
+    // ABA 2: CARGA HORÁRIA ANUAL & MANUTENÇÃO CHT (EXPEDIENTE)
+    // =========================================================================
+    function renderAnnualWorkload() {
+      const year = parseInt(document.getElementById('annual-year').value, 10);
+      const groupFilter = document.getElementById('annual-group').value;
+      const searchStr = (document.getElementById('annual-search').value || '').trim().toUpperCase();
+      const shiftMap = getShiftMap();
+
+      const members = personnelList.filter(m => {
+        if (searchStr) {
+          const hay = `${m.pg} ${m.nomeGuerra} ${m.nomeCompleto} ${m.indicativo}`.toUpperCase();
+          if (!hay.includes(searchStr)) return false;
+        }
+        if (groupFilter === 'ESCALA') return m.regime === 'ESCALA';
+        if (groupFilter === 'EXPEDIENTE') return m.regime === 'EXPEDIENTE';
+        if (groupFilter === 'ESTÁGIO') return m.regime === 'ESTÁGIO';
+        if (groupFilter === 'SUPERVISORES') return m.cht === 'SUPERVISOR' || SUPERVISOR_GROUP_IDS.includes(m.id);
+        if (groupFilter === 'INSTRUTORES') return m.cht === 'INSTRUTOR';
+        if (groupFilter === 'OPERADORES') return m.cht === 'OPERADOR';
+        return true;
+      });
+
+      const tbody = document.getElementById('annual-tbody');
+      let rowsHtml = '';
+
+      let globalYearChtMins = 0;
+      let globalYearChpMins = 0;
+      let globalYearSvc = 0;
+      let activeCount = 0;
+
+      members.forEach(m => {
+        const mKey = String(m.id);
+        let yearChtMins = 0;
+        let yearChpMins = 0;
+        let yearSvc = 0;
+        const monthCells = [];
+
+        for (let month = 1; month <= 12; month++) {
+          const key = `${year}-${month}`;
+          const daysInMonth = getDaysInMonth(year, month);
+          const memberDays = scheduleData[key]?.[mKey] || {};
+          const stats = computeMemberStats(memberDays, daysInMonth, shiftMap);
+          yearChtMins += stats.totalMinutes;
+          yearSvc += stats.svc;
+
+          const chpStr = getEffectiveMemberCHP(key, m);
+          if (chpStr && chpStr !== '-') {
+            yearChpMins += parseDurationToMinutes(chpStr);
+          }
+
+          monthCells.push(stats.totalMinutes);
+        }
+
+        if (groupFilter === 'COM_HORAS' && yearChtMins === 0) return;
+
+        globalYearChtMins += yearChtMins;
+        globalYearChpMins += yearChpMins;
+        globalYearSvc += yearSvc;
+        if (yearChtMins > 0) activeCount++;
+
+        const saldoMins = yearChtMins - yearChpMins;
+        const saldoClass = saldoMins > 0
+          ? 'text-emerald-700 font-bold'
+          : saldoMins < 0
+            ? 'text-rose-600 font-bold'
+            : 'text-slate-500';
+
+        const monthTds = monthCells.map(mins => {
+          const txt = mins > 0 ? formatMinutesToHHMM(mins) : '-';
+          const cls = mins > 0 ? 'text-slate-800 font-semibold' : 'text-slate-300';
+          return `<td class="py-2.5 px-2 text-center ${cls}">${txt}</td>`;
+        }).join('');
+
+        rowsHtml += `
+          <tr class="hover:bg-slate-50">
+            <td class="sticky-col-left bg-white py-2.5 px-3 font-sans font-bold text-navy-900 border-r border-slate-200 whitespace-nowrap">
+              ${m.pg} ${m.nomeGuerra}
+            </td>
+            <td class="py-2.5 px-2 text-center font-sans text-[11px]">
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${m.cht.slice(0, 3)}</span>
+              <span class="px-1.5 py-0.5 rounded ${m.regime === 'EXPEDIENTE' ? 'bg-purple-100 text-purple-800' : 'bg-blue-50 text-blue-800'} font-semibold">${m.regime.slice(0, 3)}</span>
+            </td>
+            ${monthTds}
+            <td class="py-2.5 px-2.5 text-center bg-slate-50 font-bold text-cyan-800">${yearSvc}</td>
+            <td class="py-2.5 px-2.5 text-center bg-slate-50 text-slate-600">${formatMinutesToHHMM(yearChpMins)}</td>
+            <td class="py-2.5 px-2.5 text-center bg-emerald-50/60 font-bold text-emerald-800">${formatMinutesToHHMM(yearChtMins)}</td>
+            <td class="py-2.5 px-2.5 text-center bg-slate-50 ${saldoClass}">${formatMinutesToHHMM(saldoMins)}</td>
+          </tr>
+        `;
+      });
+
+      if (!rowsHtml) {
+        rowsHtml = `<tr><td colspan="18" class="py-8 text-center text-slate-400 font-sans">Nenhum militar encontrado para os filtros selecionados.</td></tr>`;
+      }
+
+      tbody.innerHTML = rowsHtml;
+
+      document.getElementById('ann-kpi-cht').textContent = formatMinutesToHHMM(globalYearChtMins);
+      document.getElementById('ann-kpi-chp').textContent = formatMinutesToHHMM(globalYearChpMins);
+      document.getElementById('ann-kpi-svc').textContent = globalYearSvc;
+      const avgMins = activeCount > 0 ? Math.round(globalYearChtMins / activeCount) : 0;
+      document.getElementById('ann-kpi-avg').textContent = formatMinutesToHHMM(avgMins);
+
+      renderExpedienteMaintenance(year, shiftMap);
+    }
+
+    function parseDateBR(str) {
+      if (!str || typeof str !== 'string') return null;
+      const parts = str.trim().split('/');
+      if (parts.length !== 3) return null;
+      const d = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const y = parseInt(parts[2], 10);
+      if (!d || !m || !y || y < 1950 || y > 2100) return null;
+      return new Date(y, m - 1, d, 0, 0, 0);
+    }
+
+    function computeCycleOperationalMinutes(memberId, year, startMonth, endMonth, habDate, shiftMap) {
+      const mKey = String(memberId);
+      let mins = 0;
+      for (let month = startMonth; month <= endMonth; month++) {
+        const key = `${year}-${month}`;
+        const daysInMonth = getDaysInMonth(year, month);
+        const memberDays = scheduleData[key]?.[mKey] || {};
+        for (let d = 1; d <= daysInMonth; d++) {
+          const curDate = new Date(year, month - 1, d, 0, 0, 0);
+          if (habDate && curDate < habDate) continue;
+          const upVal = (memberDays[d] || '').trim().toUpperCase();
+          if (upVal && shiftMap.has(upVal)) {
+            const def = shiftMap.get(upVal);
+            if (def.type === 'TURNO') {
+              mins += getShiftMinutes(def);
+            }
+          }
+        }
+      }
+      return mins;
+    }
+
+    function computeProportionalTargetMinutes(baseTargetMinutes, year, startMonth, endMonth, habDate) {
+      const cycleStart = new Date(year, startMonth - 1, 1, 0, 0, 0);
+      const cycleEnd = new Date(year, endMonth, 0, 0, 0, 0);
+      if (!habDate || habDate <= cycleStart) return baseTargetMinutes;
+      if (habDate > cycleEnd) return 0;
+
+      const msPerDay = 24 * 60 * 60 * 1000;
+      const totalDays = Math.round((cycleEnd - cycleStart) / msPerDay) + 1;
+      const activeDays = Math.round((cycleEnd - habDate) / msPerDay) + 1;
+      return Math.round((baseTargetMinutes * activeDays) / totalDays);
+    }
+
+    function renderExpedienteMaintenance(year, shiftMap) {
+      const tbody = document.getElementById('expediente-maintenance-tbody');
+      if (!tbody) return;
+
+      const expMembers = personnelList.filter(m => m.regime === 'EXPEDIENTE');
+      if (expMembers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="py-6 text-center text-slate-400 font-sans">Nenhum militar no regime EXPEDIENTE cadastrado.</td></tr>`;
+        return;
+      }
+
+      const bimestres = [
+        [1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]
+      ];
+      const quadrimestres = [
+        [1, 4], [5, 8], [9, 12]
+      ];
+
+      tbody.innerHTML = expMembers.map(m => {
+        const habDate = parseDateBR(m.dataHabilitacao);
+        const habLabel = m.dataHabilitacao && m.dataHabilitacao.trim() ? m.dataHabilitacao.trim() : 'Integral';
+
+        const bimTds = bimestres.map(([sM, eM], idx) => {
+          const targetMins = computeProportionalTargetMinutes(1800, year, sM, eM, habDate);
+          if (targetMins === 0) {
+            return `<td class="py-2 px-1.5 text-center text-slate-300 ${idx === 5 ? 'border-r border-slate-200' : ''}">N/A</td>`;
+          }
+          const doneMins = computeCycleOperationalMinutes(m.id, year, sM, eM, habDate, shiftMap);
+          const ok = doneMins >= targetMins;
+          const badgeCls = ok
+            ? 'bg-emerald-100 text-emerald-900 border-emerald-300 font-bold'
+            : 'bg-rose-50 text-rose-800 border-rose-200 font-semibold';
+          return `
+            <td class="py-2 px-1.5 text-center ${idx === 5 ? 'border-r border-slate-200' : ''}">
+              <span class="inline-block px-1.5 py-0.5 rounded border text-[11px] ${badgeCls}">
+                ${formatMinutesToHHMM(doneMins)}/${formatMinutesToHHMM(targetMins)}
+              </span>
+            </td>
+          `;
+        }).join('');
+
+        const quadTds = quadrimestres.map(([sM, eM]) => {
+          const targetMins = computeProportionalTargetMinutes(7200, year, sM, eM, habDate);
+          if (targetMins === 0) {
+            return `<td class="py-2 px-1.5 text-center text-slate-300">N/A</td>`;
+          }
+          const doneMins = computeCycleOperationalMinutes(m.id, year, sM, eM, habDate, shiftMap);
+          const ok = doneMins >= targetMins;
+          const badgeCls = ok
+            ? 'bg-emerald-100 text-emerald-900 border-emerald-300 font-bold'
+            : 'bg-amber-50 text-amber-900 border-amber-200 font-semibold';
+          return `
+            <td class="py-2 px-1.5 text-center">
+              <span class="inline-block px-1.5 py-0.5 rounded border text-[11px] ${badgeCls}">
+                ${formatMinutesToHHMM(doneMins)}/${formatMinutesToHHMM(targetMins)}
+              </span>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-purple-50/40">
+            <td class="sticky-col-left bg-white py-2.5 px-3 font-sans font-bold text-purple-950 border-r border-slate-200 whitespace-nowrap">
+              ${m.pg} ${m.nomeGuerra}
+            </td>
+            <td class="py-2.5 px-2 text-center text-[11px] text-slate-600 border-r border-slate-200 whitespace-nowrap">
+              ${habLabel}
+            </td>
+            ${bimTds}
+            ${quadTds}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // ABA 3: CADASTRO DE ATCOs, FILTROS, KPIs E MODAIS
+    // =========================================================================
+    function getInspsauStatus(dateStr) {
+      if (!dateStr || dateStr.trim() === '-' || dateStr.trim() === '') {
+        return { code: 'SEM_DATA', label: 'S/D', css: 'bg-slate-100 text-slate-600 border-slate-200' };
+      }
+      const dt = parseDateBR(dateStr);
+      if (!dt) {
+        return { code: 'SEM_DATA', label: dateStr, css: 'bg-slate-100 text-slate-600 border-slate-200' };
+      }
+      if (dt < REF_DATE) {
+        return { code: 'VENCIDA', label: 'Vencida', css: 'bg-rose-100 text-rose-800 border-rose-200' };
+      }
+      if (dt <= LIMIT_60_DAYS) {
+        return { code: 'PROXIMA', label: '≤ 60d', css: 'bg-amber-100 text-amber-800 border-amber-200' };
+      }
+      return { code: 'VALIDA', label: 'Válida', css: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpi-total').textContent = personnelList.length;
+      document.getElementById('kpi-filtered').textContent = filteredList.length;
+      const tabBadge = document.getElementById('badge-tab-count');
+      if (tabBadge) tabBadge.textContent = personnelList.length;
+
+      document.getElementById('kpi-reg-escala').textContent = personnelList.filter(p => p.regime === 'ESCALA').length;
+      document.getElementById('kpi-reg-expediente').textContent = personnelList.filter(p => p.regime === 'EXPEDIENTE').length;
+      document.getElementById('kpi-reg-estagio').textContent = personnelList.filter(p => p.regime === 'ESTÁGIO').length;
+
+      document.getElementById('kpi-cht-sup').textContent = personnelList.filter(p => p.cht === 'SUPERVISOR').length;
+      document.getElementById('kpi-cht-inst').textContent = personnelList.filter(p => p.cht === 'INSTRUTOR').length;
+      document.getElementById('kpi-cht-ope').textContent = personnelList.filter(p => p.cht === 'OPERADOR').length;
+      document.getElementById('kpi-cht-est').textContent = personnelList.filter(p => p.cht === 'ESTAGIÁRIO').length;
+
+      let venc = 0, prox = 0, val = 0, sem = 0;
+      personnelList.forEach(p => {
+        const st = getInspsauStatus(p.inspsau).code;
+        if (st === 'VENCIDA') venc++;
+        else if (st === 'PROXIMA') prox++;
+        else if (st === 'VALIDA') val++;
+        else sem++;
+      });
+      document.getElementById('kpi-insp-vencida').textContent = venc;
+      document.getElementById('kpi-insp-proxima').textContent = prox;
+      document.getElementById('kpi-insp-valida').textContent = val;
+      document.getElementById('kpi-insp-sem').textContent = sem;
+    }
+
+    function quickFilter(field, value) {
+      const el = document.getElementById(`filter-${field}`);
+      if (!el) return;
+      el.value = (el.value === value) ? '' : value;
+      applyFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-pg').value = '';
+      document.getElementById('filter-cht').value = '';
+      document.getElementById('filter-regime').value = '';
+      document.getElementById('filter-inspsau').value = '';
+      document.getElementById('filter-pfo').value = '';
+      applyFilters();
+    }
+
+    function sortBy(field) {
+      if (sortState.field === field) {
+        sortState.asc = !sortState.asc;
+      } else {
+        sortState.field = field;
+        sortState.asc = true;
+      }
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = (document.getElementById('filter-search')?.value || '').trim().toUpperCase();
+      const pg = document.getElementById('filter-pg')?.value || '';
+      const cht = document.getElementById('filter-cht')?.value || '';
+      const regime = document.getElementById('filter-regime')?.value || '';
+      const inspsau = document.getElementById('filter-inspsau')?.value || '';
+      const pfo = document.getElementById('filter-pfo')?.value || '';
+
+      filteredList = personnelList.filter(p => {
+        if (q) {
+          const hay = `${p.num} ${p.pg} ${p.nomeGuerra} ${p.nomeCompleto} ${p.indicativo} ${p.saram} ${p.lpna}`.toUpperCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (pg && p.pg !== pg) return false;
+        if (cht && p.cht !== cht) return false;
+        if (regime && p.regime !== regime) return false;
+        if (pfo && p.pfo !== pfo) return false;
+        if (inspsau && getInspsauStatus(p.inspsau).code !== inspsau) return false;
+        return true;
+      });
+
+      filteredList.sort((a, b) => {
+        const f = sortState.field;
+        let va = a[f] ?? '';
+        let vb = b[f] ?? '';
+        if (f === 'num') {
+          va = Number(va) || 0;
+          vb = Number(vb) || 0;
+        } else {
+          va = String(va).toUpperCase();
+          vb = String(vb).toUpperCase();
+        }
+        if (va < vb) return sortState.asc ? -1 : 1;
+        if (va > vb) return sortState.asc ? 1 : -1;
+        return 0;
+      });
+
+      updateKPIs();
+      renderPersonnelTable();
+    }
+
+    function renderPersonnelTable() {
+      const tbody = document.getElementById('personnel-tbody');
+      const emptyState = document.getElementById('empty-state');
+      const thCpf = document.getElementById('th-cpf');
+      if (!tbody) return;
+
+      if (showSensitive && isAdminAuthenticated()) thCpf.classList.remove('hidden');
+      else thCpf.classList.add('hidden');
+
+      if (filteredList.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const chtColors = {
+        'SUPERVISOR': 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        'INSTRUTOR': 'bg-cyan-100 text-cyan-800 border-cyan-200',
+        'OPERADOR': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'ESTAGIÁRIO': 'bg-amber-100 text-amber-800 border-amber-200'
+      };
+      const regimeColors = {
+        'ESCALA': 'bg-blue-50 text-blue-700 border-blue-200',
+        'EXPEDIENTE': 'bg-purple-100 text-purple-800 border-purple-200',
+        'ESTÁGIO': 'bg-amber-50 text-amber-700 border-amber-200'
+      };
+
+      tbody.innerHTML = filteredList.map(p => {
+        const insp = getInspsauStatus(p.inspsau);
+        const cpfTd = (showSensitive && isAdminAuthenticated())
+          ? `<td class="py-3 px-3 font-mono text-xs text-slate-600 whitespace-nowrap">${p.cpf || '-'}</td>`
+          : '';
+
+        return `
+          <tr onclick="openDetailModal(${p.id})" class="hover:bg-cyan-50/40 cursor-pointer transition">
+            <td class="py-3 px-3 font-mono font-bold text-slate-500 text-xs">${String(p.num).padStart(2, '0')}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <div class="font-bold text-navy-900">${p.pg} ${p.nomeGuerra}</div>
+              <div class="text-[11px] text-slate-400 truncate max-w-[210px]">${p.nomeCompleto}</div>
+            </td>
+            <td class="py-3 px-3 font-mono font-bold text-navy-800">${p.indicativo || '-'}</td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${chtColors[p.cht] || 'bg-slate-100 text-slate-700'}">${p.cht}</span>
+            </td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${regimeColors[p.regime] || 'bg-slate-100 text-slate-700'}">${p.regime}</span>
+            </td>
+            <td class="py-3 px-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${p.funcao || '-'}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-600 whitespace-nowrap">${p.eplis || '-'}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="font-mono text-xs text-slate-700 mr-1.5">${p.inspsau || '-'}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${insp.css}">${insp.label}</span>
+            </td>
+            <td class="py-3 px-3 text-center font-mono font-bold text-xs text-slate-700">${p.chave || '-'}</td>
+            ${cpfTd}
+            <td onclick="event.stopPropagation()" class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="openFormModal(${p.id})" title="Editar" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50 transition">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button onclick="confirmDeletePersonnel(${p.id})" title="Excluir" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleSensitiveData() {
+      if (!requireAdminAuth('visualizar CPFs')) return;
+      showSensitive = !showSensitive;
+      const icon = document.getElementById('privacy-icon');
+      const text = document.getElementById('privacy-text');
+      if (showSensitive) {
+        icon.className = 'fa-solid fa-eye text-emerald-400';
+        text.textContent = 'CPF Visível';
+      } else {
+        icon.className = 'fa-solid fa-eye-slash text-amber-400';
+        text.textContent = 'CPF Oculto';
+      }
+      renderPersonnelTable();
+    }
+
+    function openDetailModal(id) {
+      const p = personnelList.find(item => item.id === id);
+      if (!p) return;
+      selectedDetailId = id;
+      modalCpfRevealed = false;
+
+      document.getElementById('modal-pg').textContent = p.pg;
+      document.getElementById('modal-num').textContent = `#${String(p.num).padStart(2, '0')}`;
+      document.getElementById('modal-nome-guerra').textContent = `${p.pg} ${p.nomeGuerra}`;
+      document.getElementById('modal-nome-completo').textContent = p.nomeCompleto;
+      document.getElementById('modal-cht-badge').textContent = p.cht;
+      document.getElementById('modal-regime-badge').textContent = p.regime;
+
+      document.getElementById('det-pg-esp').textContent = `${p.pg} ${p.esp}`;
+      document.getElementById('det-saram').textContent = p.saram || '-';
+      document.getElementById('det-id-mil').textContent = p.idMil || '-';
+      document.getElementById('det-cpf').textContent = '***.***.***-**';
+      document.getElementById('btn-reveal-cpf').textContent = 'Revelar';
+      document.getElementById('det-om-setor').textContent = `${p.om} / ${p.setor}`;
+      document.getElementById('det-sexo').textContent = p.sexo === 'F' ? 'Feminino' : 'Masculino';
+      document.getElementById('det-nasc').textContent = p.nasc || '-';
+      document.getElementById('det-praca').textContent = p.praca || '-';
+
+      document.getElementById('det-lpna').textContent = p.lpna || '-';
+      document.getElementById('det-indicativo').textContent = p.indicativo || '-';
+      document.getElementById('det-eplis').textContent = p.eplis || '-';
+      document.getElementById('det-chave').textContent = p.chave || '-';
+      document.getElementById('det-funcao').textContent = p.funcao || '-';
+      document.getElementById('det-pfo').textContent = p.pfo || '-';
+      document.getElementById('det-habilitacao').textContent = p.dataHabilitacao || 'Não informada';
+      document.getElementById('det-inspsau').textContent = p.inspsau || '-';
+
+      const insp = getInspsauStatus(p.inspsau);
+      document.getElementById('det-inspsau-badge').innerHTML = `<span class="px-2 py-0.5 rounded text-[11px] font-bold border ${insp.css}">${insp.label}</span>`;
+
+      document.getElementById('det-telefone').textContent = p.telefone || 'Não cadastrado';
+      document.getElementById('det-email').textContent = p.email || 'Não cadastrado';
+
+      const telActions = document.getElementById('det-tel-actions');
+      const digits = (p.telefone || '').replace(/\D/g, '');
+      if (digits.length >= 10) {
+        telActions.innerHTML = `
+          <a href="https://wa.me/55${digits}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-1">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+          </a>
+        `;
+      } else {
+        telActions.innerHTML = '';
+      }
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+      selectedDetailId = null;
+    }
+
+    function toggleModalCpf() {
+      if (!requireAdminAuth('revelar CPF')) return;
+      const p = personnelList.find(item => item.id === selectedDetailId);
+      if (!p) return;
+      modalCpfRevealed = !modalCpfRevealed;
+      document.getElementById('det-cpf').textContent = modalCpfRevealed ? (p.cpf || 'Não informado') : '***.***.***-**';
+      document.getElementById('btn-reveal-cpf').textContent = modalCpfRevealed ? 'Ocultar' : 'Revelar';
+    }
+
+    function copyModalEmail() {
+      const email = document.getElementById('det-email').textContent;
+      if (!email || email === 'Não cadastrado') return;
+      navigator.clipboard?.writeText(email);
+      showToast(`E-mail copiado: ${email}`);
+    }
+
+    function editFromDetailModal() {
+      const id = selectedDetailId;
+      closeDetailModal();
+      if (id) openFormModal(id);
+    }
+
+    function deleteCurrentPersonnel() {
+      if (selectedDetailId) {
+        const id = selectedDetailId;
+        closeDetailModal();
+        confirmDeletePersonnel(id);
+      }
+    }
+
+    function openFormModal(editId = null) {
+      if (!requireAdminAuth('cadastrar ou editar ATCOs')) return;
+      const form = document.getElementById('personnel-form');
+      form.reset();
+
+      if (editId) {
+        const p = personnelList.find(item => item.id === editId);
+        if (!p) return;
+        document.getElementById('form-modal-title').innerHTML = `<i class="fa-solid fa-user-pen text-cyan-400"></i> Editar ATCO: ${p.pg} ${p.nomeGuerra}`;
+        document.getElementById('form-id').value = p.id;
+        document.getElementById('f-num').value = p.num;
+        document.getElementById('f-pg').value = p.pg;
+        document.getElementById('f-esp').value = p.esp || 'BCT';
+        document.getElementById('f-sexo').value = p.sexo || 'M';
+        document.getElementById('f-nomeGuerra').value = p.nomeGuerra;
+        document.getElementById('f-nomeCompleto').value = p.nomeCompleto;
+        document.getElementById('f-om').value = p.om || 'DTCEA-CT';
+        document.getElementById('f-setor').value = p.setor || 'APP-CT';
+        document.getElementById('f-nasc').value = p.nasc || '';
+        document.getElementById('f-praca').value = p.praca || '';
+        document.getElementById('f-saram').value = p.saram || '';
+        document.getElementById('f-idMil').value = p.idMil || '';
+        document.getElementById('f-cht').value = p.cht;
+        document.getElementById('f-regime').value = p.regime;
+        document.getElementById('f-indicativo').value = p.indicativo || '';
+        document.getElementById('f-lpna').value = p.lpna || '';
+        document.getElementById('f-chave').value = p.chave || '-';
+        document.getElementById('f-funcao').value = p.funcao || '-';
+        document.getElementById('f-pfo').value = p.pfo || 'NÃO';
+        document.getElementById('f-eplis').value = p.eplis || '';
+        document.getElementById('f-inspsau').value = p.inspsau || '';
+        document.getElementById('f-dataHabilitacao').value = p.dataHabilitacao || '';
+        document.getElementById('f-cpf').value = p.cpf || '';
+        document.getElementById('f-telefone').value = p.telefone || '';
+        document.getElementById('f-email').value = p.email || '';
+      } else {
+        const nextNum = personnelList.reduce((max, item) => Math.max(max, Number(item.num) || 0), 0) + 1;
+        document.getElementById('form-modal-title').innerHTML = `<i class="fa-solid fa-user-plus text-cyan-400"></i> Cadastrar Novo ATCO`;
+        document.getElementById('form-id').value = '';
+        document.getElementById('f-num').value = nextNum;
+      }
+
+      document.getElementById('form-modal').classList.remove('hidden');
+    }
+
+    function closeFormModal() {
+      document.getElementById('form-modal').classList.add('hidden');
+    }
+
+    function savePersonnel(event) {
+      event.preventDefault();
+      if (!requireAdminAuth('salvar cadastro de ATCO')) return;
+
+      const editId = document.getElementById('form-id').value;
+      const record = {
+        id: editId ? Number(editId) : Date.now(),
+        num: Number(document.getElementById('f-num').value) || 0,
+        pg: document.getElementById('f-pg').value,
+        esp: document.getElementById('f-esp').value.trim().toUpperCase() || 'BCT',
+        sexo: document.getElementById('f-sexo').value,
+        nomeGuerra: document.getElementById('f-nomeGuerra').value.trim().toUpperCase(),
+        nomeCompleto: document.getElementById('f-nomeCompleto').value.trim().toUpperCase(),
+        om: document.getElementById('f-om').value.trim().toUpperCase() || 'DTCEA-CT',
+        setor: document.getElementById('f-setor').value.trim().toUpperCase() || 'APP-CT',
+        nasc: document.getElementById('f-nasc').value.trim(),
+        praca: document.getElementById('f-praca').value.trim(),
+        saram: document.getElementById('f-saram').value.trim(),
+        idMil: document.getElementById('f-idMil').value.trim(),
+        cht: document.getElementById('f-cht').value,
+        regime: document.getElementById('f-regime').value,
+        indicativo: document.getElementById('f-indicativo').value.trim().toUpperCase(),
+        lpna: document.getElementById('f-lpna').value.trim(),
+        chave: document.getElementById('f-chave').value.trim() || '-',
+        funcao: document.getElementById('f-funcao').value.trim().toUpperCase() || '-',
+        pfo: document.getElementById('f-pfo').value,
+        eplis: document.getElementById('f-eplis').value.trim(),
+        inspsau: document.getElementById('f-inspsau').value.trim() || '-',
+        dataHabilitacao: document.getElementById('f-dataHabilitacao').value.trim(),
+        cpf: document.getElementById('f-cpf').value.trim(),
+        telefone: document.getElementById('f-telefone').value.trim(),
+        email: document.getElementById('f-email').value.trim()
+      };
+
+      if (editId) {
+        const idx = personnelList.findIndex(item => item.id === Number(editId));
+        if (idx !== -1) personnelList[idx] = record;
+        showToast(`Cadastro de ${record.pg} ${record.nomeGuerra} atualizado!`);
+      } else {
+        personnelList.push(record);
+        showToast(`${record.pg} ${record.nomeGuerra} adicionado ao efetivo!`);
+      }
+
+      saveToLocalStorage();
+      closeFormModal();
+      applyFilters();
+      renderScheduleMatrix();
+      if (!document.getElementById('view-anual').classList.contains('hidden')) {
+        renderAnnualWorkload();
+      }
+    }
+
+    function confirmDeletePersonnel(id) {
+      if (!requireAdminAuth('excluir ATCO')) return;
+      const p = personnelList.find(item => item.id === id);
+      if (!p) return;
+      openConfirmModal(
+        'Excluir Militar do Cadastro',
+        `Deseja remover ${p.pg} ${p.nomeGuerra} do cadastro do APP-CT?`,
+        () => {
+          personnelList = personnelList.filter(item => item.id !== id);
+          saveToLocalStorage();
+          applyFilters();
+          renderScheduleMatrix();
+          showToast(`${p.pg} ${p.nomeGuerra} removido.`);
+        }
+      );
+    }
+
+    function confirmRestoreDefaults() {
+      if (!requireAdminAuth('restaurar o efetivo padrão')) return;
+      openConfirmModal(
+        'Restaurar Efetivo Padrão',
+        'Deseja restaurar os 46 militares originais do cadastro? Alterações manuais no efetivo serão substituídas.',
+        () => {
+          personnelList = JSON.parse(JSON.stringify(INITIAL_DATA));
+          saveToLocalStorage();
+          applyFilters();
+          renderScheduleMatrix();
+          showToast('Cadastro padrão dos 46 ATCOs restaurado!');
+        }
+      );
+    }
+
+    // =========================================================================
+    // EXPORTAÇÕES CSV
+    // =========================================================================
+    function downloadCSVFile(filename, csvContent) {
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportScheduleCSV() {
+      const year = parseInt(document.getElementById('sched-year').value, 10);
+      const month = parseInt(document.getElementById('sched-month').value, 10);
+      const viewMode = document.getElementById('sched-group').value;
+      const key = `${year}-${month}`;
+      const daysInMonth = getDaysInMonth(year, month);
+      const shiftMap = getShiftMap();
+
+      let members = [];
+      if (viewMode === 'SUPERVISORES') members = getSupervisorsMembers();
+      else if (viewMode === 'INSTRUTORES_REF') members = [...getSupervisorsMembers(), ...getInstructorsMembers()];
+      else if (viewMode === 'OPERADORES') members = getOperatorsMembers();
+      else if (viewMode === 'TODOS_ESCALA') members = getAllScaleMembers();
+      else members = getAllEfetivoMembers();
+
+      const header = ['MILITAR'];
+      for (let d = 1; d <= daysInMonth; d++) header.push(String(d).padStart(2, '0'));
+      header.push('SVC', 'C.H.P', 'C.H.T');
+
+      const lines = [header.join(';')];
+      members.forEach(m => {
+        const memberDays = scheduleData[key]?.[String(m.id)] || {};
+        const stats = computeMemberStats(memberDays, daysInMonth, shiftMap);
+        const row = [`${m.pg} ${m.nomeGuerra}`];
+        for (let d = 1; d <= daysInMonth; d++) {
+          row.push(memberDays[d] || '');
+        }
+        row.push(stats.svc, getEffectiveMemberCHP(key, m), formatMinutesToHHMM(stats.totalMinutes));
+        lines.push(row.join(';'));
+      });
+
+      downloadCSVFile(`Escala_APP-CT_${year}_${String(month).padStart(2, '0')}_${viewMode}.csv`, lines.join('\n'));
+      showToast('Escala exportada em CSV!');
+    }
+
+    function exportAnnualCSV() {
+      const year = parseInt(document.getElementById('annual-year').value, 10);
+      const shiftMap = getShiftMap();
+      const header = ['MILITAR', 'CHT', 'REGIME', 'JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ', 'SVC_ANO', 'CHP_ANO', 'CHT_ANO', 'SALDO'];
+      const lines = [header.join(';')];
+
+      personnelList.forEach(m => {
+        const mKey = String(m.id);
+        let yearChtMins = 0;
+        let yearChpMins = 0;
+        let yearSvc = 0;
+        const row = [`${m.pg} ${m.nomeGuerra}`, m.cht, m.regime];
+
+        for (let month = 1; month <= 12; month++) {
+          const key = `${year}-${month}`;
+          const daysInMonth = getDaysInMonth(year, month);
+          const stats = computeMemberStats(scheduleData[key]?.[mKey] || {}, daysInMonth, shiftMap);
+          yearChtMins += stats.totalMinutes;
+          yearSvc += stats.svc;
+          const chpStr = getEffectiveMemberCHP(key, m);
+          if (chpStr && chpStr !== '-') yearChpMins += parseDurationToMinutes(chpStr);
+          row.push(formatMinutesToHHMM(stats.totalMinutes));
+        }
+
+        row.push(yearSvc, formatMinutesToHHMM(yearChpMins), formatMinutesToHHMM(yearChtMins), formatMinutesToHHMM(yearChtMins - yearChpMins));
+        lines.push(row.join(';'));
+      });
+
+      downloadCSVFile(`Carga_Anual_APP-CT_${year}.csv`, lines.join('\n'));
+      showToast('Relatório anual exportado em CSV!');
+    }
+
+    function exportCSV() {
+      if (!requireAdminAuth('exportar o cadastro em CSV')) return;
+      const header = ['NUM', 'PG', 'ESP', 'NOME_GUERRA', 'NOME_COMPLETO', 'OM', 'SETOR', 'SEXO', 'NASC', 'PRACA', 'SARAM', 'ID_MIL', 'CPF', 'FUNCAO', 'PFO', 'REGIME', 'CHT', 'LPNA', 'INDICATIVO', 'EPLIS', 'TELEFONE', 'EMAIL', 'CHAVE', 'INSPSAU', 'DATA_HABILITACAO'];
+      const lines = [header.join(';')];
+      filteredList.forEach(p => {
+        lines.push([
+          p.num, p.pg, p.esp, p.nomeGuerra, p.nomeCompleto, p.om, p.setor, p.sexo, p.nasc, p.praca,
+          p.saram, p.idMil, p.cpf, p.funcao, p.pfo, p.regime, p.cht, p.lpna, p.indicativo, p.eplis,
+          p.telefone, p.email, p.chave, p.inspsau, p.dataHabilitacao || ''
+        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+      });
+      downloadCSVFile(`Cadastro_Efetivo_APP-CT_${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n'));
+      showToast('Cadastro exportado em CSV!');
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE ABAS, TOAST E CONFIRMAÇÕES
+    // =========================================================================
+    function switchTab(tabName) {
+      if (tabName === 'cadastro' && !isAdminAuthenticated()) {
+        requireAdminAuth('acessar o cadastro de ATCOs');
+        return;
+      }
+
+      currentActiveTab = tabName;
+      ['escala', 'anual', 'cadastro'].forEach(t => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const btnEl = document.getElementById(`tab-btn-${t}`);
+        if (!viewEl || !btnEl) return;
+
+        if (t === tabName) {
+          viewEl.classList.remove('hidden');
+          btnEl.classList.add('bg-cyan-600', 'text-white', 'shadow', 'font-semibold');
+          btnEl.classList.remove('text-slate-300', 'font-medium');
+        } else {
+          viewEl.classList.add('hidden');
+          btnEl.classList.remove('bg-cyan-600', 'text-white', 'shadow', 'font-semibold');
+          btnEl.classList.add('text-slate-300', 'font-medium');
+        }
+      });
+
+      if (tabName === 'escala') {
+        renderScheduleMatrix();
+      } else if (tabName === 'anual') {
+        clearCellSelection(false);
+        renderAnnualWorkload();
+      } else if (tabName === 'cadastro') {
+        clearCellSelection(false);
+        applyFilters();
+      }
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.onclick = () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      confirmCallback = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
