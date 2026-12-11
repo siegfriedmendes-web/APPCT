@@ -208,6 +208,10 @@
       font-size: 10px !important;
     }
   </style>
+  <!-- Firebase Compat SDKs (App, Auth, Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
@@ -272,11 +276,17 @@
           </div>
         </div>
 
-        <!-- Botão Novo Militar rápido no mobile -->
-        <button onclick="openFormModal()" class="lg:hidden shrink-0 px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs shadow-md transition flex items-center gap-1.5">
-          <i class="fa-solid fa-plus"></i>
-          <span>ATCO</span>
-        </button>
+        <!-- Status/Login + Botão Novo Militar rápido no mobile -->
+        <div class="lg:hidden flex items-center gap-1.5 shrink-0">
+          <button onclick="handleAuthHeaderClick()" id="btn-auth-mobile" title="Acesso do Escalante (Login / Sair)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold text-xs transition flex items-center gap-1.5">
+            <i id="auth-icon-mobile" class="fa-solid fa-lock text-amber-400"></i>
+            <span id="auth-label-mobile">Entrar</span>
+          </button>
+          <button onclick="openFormModal()" id="btn-new-atco-mobile" class="hidden px-2.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs shadow-md transition flex items-center gap-1">
+            <i class="fa-solid fa-plus"></i>
+            <span>ATCO</span>
+          </button>
+        </div>
       </div>
 
       <!-- Navegação de Abas e Ações Principais -->
@@ -294,9 +304,15 @@
           </button>
         </div>
 
-        <!-- Ações do Gestor -->
+        <!-- Ações do Gestor & Autenticação -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openShiftsManagerModal()" title="Gerenciar Turnos, Atividades e Cargas Horárias" class="px-2.5 sm:px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+          <!-- Indicador de Sincronização Nuvem -->
+          <span id="cloud-sync-badge" title="Status da sincronização com Firebase Firestore" class="px-2 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-[11px] font-mono text-slate-300 flex items-center gap-1.5 whitespace-nowrap">
+            <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="cloud-sync-text" class="hidden sm:inline">Conectando...</span>
+          </span>
+
+          <button onclick="openShiftsManagerModal()" id="btn-header-shifts" title="Visualizar ou Gerenciar Turnos, Atividades e Cargas Horárias" class="px-2.5 sm:px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
             <i class="fa-solid fa-clock"></i>
             <span>Turnos &amp; Ativ.</span>
           </button>
@@ -306,12 +322,12 @@
             <span class="hidden md:inline">Backup</span>
           </button>
 
-          <button onclick="triggerImportBackupJSON()" title="Restaurar Backup Completo (.json)" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+          <button onclick="triggerImportBackupJSON()" id="btn-header-restore" title="Restaurar Backup Completo (.json) — Requer Login" class="admin-only hidden px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
             <i class="fa-solid fa-upload text-cyan-400"></i>
             <span class="hidden md:inline">Restaurar</span>
           </button>
 
-          <button onclick="toggleSensitiveData()" id="btn-toggle-privacy" title="Ocultar/Mostrar Dados Sensíveis (CPF)" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          <button onclick="toggleSensitiveData()" id="btn-toggle-privacy" title="Mostrar/Ocultar CPF (Requer Login)" class="admin-only hidden px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
             <i id="privacy-icon" class="fa-solid fa-eye-slash text-amber-400"></i>
             <span class="hidden xl:inline" id="privacy-text">CPF Oculto</span>
           </button>
@@ -321,9 +337,14 @@
             <span class="hidden xl:inline">CSV</span>
           </button>
 
-          <button onclick="openFormModal()" class="hidden lg:flex px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-cyan-950/50 transition items-center gap-1.5 whitespace-nowrap">
+          <button onclick="openFormModal()" id="btn-new-atco-desktop" class="admin-only hidden lg:flex px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-cyan-950/50 transition items-center gap-1.5 whitespace-nowrap">
             <i class="fa-solid fa-plus"></i>
             <span>Novo ATCO</span>
+          </button>
+
+          <button onclick="handleAuthHeaderClick()" id="btn-auth-desktop" title="Acesso Administrativo / Escalante" class="hidden lg:flex px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs sm:text-sm font-semibold transition items-center gap-1.5 whitespace-nowrap">
+            <i id="auth-icon-desktop" class="fa-solid fa-lock text-amber-400"></i>
+            <span id="auth-label-desktop">Login Escalante</span>
           </button>
         </div>
       </div>
@@ -412,11 +433,11 @@
               <i class="fa-solid fa-sliders text-cyan-600"></i>
               <span>Turnos &amp; Atividades</span>
             </button>
-            <button onclick="loadSampleSchedule()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0" title="Carregar exemplo fiel à planilha (Jan/2027)">
+            <button onclick="loadSampleSchedule()" class="admin-only hidden px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0" title="Carregar exemplo fiel à planilha (Jan/2027)">
               <i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i>
               <span>Exemplo Jan/2027</span>
             </button>
-            <button onclick="confirmClearMonthSchedule()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <button onclick="confirmClearMonthSchedule()" class="admin-only hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
               <i class="fa-solid fa-eraser"></i>
               <span>Limpar Mês</span>
             </button>
@@ -971,14 +992,14 @@
       </div>
 
       <div class="bg-slate-50 px-4 sm:px-6 py-3.5 border-t border-slate-200 flex items-center justify-between gap-2">
-        <button onclick="deleteCurrentPersonnel()" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+        <button id="detail-modal-delete-btn" onclick="deleteCurrentPersonnel()" class="admin-only hidden px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
           <i class="fa-solid fa-trash-can"></i> Excluir ATCO
         </button>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 ml-auto">
           <button onclick="closeDetailModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-semibold transition">
             Fechar
           </button>
-          <button onclick="editFromDetailModal()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+          <button id="detail-modal-edit-btn" onclick="editFromDetailModal()" class="admin-only hidden px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition items-center gap-1.5 shadow-sm">
             <i class="fa-solid fa-pen-to-square text-cyan-400"></i> Editar
           </button>
         </div>
@@ -1237,7 +1258,7 @@
         </div>
 
         <div class="flex items-center justify-between pt-2">
-          <button type="button" onclick="restoreDefaultShifts()" class="text-xs text-amber-700 hover:underline font-semibold flex items-center gap-1">
+          <button type="button" id="btn-restore-default-shifts" onclick="restoreDefaultShifts()" class="text-xs text-amber-700 hover:underline font-semibold flex items-center gap-1">
             <i class="fa-solid fa-rotate-left"></i> Restaurar Padrão
           </button>
           <button type="button" onclick="closeShiftsManagerModal()" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs sm:text-sm font-semibold">
@@ -1277,6 +1298,55 @@
           <button type="button" onclick="saveCellModal()" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold">Aplicar</button>
         </div>
       </div>
+    </div>
+  </div>
+
+    <!-- MODAL DE LOGIN DO ESCALANTE (FIREBASE AUTH) -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="glass-header px-5 py-4 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold">Acesso do Escalante</h3>
+            <p class="text-[11px] text-slate-300">Autenticação via Firebase (APP-CT)</p>
+          </div>
+        </div>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="login-form" onsubmit="submitLoginForm(event)" class="p-5 space-y-4 text-sm">
+        <div class="bg-cyan-50 border border-cyan-200/80 rounded-xl p-3 text-xs text-cyan-950 leading-relaxed">
+          <i class="fa-solid fa-circle-info text-cyan-600 mr-1"></i>
+          A consulta da grade e o preenchimento das células de turnos são livres. Faça login para gerenciar o <strong>efetivo</strong>, <strong>turnos/atividades</strong>, <strong>C.H.P</strong> e visualizar <strong>CPF</strong>.
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">E-mail Cadastrado</label>
+          <input type="email" id="login-email" required placeholder="escalante@fab.mil.br" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-cyan-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Senha</label>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-cyan-500">
+        </div>
+
+        <p id="login-error-msg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">
+            Cancelar
+          </button>
+          <button type="submit" id="login-submit-btn" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs shadow-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Entrar</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1430,6 +1500,403 @@
     let modalCpfRevealed = false;
 
     // =========================================================================
+    // INTEGRAÇÃO FIREBASE (CLOUD FIRESTORE + AUTHENTICATION)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDrXtGeefMs5xUbpxlukfaxQusVp2EH-aw",
+      authDomain: "escala-app-ct.firebaseapp.com",
+      projectId: "escala-app-ct",
+      storageBucket: "escala-app-ct.firebasestorage.app",
+      messagingSenderId: "185416167208",
+      appId: "1:185416167208:web:4d716bc08aaec53f396a1d"
+    };
+
+    let firebaseApp = null;
+    let firebaseAuth = null;
+    let firebaseDb = null;
+    let currentUser = null;
+    let cloudInitialSyncDone = {
+      efetivo: false,
+      turnos: false,
+      escala: false,
+      chp: false
+    };
+    let isApplyingRemoteUpdate = false;
+
+    function isAdminAuthenticated() {
+      return Boolean(currentUser);
+    }
+
+    function requireAdminAuth(actionLabel = 'realizar esta alteração') {
+      if (isAdminAuthenticated()) return true;
+      showToast(`Login de escalante necessário para ${actionLabel}.`);
+      openLoginModal();
+      return false;
+    }
+
+    function setCloudSyncStatus(state, text) {
+      const dot = document.getElementById('cloud-sync-dot');
+      const label = document.getElementById('cloud-sync-text');
+      if (!dot || !label) return;
+      dot.className = 'w-2 h-2 rounded-full';
+      if (state === 'online') {
+        dot.classList.add('bg-emerald-400');
+      } else if (state === 'syncing') {
+        dot.classList.add('bg-cyan-400', 'animate-pulse');
+      } else if (state === 'error') {
+        dot.classList.add('bg-rose-500');
+      } else {
+        dot.classList.add('bg-amber-400', 'animate-pulse');
+      }
+      label.textContent = text;
+    }
+
+    function updateAuthUI() {
+      const logged = isAdminAuthenticated();
+      const emailShort = logged && currentUser.email ? currentUser.email.split('@')[0] : '';
+
+      // Botão Desktop
+      const iconD = document.getElementById('auth-icon-desktop');
+      const labelD = document.getElementById('auth-label-desktop');
+      const btnD = document.getElementById('btn-auth-desktop');
+      if (iconD && labelD && btnD) {
+        if (logged) {
+          iconD.className = 'fa-solid fa-unlock text-emerald-400';
+          labelD.textContent = `Sair (${emailShort})`;
+          btnD.classList.remove('border-slate-600');
+          btnD.classList.add('border-emerald-500/50', 'bg-emerald-950/40');
+        } else {
+          iconD.className = 'fa-solid fa-lock text-amber-400';
+          labelD.textContent = 'Login Escalante';
+          btnD.classList.add('border-slate-600');
+          btnD.classList.remove('border-emerald-500/50', 'bg-emerald-950/40');
+        }
+      }
+
+      // Botão Mobile
+      const iconM = document.getElementById('auth-icon-mobile');
+      const labelM = document.getElementById('auth-label-mobile');
+      if (iconM && labelM) {
+        if (logged) {
+          iconM.className = 'fa-solid fa-unlock text-emerald-400';
+          labelM.textContent = 'Sair';
+        } else {
+          iconM.className = 'fa-solid fa-lock text-amber-400';
+          labelM.textContent = 'Entrar';
+        }
+      }
+
+      // Exibir / Ocultar controles exclusivos do Escalante Autenticado
+      document.querySelectorAll('.admin-only').forEach(el => {
+        if (logged) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      const mobileNewBtn = document.getElementById('btn-new-atco-mobile');
+      if (mobileNewBtn) {
+        if (logged) mobileNewBtn.classList.remove('hidden');
+        else mobileNewBtn.classList.add('hidden');
+      }
+
+      // Se deslogou, ocultar CPF automaticamente
+      if (!logged && showSensitive) {
+        showSensitive = false;
+        const icon = document.getElementById('privacy-icon');
+        const text = document.getElementById('privacy-text');
+        if (icon) icon.className = 'fa-solid fa-eye-slash text-amber-400';
+        if (text) text.textContent = 'CPF Oculto';
+      }
+
+      // Ajustar formulários dentro dos modais
+      const shiftForm = document.getElementById('shift-form');
+      const restoreShiftsBtn = document.getElementById('btn-restore-default-shifts');
+      if (shiftForm) {
+        if (logged) shiftForm.classList.remove('hidden');
+        else shiftForm.classList.add('hidden');
+      }
+      if (restoreShiftsBtn) {
+        if (logged) restoreShiftsBtn.classList.remove('hidden');
+        else restoreShiftsBtn.classList.add('hidden');
+      }
+
+      const btnRevealCpf = document.getElementById('btn-reveal-cpf');
+      if (btnRevealCpf) {
+        if (logged) btnRevealCpf.classList.remove('hidden');
+        else btnRevealCpf.classList.add('hidden');
+      }
+    }
+
+    function handleAuthHeaderClick() {
+      if (isAdminAuthenticated()) {
+        openConfirmModal(
+          'Encerrar Sessão do Escalante',
+          `Deseja sair da conta ${currentUser.email}? O sistema voltará ao modo de consulta pública com edição livre apenas das células da escala.`,
+          () => {
+            if (firebaseAuth) {
+              firebaseAuth.signOut().then(() => {
+                showToast('Sessão encerrada (Modo Público).');
+              });
+            }
+          }
+        );
+      } else {
+        openLoginModal();
+      }
+    }
+
+    function openLoginModal() {
+      const errEl = document.getElementById('login-error-msg');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+      document.getElementById('login-modal').classList.remove('hidden');
+      setTimeout(() => {
+        const inp = document.getElementById('login-email');
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+    }
+
+    function submitLoginForm(event) {
+      event.preventDefault();
+      if (!firebaseAuth) {
+        showToast('SDK do Firebase não disponível no momento.');
+        return;
+      }
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error-msg');
+      const submitBtn = document.getElementById('login-submit-btn');
+
+      errEl.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Entrando...</span>';
+
+      firebaseAuth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+          document.getElementById('login-password').value = '';
+          closeLoginModal();
+          showToast('Autenticado como Escalante! Edição total liberada.');
+        })
+        .catch((err) => {
+          let msg = 'Não foi possível autenticar. Verifique e-mail e senha.';
+          if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+            msg = 'E-mail ou senha incorretos.';
+          } else if (err.code === 'auth/too-many-requests') {
+            msg = 'Muitas tentativas. Aguarde alguns instantes e tente novamente.';
+          } else if (err.code === 'auth/network-request-failed') {
+            msg = 'Falha de conexão com a internet.';
+          }
+          errEl.textContent = msg;
+          errEl.classList.remove('hidden');
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Entrar</span>';
+        });
+    }
+
+    function initFirebaseIntegration() {
+      if (typeof firebase === 'undefined') {
+        setCloudSyncStatus('error', 'Offline (Local)');
+        updateAuthUI();
+        return;
+      }
+      try {
+        firebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+        firebaseAuth = firebase.auth();
+        firebaseDb = firebase.firestore();
+
+        // Habilita persistência offline nativa do Firestore quando suportado
+        firebaseDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+        firebaseAuth.onAuthStateChanged((user) => {
+          currentUser = user || null;
+          updateAuthUI();
+          applyFilters();
+          renderScheduleMatrix();
+          if (!document.getElementById('shifts-modal').classList.contains('hidden')) {
+            renderShiftsList();
+          }
+        });
+
+        setupFirestoreListeners();
+      } catch (err) {
+        console.error('Erro ao inicializar Firebase:', err);
+        setCloudSyncStatus('error', 'Erro Nuvem');
+        updateAuthUI();
+      }
+    }
+
+    function setupFirestoreListeners() {
+      if (!firebaseDb) return;
+      const col = firebaseDb.collection('appct_dados');
+
+      // 1. Escala Mensal (Leitura e Escrita Públicas)
+      col.doc('escala_mensal').onSnapshot((docSnap) => {
+        if (docSnap.exists) {
+          const remote = docSnap.data();
+          if (remote && remote.data && typeof remote.data === 'object') {
+            isApplyingRemoteUpdate = true;
+            scheduleData = remote.data;
+            safeSetItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+            renderScheduleMatrix();
+            if (!document.getElementById('view-anual').classList.contains('hidden')) {
+              renderAnnualWorkload();
+            }
+            isApplyingRemoteUpdate = false;
+          }
+        } else if (!cloudInitialSyncDone.escala) {
+          syncScheduleCellsToCloud();
+        }
+        cloudInitialSyncDone.escala = true;
+        setCloudSyncStatus('online', 'Sincronizado');
+      }, (err) => {
+        console.warn('Firestore escala_mensal:', err);
+        setCloudSyncStatus('error', 'Sem permissão/Offline');
+      });
+
+      // 2. Efetivo / Cadastro ATCOs (Leitura Pública, Escrita Autenticada)
+      col.doc('efetivo').onSnapshot((docSnap) => {
+        if (docSnap.exists) {
+          const remote = docSnap.data();
+          if (remote && Array.isArray(remote.list)) {
+            isApplyingRemoteUpdate = true;
+            personnelList = remote.list;
+            safeSetItem(STORAGE_KEY, JSON.stringify(personnelList));
+            applyFilters();
+            renderScheduleMatrix();
+            if (!document.getElementById('view-anual').classList.contains('hidden')) {
+              renderAnnualWorkload();
+            }
+            isApplyingRemoteUpdate = false;
+          }
+        } else if (!cloudInitialSyncDone.efetivo && isAdminAuthenticated()) {
+          syncPersonnelToCloud();
+        }
+        cloudInitialSyncDone.efetivo = true;
+      }, (err) => {
+        console.warn('Firestore efetivo:', err);
+      });
+
+      // 3. Turnos & Atividades (Leitura Pública, Escrita Autenticada)
+      col.doc('turnos').onSnapshot((docSnap) => {
+        if (docSnap.exists) {
+          const remote = docSnap.data();
+          if (remote && Array.isArray(remote.list)) {
+            isApplyingRemoteUpdate = true;
+            shiftDefinitions = remote.list;
+            safeSetItem(SHIFTS_STORAGE_KEY, JSON.stringify(shiftDefinitions));
+            renderBrushPalette();
+            renderScheduleMatrix();
+            if (!document.getElementById('shifts-modal').classList.contains('hidden')) {
+              renderShiftsList();
+            }
+            if (!document.getElementById('view-anual').classList.contains('hidden')) {
+              renderAnnualWorkload();
+            }
+            isApplyingRemoteUpdate = false;
+          }
+        } else if (!cloudInitialSyncDone.turnos && isAdminAuthenticated()) {
+          syncShiftsToCloud();
+        }
+        cloudInitialSyncDone.turnos = true;
+      }, (err) => {
+        console.warn('Firestore turnos:', err);
+      });
+
+      // 4. Carga Horária Proporcional - C.H.P (Leitura Pública, Escrita Autenticada)
+      col.doc('chp').onSnapshot((docSnap) => {
+        if (docSnap.exists) {
+          const remote = docSnap.data();
+          if (remote && remote.data && typeof remote.data === 'object') {
+            isApplyingRemoteUpdate = true;
+            chpData = remote.data;
+            safeSetItem(CHP_STORAGE_KEY, JSON.stringify(chpData));
+            renderScheduleMatrix();
+            if (!document.getElementById('view-anual').classList.contains('hidden')) {
+              renderAnnualWorkload();
+            }
+            isApplyingRemoteUpdate = false;
+          }
+        } else if (!cloudInitialSyncDone.chp && isAdminAuthenticated()) {
+          syncChpToCloud();
+        }
+        cloudInitialSyncDone.chp = true;
+      }, (err) => {
+        console.warn('Firestore chp:', err);
+      });
+    }
+
+    function syncScheduleCellsToCloud() {
+      if (!firebaseDb || isApplyingRemoteUpdate) return;
+      setCloudSyncStatus('syncing', 'Salvando...');
+      firebaseDb.collection('appct_dados').doc('escala_mensal').set({
+        data: scheduleData,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser ? currentUser.email : 'publico'
+      }).then(() => {
+        setCloudSyncStatus('online', 'Sincronizado');
+      }).catch((err) => {
+        console.error('Erro ao gravar escala_mensal:', err);
+        setCloudSyncStatus('error', 'Erro ao salvar');
+        showToast('Erro ao sincronizar escala com a nuvem. Verifique as regras do Firestore.');
+      });
+    }
+
+    function syncChpToCloud() {
+      if (!firebaseDb || isApplyingRemoteUpdate || !isAdminAuthenticated()) return;
+      setCloudSyncStatus('syncing', 'Salvando...');
+      firebaseDb.collection('appct_dados').doc('chp').set({
+        data: chpData,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.email
+      }).then(() => {
+        setCloudSyncStatus('online', 'Sincronizado');
+      }).catch((err) => {
+        console.error('Erro ao gravar chp:', err);
+        setCloudSyncStatus('error', 'Erro ao salvar C.H.P');
+      });
+    }
+
+    function syncPersonnelToCloud() {
+      if (!firebaseDb || isApplyingRemoteUpdate || !isAdminAuthenticated()) return;
+      setCloudSyncStatus('syncing', 'Salvando...');
+      firebaseDb.collection('appct_dados').doc('efetivo').set({
+        list: personnelList,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.email
+      }).then(() => {
+        setCloudSyncStatus('online', 'Sincronizado');
+      }).catch((err) => {
+        console.error('Erro ao gravar efetivo:', err);
+        setCloudSyncStatus('error', 'Erro ao salvar efetivo');
+      });
+    }
+
+    function syncShiftsToCloud() {
+      if (!firebaseDb || isApplyingRemoteUpdate || !isAdminAuthenticated()) return;
+      setCloudSyncStatus('syncing', 'Salvando...');
+      firebaseDb.collection('appct_dados').doc('turnos').set({
+        list: shiftDefinitions,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.email
+      }).then(() => {
+        setCloudSyncStatus('online', 'Sincronizado');
+      }).catch((err) => {
+        console.error('Erro ao gravar turnos:', err);
+        setCloudSyncStatus('error', 'Erro ao salvar turnos');
+      });
+    }
+
+    // =========================================================================
     // CONVERSORES DE TEMPO (MINUTOS <-> HH:MM)
     // =========================================================================
     function formatMinutesToHHMM(totalMinutes) {
@@ -1568,6 +2035,7 @@
     }
 
     function triggerImportBackupJSON() {
+      if (!requireAdminAuth('importar backup JSON')) return;
       const inp = document.getElementById('import-json-input');
       inp.value = '';
       inp.click();
@@ -1587,7 +2055,7 @@
 
           saveToLocalStorage();
           saveShiftsStorage();
-          saveScheduleStorage();
+          saveScheduleStorage(true);
 
           clearCellSelection(false);
           renderBrushPalette();
@@ -1680,19 +2148,27 @@
       renderBrushPalette();
       applyFilters();
       renderScheduleMatrix();
+      updateAuthUI();
+      initFirebaseIntegration();
     }
 
     function saveToLocalStorage() {
       safeSetItem(STORAGE_KEY, JSON.stringify(personnelList));
+      syncPersonnelToCloud();
     }
 
-    function saveScheduleStorage() {
+    function saveScheduleStorage(syncChpToo = false) {
       safeSetItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
       safeSetItem(CHP_STORAGE_KEY, JSON.stringify(chpData));
+      syncScheduleCellsToCloud();
+      if (syncChpToo) {
+        syncChpToCloud();
+      }
     }
 
     function saveShiftsStorage() {
       safeSetItem(SHIFTS_STORAGE_KEY, JSON.stringify(shiftDefinitions));
+      syncShiftsToCloud();
     }
 
     // =========================================================================
@@ -1752,12 +2228,12 @@
             <td class="py-2.5 px-3 text-xs text-slate-600">${groupLabels[s.group] || s.group}</td>
             <td class="py-2.5 px-3 text-xs text-slate-500">${s.desc || '-'}</td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap">
-              <button type="button" onclick="editShiftDefinition('${s.code}')" title="Editar" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50 transition">
+              ${isAdminAuthenticated() ? `<button type="button" onclick="editShiftDefinition('${s.code}')" title="Editar" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50 transition">
                 <i class="fa-solid fa-pen"></i>
               </button>
               <button type="button" onclick="deleteShiftDefinition('${s.code}')" title="Excluir" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
                 <i class="fa-solid fa-trash-can"></i>
-              </button>
+              </button>` : `<span class="text-[11px] text-slate-400 font-mono">Somente leitura</span>`}
             </td>
           </tr>
         `;
@@ -1794,6 +2270,7 @@
 
     function saveShiftDefinition(event) {
       event.preventDefault();
+      if (!requireAdminAuth('salvar ou editar turnos e atividades')) return;
       const origCode = document.getElementById('shift-edit-original-code').value;
       const newCode = document.getElementById('s-code').value.trim().toUpperCase();
       const type = document.getElementById('s-type').value;
@@ -1849,6 +2326,7 @@
     }
 
     function deleteShiftDefinition(code) {
+      if (!requireAdminAuth('excluir turnos ou atividades')) return;
       openConfirmModal(
         'Excluir Turno / Atividade',
         `Deseja remover a sigla "${code}"? Células já preenchidas na escala permanecerão com o texto, mas não serão mais somadas.`,
@@ -1868,6 +2346,7 @@
     }
 
     function restoreDefaultShifts() {
+      if (!requireAdminAuth('restaurar os turnos padrão')) return;
       openConfirmModal(
         'Restaurar Turnos e Atividades Padrão',
         'Deseja restaurar a lista original de turnos e atividades?',
@@ -2757,7 +3236,7 @@
         } else {
           chpData[key][mKey] = formatted;
         }
-        saveScheduleStorage();
+        saveScheduleStorage(true);
         renderScheduleMatrix();
         closeCellModal();
         showToast(`C.H.P de ${p.pg} ${p.nomeGuerra} atualizada para ${formatted}.`);
@@ -2774,6 +3253,7 @@
     }
 
     function editMemberCHP(memberId) {
+      if (!requireAdminAuth('editar a C.H.P')) return;
       const p = personnelList.find(item => item.id === memberId);
       if (!p) return;
       const key = getMonthKey();
@@ -2803,19 +3283,21 @@
     }
 
     function loadSampleSchedule() {
+      if (!requireAdminAuth('carregar o exemplo na escala')) return;
       document.getElementById('sched-group').value = 'SUPERVISORES';
       document.getElementById('sched-month').value = '1';
       document.getElementById('sched-year').value = '2027';
       const { sample, sampleChp } = buildImageSampleData();
       scheduleData['2027-1'] = sample;
       chpData['2027-1'] = sampleChp;
-      saveScheduleStorage();
+      saveScheduleStorage(true);
       clearCellSelection(false);
       renderScheduleMatrix();
       showToast('Exemplo de Jan/2027 carregado na grade!');
     }
 
     function confirmClearMonthSchedule() {
+      if (!requireAdminAuth('limpar a escala do mês')) return;
       const m = document.getElementById('sched-month').value;
       const y = document.getElementById('sched-year').value;
       openConfirmModal(
@@ -3289,6 +3771,7 @@
     // CONTROLE DE PRIVACIDADE (CPF)
     // =========================================================================
     function toggleSensitiveData() {
+      if (!requireAdminAuth('visualizar dados sensíveis (CPF)')) return;
       showSensitive = !showSensitive;
       const icon = document.getElementById('privacy-icon');
       const text = document.getElementById('privacy-text');
@@ -3390,6 +3873,7 @@
     }
 
     function toggleModalCpf() {
+      if (!requireAdminAuth('visualizar o CPF do militar')) return;
       const p = personnelList.find(item => item.id === selectedDetailId);
       if (!p) return;
       modalCpfRevealed = !modalCpfRevealed;
@@ -3422,6 +3906,7 @@
     // FORMULÁRIO CRUD DE ATCOs
     // =========================================================================
     function openFormModal(id = null) {
+      if (!requireAdminAuth('cadastrar ou editar ATCOs')) return;
       const form = document.getElementById('personnel-form');
       form.reset();
       document.getElementById('form-id').value = '';
@@ -3470,6 +3955,7 @@
 
     function savePersonnel(event) {
       event.preventDefault();
+      if (!requireAdminAuth('salvar alterações no cadastro')) return;
       const idVal = document.getElementById('form-id').value;
 
       const record = {
@@ -3519,6 +4005,7 @@
     }
 
     function deletePersonnelById(id, fromDetail = false) {
+      if (!requireAdminAuth('excluir ATCOs do efetivo')) return;
       const p = personnelList.find(item => item.id === id);
       if (!p) return;
 
@@ -3540,6 +4027,7 @@
     }
 
     function confirmRestoreDefaults() {
+      if (!requireAdminAuth('restaurar o efetivo padrão')) return;
       openConfirmModal(
         'Restaurar Efetivo Padrão',
         'Isso irá restaurar os 46 ATCOs originais da planilha APP-CT, substituindo alterações locais feitas no cadastro. Deseja continuar?',
