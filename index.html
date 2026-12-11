@@ -508,7 +508,7 @@
     </div>
 
     <!-- =====================================================================
-         ABA 2: CONTABILIZAÇÃO DE CARGA HORÁRIA ANUAL
+         ABA 2: CONTABILIZAÇÃO DE CARGA HORÁRIA ANUAL & MANUTENÇÃO CHT (EXPEDIENTE)
          ===================================================================== -->
     <div id="view-anual" class="hidden space-y-4">
       <!-- Cabeçalho e Filtros da Contabilização Anual -->
@@ -519,7 +519,7 @@
               <i class="fa-solid fa-business-time text-cyan-600"></i>
               <span>Contabilização de Carga Horária Anual</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Consolidação automática de horas trabalhadas (C.H.T), previstas (C.H.P) e serviços (SVC) de Janeiro a Dezembro.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Consolidação automática de horas trabalhadas (C.H.T), previstas (C.H.P) e controle bimestral/quadrimestral do Expediente.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -611,6 +611,52 @@
               </tr>
             </thead>
             <tbody id="annual-tbody" class="divide-y divide-slate-100">
+              <!-- Renderizado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PAINEL DE MANUTENÇÃO DE CHT (ATCOs DE EXPEDIENTE: 30h BIMESTRE / 120h QUADRIMESTRE) -->
+      <section class="bg-white rounded-2xl shadow-sm border border-purple-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-[#2b1f42] to-navy-900 px-4 py-3.5 text-white flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">
+              <i class="fa-solid fa-clipboard-check text-purple-300"></i>
+              <span>Controle de Manutenção de CHT — Efetivo de Expediente</span>
+            </h3>
+            <p class="text-[11px] sm:text-xs text-purple-200/90 mt-0.5">
+              Contabiliza <strong>apenas turnos operacionais</strong> (exclui atividades administrativas). Meta padrão: <strong>30:00 / bimestre</strong> e <strong>120:00 / quadrimestre</strong> (proporcional aos dias habilitados quando a habilitação ocorre no meio do ciclo).
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 text-[11px] font-mono">
+            <span class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Realizado / Meta</span>
+            <span class="px-2 py-1 rounded bg-purple-500/20 text-purple-200 border border-purple-400/30">Data Hab. Opcional</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse font-mono text-xs">
+            <thead>
+              <tr class="bg-slate-900 text-slate-200 uppercase tracking-wider border-b border-slate-700 text-[11px]">
+                <th rowspan="2" class="sticky-col-left bg-slate-900 py-2.5 px-3 font-sans font-bold text-left min-w-[165px] border-r border-slate-700">Militar (Expediente)</th>
+                <th rowspan="2" class="py-2.5 px-2 text-center font-sans font-semibold border-r border-slate-700">Habilitação</th>
+                <th colspan="6" class="py-1.5 px-2 text-center bg-purple-950/90 text-purple-200 font-sans font-bold border-r border-slate-700">Bimestres (Mín. 30:00)</th>
+                <th colspan="3" class="py-1.5 px-2 text-center bg-indigo-950/90 text-cyan-200 font-sans font-bold">Quadrimestres (Mín. 120:00)</th>
+              </tr>
+              <tr class="bg-slate-800 text-slate-300 text-[10px] border-b border-slate-700">
+                <th class="py-1.5 px-2 text-center">1º Bim<br><span class="text-[9px] text-slate-400">Jan–Fev</span></th>
+                <th class="py-1.5 px-2 text-center">2º Bim<br><span class="text-[9px] text-slate-400">Mar–Abr</span></th>
+                <th class="py-1.5 px-2 text-center">3º Bim<br><span class="text-[9px] text-slate-400">Mai–Jun</span></th>
+                <th class="py-1.5 px-2 text-center">4º Bim<br><span class="text-[9px] text-slate-400">Jul–Ago</span></th>
+                <th class="py-1.5 px-2 text-center">5º Bim<br><span class="text-[9px] text-slate-400">Set–Out</span></th>
+                <th class="py-1.5 px-2 text-center border-r border-slate-700">6º Bim<br><span class="text-[9px] text-slate-400">Nov–Dez</span></th>
+                <th class="py-1.5 px-2 text-center">1º Quad<br><span class="text-[9px] text-slate-400">Jan–Abr</span></th>
+                <th class="py-1.5 px-2 text-center">2º Quad<br><span class="text-[9px] text-slate-400">Mai–Ago</span></th>
+                <th class="py-1.5 px-2 text-center">3º Quad<br><span class="text-[9px] text-slate-400">Set–Dez</span></th>
+              </tr>
+            </thead>
+            <tbody id="expediente-maintenance-tbody" class="divide-y divide-slate-100">
               <!-- Renderizado via JS -->
             </tbody>
           </table>
@@ -973,10 +1019,14 @@
               <span class="block text-[10px] sm:text-[11px] text-slate-400 uppercase font-semibold">PFO</span>
               <span id="det-pfo" class="font-semibold text-slate-800 mt-0.5 block">-</span>
             </div>
-            <div class="col-span-2 bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-100 flex items-center justify-between">
+            <div class="bg-purple-50/70 p-2.5 sm:p-3 rounded-xl border border-purple-200/80">
+              <span class="block text-[10px] sm:text-[11px] text-purple-700 uppercase font-semibold">Data Habilitação</span>
+              <span id="det-habilitacao" class="font-mono font-bold text-purple-950 mt-0.5 block">-</span>
+            </div>
+            <div class="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-100 flex items-center justify-between gap-1">
               <div>
-                <span class="block text-[10px] sm:text-[11px] text-slate-400 uppercase font-semibold">Validade INSPSAU</span>
-                <span id="det-inspsau" class="font-mono font-bold text-slate-800 mt-0.5 block">-</span>
+                <span class="block text-[10px] sm:text-[11px] text-slate-400 uppercase font-semibold">INSPSAU</span>
+                <span id="det-inspsau" class="font-mono font-bold text-slate-800 mt-0.5 block text-xs">-</span>
               </div>
               <div id="det-inspsau-badge"></div>
             </div>
@@ -1136,7 +1186,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Função</label>
             <input type="text" id="f-funcao" value="-" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl uppercase focus:outline-none focus:border-cyan-500">
@@ -1156,6 +1206,10 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">INSPSAU</label>
             <input type="text" id="f-inspsau" placeholder="DD/MM/AAAA ou -" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono focus:outline-none focus:border-cyan-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-purple-800 mb-1" title="Opcional: início da contagem de horas do Expediente">Data Habilitação <span class="font-normal text-slate-400">(Opc.)</span></label>
+            <input type="text" id="f-dataHabilitacao" placeholder="DD/MM/AAAA" class="w-full px-3 py-2 bg-purple-50/50 border border-purple-200 rounded-xl font-mono focus:outline-none focus:border-purple-500">
           </div>
         </div>
 
@@ -1417,52 +1471,52 @@
     // DADOS ORIGINAIS EXATOS DA PLANILHA (46 REGISTROS - ABA CADASTRO)
     // =========================================================================
     const INITIAL_DATA = [
-      { id: 1, num: 1, nomeGuerra: "LUIZ NEVES", pg: "SO", esp: "BCT", nomeCompleto: "LUIZ SÉRGIO BARBOSA DAS NEVES", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "02/07/1973", praca: "01/02/2000", saram: "341.362-4", idMil: "504.380", cpf: "025.801.779-14", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2013184244", indicativo: "ZNST", eplis: "BL", telefone: "(48) 99155-6537", email: "luizneveslsbn@fab.mil.br", chave: "??", inspsau: "-" },
-      { id: 2, num: 2, nomeGuerra: "PAMPHILIO", pg: "SO", esp: "BCT", nomeCompleto: "WELLINGTON PAMPHILIO DOS SANTOS", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "15/07/1979", praca: "22/01/2001", saram: "350.296-1", idMil: "509.076", cpf: "646.885.772-49", funcao: "ASSIPACEA", pfo: "TEM", regime: "EXPEDIENTE", cht: "OPERADOR", lpna: "2013195982", indicativo: "MUYZ", eplis: "BL", telefone: "(91) 98094-3197", email: "pamphiliowps@fab.mil.br", chave: "-", inspsau: "-" },
-      { id: 4, num: 4, nomeGuerra: "ALYSON", pg: "1S", esp: "BCT", nomeCompleto: "ALYSON FELIX LOUREIRO", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "28/05/1985", praca: "23/01/2006", saram: "427.852-6", idMil: "536.338", cpf: "339.600.758-12", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "OPERADOR", lpna: "2013196432", indicativo: "KZMR", eplis: "2024 - 3", telefone: "(19)996772889", email: "alysonafl@fab.mil.br", chave: "-", inspsau: "11/06/2026" },
-      { id: 6, num: 6, nomeGuerra: "BARBOSA", pg: "1S", esp: "BCT", nomeCompleto: "MICHAEL BARBOSA PEREIRA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "06/05/1983", praca: "26/02/2007", saram: "437.903-9", idMil: "536.149", cpf: "053.008.996-31", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013171873", indicativo: "QSFL", eplis: "2025 - 3", telefone: "(41) 99952-4604", email: "barbosambp@fab.mil.br", chave: "9", inspsau: "31/05/2026" },
-      { id: 7, num: 7, nomeGuerra: "MAIA", pg: "1S", esp: "BCT", nomeCompleto: "BRUNO PORTILHO DE SOUSA MAIA", om: "DCTEA-CR", setor: "APP-CT", sexo: "M", nasc: "19/07/1984", praca: "26/02/2007", saram: "437.979-9", idMil: "508646", cpf: "", funcao: "-", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2013163695", indicativo: "BLHJ", eplis: "?", telefone: "", email: "maiabpsm@fab.mil.br", chave: "-", inspsau: "19/08/2026" },
-      { id: 8, num: 8, nomeGuerra: "MENDES", pg: "1S", esp: "BCT", nomeCompleto: "ALEXANDRE FERREIRA DA SILVA MENDES", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "13/06/1989", praca: "18/02/2008", saram: "600.986-7", idMil: "541.205", cpf: "041.895.555-76", funcao: "BDS / ESCALANTE", pfo: "NÃO", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013191642", indicativo: "JGBY", eplis: "2021 - 5", telefone: "(41) 984378540", email: "mendesafsm@fab.mil.br", chave: "34", inspsau: "08/07/2026" },
-      { id: 9, num: 9, nomeGuerra: "LACERDA", pg: "1S", esp: "BCT", nomeCompleto: "DIEGO LACERDA DA SILVEIRA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "21/06/1988", praca: "07/07/2008", saram: "603.206-0", idMil: "550.833", cpf: "018.220.130-97", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "OPERADOR", lpna: "2012151759", indicativo: "TZRM", eplis: "2024 - 4", telefone: "(48) 99625-4675", email: "lacerdadls@fab.mil.br", chave: "-", inspsau: "01/11/2026" },
-      { id: 10, num: 10, nomeGuerra: "DEBORAH IZAR", pg: "1S", esp: "BCT", nomeCompleto: "DEBORAH REGIS IZAR", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "08/05/1989", praca: "07/07/2008", saram: "603.440-3", idMil: "551.985", cpf: "395.026.558-93", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013150715", indicativo: "INRA", eplis: "2021 - 5", telefone: "(41) 999592608", email: "deborahizardri@fab.mil.br", chave: "27", inspsau: "06/09/2026" },
-      { id: 11, num: 11, nomeGuerra: "MÁRIO", pg: "2S", esp: "BCT", nomeCompleto: "MÁRIO SERGIO RODRIGUES DA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "10/05/1974", praca: "04/03/1996", saram: "303.694-4", idMil: "504.533", cpf: "635.184.651-04", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2013168697", indicativo: "MBIG", eplis: "BL", telefone: "(41) 99866-5156", email: "mariomsrs@fab.mil.br", chave: "39", inspsau: "31/03/2026" },
-      { id: 12, num: 12, nomeGuerra: "DAUDT", pg: "2S", esp: "BCT", nomeCompleto: "JONATAN DAUDT DA COSTA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "17/07/1990", praca: "27/01/2011", saram: "630.073-1", idMil: "510.751", cpf: "023.434.500-48", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "INSTRUTOR", lpna: "2013120666", indicativo: "FBIZ", eplis: "2022 - 6", telefone: "(11)95174-6539", email: "daudtjdc@fab.mil.br", chave: "18", inspsau: "10/06/2026" },
-      { id: 13, num: 13, nomeGuerra: "LAÍS DIMITROFF", pg: "2S", esp: "BCT", nomeCompleto: "LAÍS DIMITROFF DA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "17/08/1991", praca: "27/01/2011", saram: "630.157-6", idMil: "559.137", cpf: "367.701.708-41", funcao: "ESTAGIÁRIO", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2013134786", indicativo: "UOBZ", eplis: "BL", telefone: "(41) 99871-2573", email: "laisdimitrofflds@fab.mil.br", chave: "-", inspsau: "27/03/2027" },
-      { id: 14, num: 14, nomeGuerra: "P. FAGUNDES", pg: "2S", esp: "BCT", nomeCompleto: "PRISCILA FAGUNDES SANTOS", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "26/10/1989", praca: "27/01/2011", saram: "630.159-2", idMil: "506.858", cpf: "369.584.468-01", funcao: "-", pfo: "QUER FAZER", regime: "ESCALA", cht: "OPERADOR", lpna: "2013155640", indicativo: "FBYQ", eplis: "2025 - 4", telefone: "(41) 99635-5391", email: "pfagundespfs@fab.mil.br", chave: "14", inspsau: "-" },
-      { id: 15, num: 15, nomeGuerra: "CAUÊ", pg: "2S", esp: "BCT", nomeCompleto: "CAUÊ GONÇALVES DE CARVALHO", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "25/07/1989", praca: "01/03/2008", saram: "449.565-9", idMil: "562.911", cpf: "376.579.648-47", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "OPERADOR", lpna: "2012175750", indicativo: "CRDH", eplis: "2025-3", telefone: "(48) 998161808", email: "cauecgc@fab.mil.br", chave: "-", inspsau: "18/04/2026" },
-      { id: 16, num: 16, nomeGuerra: "EMILLE", pg: "2S", esp: "BCT", nomeCompleto: "EMILLE MEDEIROS DOMINGOS TORMENA", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "16/09/1990", praca: "08/07/2010", saram: "624.892-6", idMil: "517.882", cpf: "025.744.330-41", funcao: "-", pfo: "QUER FAZER", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013135998", indicativo: "KHLC", eplis: "2024 - 4", telefone: "(41) 99692-0028", email: "emilleemd@fab.mil.br", chave: "11", inspsau: "06/06/2026" },
-      { id: 17, num: 17, nomeGuerra: "BRUNO", pg: "2S", esp: "BCT", nomeCompleto: "BRUNO CHAVES ANDRADE", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "27/04/1989", praca: "27/01/2011", saram: "631.935-1", idMil: "564.539", cpf: "126.033.967-06", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013166067", indicativo: "CGXA", eplis: "2025 - 3", telefone: "(41) 99773-9361", email: "brunobca@fab.mil.br", chave: "3", inspsau: "06/06/2026" },
-      { id: 18, num: 18, nomeGuerra: "NINA", pg: "2S", esp: "BCT", nomeCompleto: "NINA DE ALMEIDA ASSAD", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "12/11/1990", praca: "27/01/2011", saram: "632.022-8", idMil: "565.179", cpf: "373.470.278-02", funcao: "ADJUNTO", pfo: "TEM", regime: "EXPEDIENTE", cht: "SUPERVISOR", lpna: "2013176958", indicativo: "XCIL", eplis: "2025 - 4", telefone: "(41) 99773-3944", email: "ninanaa@fab.mil.br", chave: "28", inspsau: "13/12/2026" },
-      { id: 19, num: 19, nomeGuerra: "OLIVEIRA", pg: "2S", esp: "BCT", nomeCompleto: "ANDRÉ LUIZ SOUZA DE OLIVEIRA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "18/11/1992", praca: "27/01/2011", saram: "632.383-9", idMil: "564.973", cpf: "144.471.407-48", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013186150", indicativo: "KQJO", eplis: "2025 - 3", telefone: "(41) 99773-9363", email: "oliveiraalso@fab.mil.br", chave: "7", inspsau: "20/09/2026" },
-      { id: 20, num: 20, nomeGuerra: "J. DUARTE", pg: "2S", esp: "BCT", nomeCompleto: "JULIANA DUARTE DA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "16/03/1993", praca: "07/07/2011", saram: "632.898-9", idMil: "566.816", cpf: "087.873.619-06", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013186634", indicativo: "DHOF", eplis: "2021 - 5", telefone: "(41) 99718-0743", email: "jduartejds@fab.mil.br", chave: "26", inspsau: "04/12/2027" },
-      { id: 21, num: 21, nomeGuerra: "VILETI", pg: "2S", esp: "BCT", nomeCompleto: "MATHEUS DE PAULA PRADO VILETI", om: "CINDACTA II", setor: "CINDACTA II", sexo: "M", nasc: "02/10/1991", praca: "07/07/2011", saram: "632.979-9", idMil: "566.880", cpf: "145.025.887-50", funcao: "SIPACEA", pfo: "TEM", regime: "ESCALA", cht: "INSTRUTOR", lpna: "2013112974", indicativo: "SDEI", eplis: "2019 -5", telefone: "(41) 99669-9717", email: "viletimppv@fab.mil.br", chave: "6", inspsau: "11/06/2026" },
-      { id: 22, num: 22, nomeGuerra: "ATANÁZIO", pg: "2S", esp: "BCT", nomeCompleto: "EDSON DA SILVA ATANÁZIO", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "09/08/1989", praca: "07/07/2011", saram: "632.937-3", idMil: "566.726", cpf: "125.444.877-20", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2013170628", indicativo: "YFDL", eplis: "2023 -4", telefone: "(41) 99541-7641", email: "atanazioesa@fab.mil.br", chave: "31", inspsau: "06/09/2026" },
-      { id: 23, num: 23, nomeGuerra: "GAISSLER", pg: "2S", esp: "BCT", nomeCompleto: "DHIEGO RENATO GAISSLER", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "15/04/1993", praca: "24/01/2013", saram: "648.046-2", idMil: "570.029", cpf: "083.717.499-61", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "INSTRUTOR", lpna: "2015158319", indicativo: "JKZG", eplis: "2024 - 4", telefone: "(41) 99593-4557", email: "gaisslerdrg@fab.mil.br", chave: "19", inspsau: "08/01/2026" },
-      { id: 24, num: 24, nomeGuerra: "LUÍSA", pg: "2S", esp: "BCT", nomeCompleto: "LUÍSA CARVALHO ALVES", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "18/12/1990", praca: "16/01/2014", saram: "657.617-6", idMil: "575.366", cpf: "086.753.516-40", funcao: "SSIATO", pfo: "QUER FAZER", regime: "EXPEDIENTE", cht: "INSTRUTOR", lpna: "2015197696", indicativo: "JRSL", eplis: "2025 - 4", telefone: "(41) 99252-4240", email: "luisalca@fab.mil.br", chave: "4", inspsau: "-" },
-      { id: 25, num: 25, nomeGuerra: "JONATHAN", pg: "2S", esp: "BCT", nomeCompleto: "JONATHAN LOPES DE OLIVEIRA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "08/01/1995", praca: "16/01/2014", saram: "657.642-7", idMil: "575.360", cpf: "145.279.837-09", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "INSTRUTOR", lpna: "2014145490", indicativo: "ZPKO", eplis: "2024 - 4", telefone: "(41) 98736-3628", email: "jonathanjlo@fab.mil.br", chave: "10", inspsau: "07/11/2026" },
-      { id: 26, num: 26, nomeGuerra: "CAROLINA BEZERRA", pg: "2S", esp: "BCT", nomeCompleto: "ANA CAROLINA BEZERRA DA SILVA PERES", om: "CINDACTA II", setor: "CINDACTA II", sexo: "F", nasc: "18/05/1994", praca: "16/01/2014", saram: "657.640-0", idMil: "575.323", cpf: "142.189.947-73", funcao: "-", pfo: "TEM", regime: "EXPEDIENTE", cht: "OPERADOR", lpna: "2015171353", indicativo: "OTBH", eplis: "2020 - 3", telefone: "(41) 99715-4434", email: "carolinabezerraacbsp@fab.mil.br", chave: "40", inspsau: "12/02/2026" },
-      { id: 27, num: 27, nomeGuerra: "IGNÊS", pg: "2S", esp: "BCT", nomeCompleto: "IGNÊS DAYANI PEREIRA FURTADO", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "02/03/1996", praca: "03/07/2014", saram: "662.692-0", idMil: "585.814", cpf: "121.820.826-03", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2016199574", indicativo: "JNLE", eplis: "2025-4", telefone: "(71) 991951412", email: "ignesidpf@fab.mail.com", chave: "-", inspsau: "13/03/2027" },
-      { id: 28, num: 28, nomeGuerra: "DAVI", pg: "2S", esp: "BCT", nomeCompleto: "DAVI FERRAZ DA SILVA MACHADO", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "22/02/1994", praca: "02/07/2015", saram: "671.488-9", idMil: "590.015", cpf: "147.088.677-43", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2018137449", indicativo: "MYUW", eplis: "2024- 4", telefone: "(41) 99787-4337", email: "davidfsm@fab.mil.br", chave: "??", inspsau: "13/03/2026" },
-      { id: 29, num: 29, nomeGuerra: "PEIXOTO", pg: "2S", esp: "BCT", nomeCompleto: "NÍCHOLAS PEIXOTO DE LIMA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "03/11/1994", praca: "02/07/2015", saram: "671.512-5", idMil: "590.528", cpf: "", funcao: "-", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2017137880", indicativo: "MHXY", eplis: "BL", telefone: "", email: "peixotonpl@fab.mil", chave: "-", inspsau: "02/04/2026" },
-      { id: 30, num: 30, nomeGuerra: "EDSON", pg: "2S", esp: "BCT", nomeCompleto: "EDSON DE SOUZA NUNES", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "21/03/1997", praca: "14/01/2016", saram: "675.045-1", idMil: "592.303", cpf: "022.702.710-84", funcao: "SAR", pfo: "NÃO", regime: "EXPEDIENTE", cht: "OPERADOR", lpna: "2017151846", indicativo: "NWMU", eplis: "2024 - 4", telefone: "(51) 98195-1028", email: "edsonesn1@fab.mil.br", chave: "38", inspsau: "-" },
-      { id: 31, num: 31, nomeGuerra: "MASIVIERO", pg: "2S", esp: "BCT", nomeCompleto: "BRUNO TÜCKMANTEL MASIVIERO", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "28/06/1998", praca: "14/01/2016", saram: "673.180-5", idMil: "592.383", cpf: "428.496.698-73", funcao: "BDS / IDBR", pfo: "TEM", regime: "EXPEDIENTE", cht: "INSTRUTOR", lpna: "2018152801", indicativo: "RBUK", eplis: "2024 - 4", telefone: "(41)98828-9043", email: "masivierobtm@fab.mil.br", chave: "21", inspsau: "-" },
-      { id: 32, num: 32, nomeGuerra: "AMANDA FRANCO", pg: "2S", esp: "BCT", nomeCompleto: "AMANDA CAROLINE CZIULISKOWSKI FRANCO MAGALHÃES GOMES", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "18/11/1998", praca: "12/01/2017", saram: "680.652-0", idMil: "597.591", cpf: "114.043.449-77", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "ESTAGIÁRIO", lpna: "2019194875", indicativo: "PIDM", eplis: "2024-5", telefone: "(41) 98898-4018", email: "amandaaccf1@fab.mil.br", chave: "-", inspsau: "15/12/2026" },
-      { id: 33, num: 33, nomeGuerra: "MAIRON", pg: "3S", esp: "BCT", nomeCompleto: "STANLEY MAIRON MEDEIROS LUCAS", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "05/06/1996", praca: "05/07/2017", saram: "687.107-0", idMil: "599.759", cpf: "", funcao: "-", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2019157095", indicativo: "EIAM", eplis: "2025-6", telefone: "", email: "maironsmml@fab.mil.br", chave: "-", inspsau: "12/12/2026" },
-      { id: 35, num: 35, nomeGuerra: "JESSICA", pg: "2S", esp: "BCT", nomeCompleto: "JESSICA MENDES GONÇALVES VILKEVICIUS", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "20/12/1998", praca: "05/07/2017", saram: "687.153-4", idMil: "599.064", cpf: "151.694.017-28", funcao: "DOUTRINA", pfo: "NÃO", regime: "ESCALA", cht: "INSTRUTOR", lpna: "2019194917", indicativo: "RZKY", eplis: "2022 - 5", telefone: "(22) 98120-4586", email: "jessicajmg@fab.mil.br", chave: "17", inspsau: "16/06/2026" },
-      { id: 36, num: 36, nomeGuerra: "HECKERT", pg: "3S", esp: "BCT", nomeCompleto: "MATHEUS TOPINI HECKERT DA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "13/02/1998", praca: "04/07/2018", saram: "696.509-1", idMil: "700.814", cpf: "180.022.377-30", funcao: "BDS / CONTRATOS", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2020167718", indicativo: "RNWD", eplis: "2024 - 4", telefone: "(22) 98108-5209", email: "topinimths@fab.mil.br", chave: "33", inspsau: "18/12/2026" },
-      { id: 37, num: 37, nomeGuerra: "MAX", pg: "3S", esp: "BCT", nomeCompleto: "MAX WILLIAM SANT´ANA JUNIOR", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "25/10/1998", praca: "04/07/2018", saram: "6963625", idMil: "701.342", cpf: "111.627.076-58", funcao: "BDS", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2020178906", indicativo: "UINQ", eplis: "2025-4", telefone: "(11) 9 4172-5729", email: "maxmwsj@fab.mil", chave: "-", inspsau: "06/11/2026" },
-      { id: 38, num: 38, nomeGuerra: "SIFER", pg: "3S", esp: "BCT", nomeCompleto: "JORGE LUCAS SOUTO SIFER", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "14/12/1997", praca: "16/01/2019", saram: "704.744-4", idMil: "701.804", cpf: "173.932.917-11", funcao: "DOUTRINA", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2020167129", indicativo: "BOFM", eplis: "2024 - 3", telefone: "(21) 97451-9359", email: "siferjlss@fab.mil.br", chave: "30", inspsau: "18/03/2026" },
-      { id: 39, num: 39, nomeGuerra: "OMENA", pg: "3S", esp: "BCT", nomeCompleto: "DAVID OMENA SOUZA FERNANDES DA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "18/12/1998", praca: "16/01/2019", saram: "699.893-3", idMil: "701.537", cpf: "107.553.237-00", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2020122504", indicativo: "UDOY", eplis: "2025 - 3", telefone: "(41) 9586-8029", email: "omenadosfs@fab.mil.br", chave: "13", inspsau: "13/08/2026" },
-      { id: 40, num: 40, nomeGuerra: "MUELLER", pg: "3S", esp: "BCT", nomeCompleto: "IGOR PEIXOTO DA CONCEIÇÃO MUELLER", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "09/05/1998", praca: "16/01/2019", saram: "802.657-2", idMil: "701.722", cpf: "158.701.887-09", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "OPERADOR", lpna: "2020127797", indicativo: "XTKY", eplis: "2024 - 4", telefone: "(12) 99154-8953", email: "muelleripcm@fab.mil.br", chave: "16", inspsau: "06/03/2026" },
-      { id: 41, num: 41, nomeGuerra: "GUIMARÃES", pg: "3S", esp: "BCT", nomeCompleto: "PEDRO PAULO DOS SANTOS GUIMARÃES", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "29/06/1996", praca: "03/07/2019", saram: "724.593-9", idMil: "703.384", cpf: "154.034.947-07", funcao: "BDS", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2021117120", indicativo: "ZQIB", eplis: "2024 - 4", telefone: "(41)987243663", email: "guimaraesppsg@fab.mil.br", chave: "32", inspsau: "06/03/2026" },
-      { id: 42, num: 42, nomeGuerra: "KEVIN", pg: "3S", esp: "BCT", nomeCompleto: "KEVIN DA SILVA ROSA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "31/01/1998", praca: "03/07/2019", saram: "724.653-6", idMil: "704.263", cpf: "169.062.477-94", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "OPERADOR", lpna: "2021139530", indicativo: "GKSY", eplis: "2024 - 6", telefone: "(12) 99202-3695", email: "kevinrosaksr@fab.mil.br", chave: "??", inspsau: "13/02/2026" },
-      { id: 43, num: 43, nomeGuerra: "LUIZA LEITE", pg: "3S", esp: "BCT", nomeCompleto: "LUIZA JUNQUEIRA LEITE", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "28/04/2000", praca: "15/01/2020", saram: "727.443-2", idMil: "705.470", cpf: "090.562.189-13", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2022122814", indicativo: "MLGA", eplis: "2021 - 6", telefone: "(41) 9587-4340", email: "luizaleiteljl@fab.mil.br", chave: "22", inspsau: "05/06/2026" },
-      { id: 44, num: 44, nomeGuerra: "MIONI", pg: "3S", esp: "BCT", nomeCompleto: "VITOR LUIZ CAVALCANTE MIONI", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "20/10/1998", praca: "15/01/2020", saram: "727.558-7", idMil: "705.406", cpf: "440.542.378-43", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2022193621", indicativo: "EWMU", eplis: "2024 - 4", telefone: "(12) 99756-2401", email: "mionivlcm@fab.mil.br", chave: "35", inspsau: "09/07/2026" },
-      { id: 45, num: 45, nomeGuerra: "RÔMULO", pg: "3S", esp: "BCT", nomeCompleto: "RÔMULO GOMES DE ANDRADE", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "21/08/1998", praca: "15/01/2020", saram: "727.496-3", idMil: "705.393", cpf: "158.451.517-16", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2022172895", indicativo: "KFJM", eplis: "2024 - 4", telefone: "(21) 96857-0630", email: "romulorga@fab.mil.br", chave: "36", inspsau: "06/10/2026" },
-      { id: 46, num: 46, nomeGuerra: "CHARLES", pg: "3S", esp: "BCT", nomeCompleto: "CHARLES GABRIEL DA COSTA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "27/07/2002", praca: "28/06/2023", saram: "7590466", idMil: "726.566", cpf: "445.227.198-76", funcao: "ESTAGIÁRIO", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2025130711", indicativo: "DOCB", eplis: "2025 - 4", telefone: "", email: "charlesfabcosta@gmail.com", chave: "-", inspsau: "09/07/2026" },
-      { id: 47, num: 47, nomeGuerra: "BEATRIZ ALVES", pg: "3S", esp: "BCT", nomeCompleto: "BEATRIZ ALVES RODRIGUES", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "01/02/1999", praca: "28/06/2023", saram: "7589190", idMil: "726.659", cpf: "132.417.916-37", funcao: "ESTAGIÁRIO", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2025136033", indicativo: "CWXA", eplis: "BL", telefone: "", email: "beatrizalves.fab@gmail.com", chave: "-", inspsau: "07/07/2026" },
-      { id: 48, num: 48, nomeGuerra: "MARIE", pg: "3S", esp: "BCT", nomeCompleto: "AMANDA MARIE FIGUEIREDO", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "10/07/2000", praca: "28/06/2023", saram: "7588933", idMil: "726.621", cpf: "080.590.959-19", funcao: "ESTAGIÁRIO", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2025128675", indicativo: "AHLJ", eplis: "BL", telefone: "(41) 98716-3381", email: "marieamf@fab.mil.br", chave: "-", inspsau: "07/07/2026" },
-      { id: 49, num: 49, nomeGuerra: "MARIA FERNANDA", pg: "3S", esp: "BCT", nomeCompleto: "MARIA FERNANDA DE SOUZA OLIVEIRA", om: "DTECA-CT", setor: "APP-CT", sexo: "F", nasc: "12/02/2003", praca: "11/01/2024", saram: "7627645", idMil: "728.644", cpf: "514.904.228-54", funcao: "ESTAGIÁRIO", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2025119774", indicativo: "MXIB", eplis: "2025 - 6", telefone: "(14) 98100-5115", email: "mariafernandamfos@fab.mil.br", chave: "-", inspsau: "03/12/2026" }
+      { id: 1, num: 1, nomeGuerra: "LUIZ NEVES", pg: "SO", esp: "BCT", nomeCompleto: "LUIZ SÉRGIO BARBOSA DAS NEVES", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "02/07/1973", praca: "01/02/2000", saram: "341.362-4", idMil: "504.380", cpf: "025.801.779-14", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2013184244", indicativo: "ZNST", eplis: "BL", telefone: "(48) 99155-6537", email: "luizneveslsbn@fab.mil.br", chave: "??", inspsau: "-", dataHabilitacao: "" },
+      { id: 2, num: 2, nomeGuerra: "PAMPHILIO", pg: "SO", esp: "BCT", nomeCompleto: "WELLINGTON PAMPHILIO DOS SANTOS", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "15/07/1979", praca: "22/01/2001", saram: "350.296-1", idMil: "509.076", cpf: "646.885.772-49", funcao: "ASSIPACEA", pfo: "TEM", regime: "EXPEDIENTE", cht: "OPERADOR", lpna: "2013195982", indicativo: "MUYZ", eplis: "BL", telefone: "(91) 98094-3197", email: "pamphiliowps@fab.mil.br", chave: "-", inspsau: "-", dataHabilitacao: "" },
+      { id: 4, num: 4, nomeGuerra: "ALYSON", pg: "1S", esp: "BCT", nomeCompleto: "ALYSON FELIX LOUREIRO", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "28/05/1985", praca: "23/01/2006", saram: "427.852-6", idMil: "536.338", cpf: "339.600.758-12", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "OPERADOR", lpna: "2013196432", indicativo: "KZMR", eplis: "2024 - 3", telefone: "(19)996772889", email: "alysonafl@fab.mil.br", chave: "-", inspsau: "11/06/2026", dataHabilitacao: "" },
+      { id: 6, num: 6, nomeGuerra: "BARBOSA", pg: "1S", esp: "BCT", nomeCompleto: "MICHAEL BARBOSA PEREIRA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "06/05/1983", praca: "26/02/2007", saram: "437.903-9", idMil: "536.149", cpf: "053.008.996-31", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013171873", indicativo: "QSFL", eplis: "2025 - 3", telefone: "(41) 99952-4604", email: "barbosambp@fab.mil.br", chave: "9", inspsau: "31/05/2026", dataHabilitacao: "" },
+      { id: 7, num: 7, nomeGuerra: "MAIA", pg: "1S", esp: "BCT", nomeCompleto: "BRUNO PORTILHO DE SOUSA MAIA", om: "DCTEA-CR", setor: "APP-CT", sexo: "M", nasc: "19/07/1984", praca: "26/02/2007", saram: "437.979-9", idMil: "508646", cpf: "", funcao: "-", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2013163695", indicativo: "BLHJ", eplis: "?", telefone: "", email: "maiabpsm@fab.mil.br", chave: "-", inspsau: "19/08/2026", dataHabilitacao: "" },
+      { id: 8, num: 8, nomeGuerra: "MENDES", pg: "1S", esp: "BCT", nomeCompleto: "ALEXANDRE FERREIRA DA SILVA MENDES", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "13/06/1989", praca: "18/02/2008", saram: "600.986-7", idMil: "541.205", cpf: "041.895.555-76", funcao: "BDS / ESCALANTE", pfo: "NÃO", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013191642", indicativo: "JGBY", eplis: "2021 - 5", telefone: "(41) 984378540", email: "mendesafsm@fab.mil.br", chave: "34", inspsau: "08/07/2026", dataHabilitacao: "" },
+      { id: 9, num: 9, nomeGuerra: "LACERDA", pg: "1S", esp: "BCT", nomeCompleto: "DIEGO LACERDA DA SILVEIRA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "21/06/1988", praca: "07/07/2008", saram: "603.206-0", idMil: "550.833", cpf: "018.220.130-97", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "OPERADOR", lpna: "2012151759", indicativo: "TZRM", eplis: "2024 - 4", telefone: "(48) 99625-4675", email: "lacerdadls@fab.mil.br", chave: "-", inspsau: "01/11/2026", dataHabilitacao: "" },
+      { id: 10, num: 10, nomeGuerra: "DEBORAH IZAR", pg: "1S", esp: "BCT", nomeCompleto: "DEBORAH REGIS IZAR", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "08/05/1989", praca: "07/07/2008", saram: "603.440-3", idMil: "551.985", cpf: "395.026.558-93", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013150715", indicativo: "INRA", eplis: "2021 - 5", telefone: "(41) 999592608", email: "deborahizardri@fab.mil.br", chave: "27", inspsau: "06/09/2026", dataHabilitacao: "" },
+      { id: 11, num: 11, nomeGuerra: "MÁRIO", pg: "2S", esp: "BCT", nomeCompleto: "MÁRIO SERGIO RODRIGUES DA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "10/05/1974", praca: "04/03/1996", saram: "303.694-4", idMil: "504.533", cpf: "635.184.651-04", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2013168697", indicativo: "MBIG", eplis: "BL", telefone: "(41) 99866-5156", email: "mariomsrs@fab.mil.br", chave: "39", inspsau: "31/03/2026", dataHabilitacao: "" },
+      { id: 12, num: 12, nomeGuerra: "DAUDT", pg: "2S", esp: "BCT", nomeCompleto: "JONATAN DAUDT DA COSTA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "17/07/1990", praca: "27/01/2011", saram: "630.073-1", idMil: "510.751", cpf: "023.434.500-48", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "INSTRUTOR", lpna: "2013120666", indicativo: "FBIZ", eplis: "2022 - 6", telefone: "(11)95174-6539", email: "daudtjdc@fab.mil.br", chave: "18", inspsau: "10/06/2026", dataHabilitacao: "" },
+      { id: 13, num: 13, nomeGuerra: "LAÍS DIMITROFF", pg: "2S", esp: "BCT", nomeCompleto: "LAÍS DIMITROFF DA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "17/08/1991", praca: "27/01/2011", saram: "630.157-6", idMil: "559.137", cpf: "367.701.708-41", funcao: "ESTAGIÁRIO", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2013134786", indicativo: "UOBZ", eplis: "BL", telefone: "(41) 99871-2573", email: "laisdimitrofflds@fab.mil.br", chave: "-", inspsau: "27/03/2027", dataHabilitacao: "" },
+      { id: 14, num: 14, nomeGuerra: "P. FAGUNDES", pg: "2S", esp: "BCT", nomeCompleto: "PRISCILA FAGUNDES SANTOS", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "26/10/1989", praca: "27/01/2011", saram: "630.159-2", idMil: "506.858", cpf: "369.584.468-01", funcao: "-", pfo: "QUER FAZER", regime: "ESCALA", cht: "OPERADOR", lpna: "2013155640", indicativo: "FBYQ", eplis: "2025 - 4", telefone: "(41) 99635-5391", email: "pfagundespfs@fab.mil.br", chave: "14", inspsau: "-", dataHabilitacao: "" },
+      { id: 15, num: 15, nomeGuerra: "CAUÊ", pg: "2S", esp: "BCT", nomeCompleto: "CAUÊ GONÇALVES DE CARVALHO", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "25/07/1989", praca: "01/03/2008", saram: "449.565-9", idMil: "562.911", cpf: "376.579.648-47", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "OPERADOR", lpna: "2012175750", indicativo: "CRDH", eplis: "2025-3", telefone: "(48) 998161808", email: "cauecgc@fab.mil.br", chave: "-", inspsau: "18/04/2026", dataHabilitacao: "" },
+      { id: 16, num: 16, nomeGuerra: "EMILLE", pg: "2S", esp: "BCT", nomeCompleto: "EMILLE MEDEIROS DOMINGOS TORMENA", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "16/09/1990", praca: "08/07/2010", saram: "624.892-6", idMil: "517.882", cpf: "025.744.330-41", funcao: "-", pfo: "QUER FAZER", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013135998", indicativo: "KHLC", eplis: "2024 - 4", telefone: "(41) 99692-0028", email: "emilleemd@fab.mil.br", chave: "11", inspsau: "06/06/2026", dataHabilitacao: "" },
+      { id: 17, num: 17, nomeGuerra: "BRUNO", pg: "2S", esp: "BCT", nomeCompleto: "BRUNO CHAVES ANDRADE", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "27/04/1989", praca: "27/01/2011", saram: "631.935-1", idMil: "564.539", cpf: "126.033.967-06", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013166067", indicativo: "CGXA", eplis: "2025 - 3", telefone: "(41) 99773-9361", email: "brunobca@fab.mil.br", chave: "3", inspsau: "06/06/2026", dataHabilitacao: "" },
+      { id: 18, num: 18, nomeGuerra: "NINA", pg: "2S", esp: "BCT", nomeCompleto: "NINA DE ALMEIDA ASSAD", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "12/11/1990", praca: "27/01/2011", saram: "632.022-8", idMil: "565.179", cpf: "373.470.278-02", funcao: "ADJUNTO", pfo: "TEM", regime: "EXPEDIENTE", cht: "SUPERVISOR", lpna: "2013176958", indicativo: "XCIL", eplis: "2025 - 4", telefone: "(41) 99773-3944", email: "ninanaa@fab.mil.br", chave: "28", inspsau: "13/12/2026", dataHabilitacao: "" },
+      { id: 19, num: 19, nomeGuerra: "OLIVEIRA", pg: "2S", esp: "BCT", nomeCompleto: "ANDRÉ LUIZ SOUZA DE OLIVEIRA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "18/11/1992", praca: "27/01/2011", saram: "632.383-9", idMil: "564.973", cpf: "144.471.407-48", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013186150", indicativo: "KQJO", eplis: "2025 - 3", telefone: "(41) 99773-9363", email: "oliveiraalso@fab.mil.br", chave: "7", inspsau: "20/09/2026", dataHabilitacao: "" },
+      { id: 20, num: 20, nomeGuerra: "J. DUARTE", pg: "2S", esp: "BCT", nomeCompleto: "JULIANA DUARTE DA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "16/03/1993", praca: "07/07/2011", saram: "632.898-9", idMil: "566.816", cpf: "087.873.619-06", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "SUPERVISOR", lpna: "2013186634", indicativo: "DHOF", eplis: "2021 - 5", telefone: "(41) 99718-0743", email: "jduartejds@fab.mil.br", chave: "26", inspsau: "04/12/2027", dataHabilitacao: "" },
+      { id: 21, num: 21, nomeGuerra: "VILETI", pg: "2S", esp: "BCT", nomeCompleto: "MATHEUS DE PAULA PRADO VILETI", om: "CINDACTA II", setor: "CINDACTA II", sexo: "M", nasc: "02/10/1991", praca: "07/07/2011", saram: "632.979-9", idMil: "566.880", cpf: "145.025.887-50", funcao: "SIPACEA", pfo: "TEM", regime: "ESCALA", cht: "INSTRUTOR", lpna: "2013112974", indicativo: "SDEI", eplis: "2019 -5", telefone: "(41) 99669-9717", email: "viletimppv@fab.mil.br", chave: "6", inspsau: "11/06/2026", dataHabilitacao: "" },
+      { id: 22, num: 22, nomeGuerra: "ATANÁZIO", pg: "2S", esp: "BCT", nomeCompleto: "EDSON DA SILVA ATANÁZIO", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "09/08/1989", praca: "07/07/2011", saram: "632.937-3", idMil: "566.726", cpf: "125.444.877-20", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2013170628", indicativo: "YFDL", eplis: "2023 -4", telefone: "(41) 99541-7641", email: "atanazioesa@fab.mil.br", chave: "31", inspsau: "06/09/2026", dataHabilitacao: "" },
+      { id: 23, num: 23, nomeGuerra: "GAISSLER", pg: "2S", esp: "BCT", nomeCompleto: "DHIEGO RENATO GAISSLER", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "15/04/1993", praca: "24/01/2013", saram: "648.046-2", idMil: "570.029", cpf: "083.717.499-61", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "INSTRUTOR", lpna: "2015158319", indicativo: "JKZG", eplis: "2024 - 4", telefone: "(41) 99593-4557", email: "gaisslerdrg@fab.mil.br", chave: "19", inspsau: "08/01/2026", dataHabilitacao: "" },
+      { id: 24, num: 24, nomeGuerra: "LUÍSA", pg: "2S", esp: "BCT", nomeCompleto: "LUÍSA CARVALHO ALVES", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "18/12/1990", praca: "16/01/2014", saram: "657.617-6", idMil: "575.366", cpf: "086.753.516-40", funcao: "SSIATO", pfo: "QUER FAZER", regime: "EXPEDIENTE", cht: "INSTRUTOR", lpna: "2015197696", indicativo: "JRSL", eplis: "2025 - 4", telefone: "(41) 99252-4240", email: "luisalca@fab.mil.br", chave: "4", inspsau: "-", dataHabilitacao: "" },
+      { id: 25, num: 25, nomeGuerra: "JONATHAN", pg: "2S", esp: "BCT", nomeCompleto: "JONATHAN LOPES DE OLIVEIRA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "08/01/1995", praca: "16/01/2014", saram: "657.642-7", idMil: "575.360", cpf: "145.279.837-09", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "INSTRUTOR", lpna: "2014145490", indicativo: "ZPKO", eplis: "2024 - 4", telefone: "(41) 98736-3628", email: "jonathanjlo@fab.mil.br", chave: "10", inspsau: "07/11/2026", dataHabilitacao: "" },
+      { id: 26, num: 26, nomeGuerra: "CAROLINA BEZERRA", pg: "2S", esp: "BCT", nomeCompleto: "ANA CAROLINA BEZERRA DA SILVA PERES", om: "CINDACTA II", setor: "CINDACTA II", sexo: "F", nasc: "18/05/1994", praca: "16/01/2014", saram: "657.640-0", idMil: "575.323", cpf: "142.189.947-73", funcao: "-", pfo: "TEM", regime: "EXPEDIENTE", cht: "OPERADOR", lpna: "2015171353", indicativo: "OTBH", eplis: "2020 - 3", telefone: "(41) 99715-4434", email: "carolinabezerraacbsp@fab.mil.br", chave: "40", inspsau: "12/02/2026", dataHabilitacao: "" },
+      { id: 27, num: 27, nomeGuerra: "IGNÊS", pg: "2S", esp: "BCT", nomeCompleto: "IGNÊS DAYANI PEREIRA FURTADO", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "02/03/1996", praca: "03/07/2014", saram: "662.692-0", idMil: "585.814", cpf: "121.820.826-03", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2016199574", indicativo: "JNLE", eplis: "2025-4", telefone: "(71) 991951412", email: "ignesidpf@fab.mail.com", chave: "-", inspsau: "13/03/2027", dataHabilitacao: "" },
+      { id: 28, num: 28, nomeGuerra: "DAVI", pg: "2S", esp: "BCT", nomeCompleto: "DAVI FERRAZ DA SILVA MACHADO", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "22/02/1994", praca: "02/07/2015", saram: "671.488-9", idMil: "590.015", cpf: "147.088.677-43", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2018137449", indicativo: "MYUW", eplis: "2024- 4", telefone: "(41) 99787-4337", email: "davidfsm@fab.mil.br", chave: "??", inspsau: "13/03/2026", dataHabilitacao: "" },
+      { id: 29, num: 29, nomeGuerra: "PEIXOTO", pg: "2S", esp: "BCT", nomeCompleto: "NÍCHOLAS PEIXOTO DE LIMA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "03/11/1994", praca: "02/07/2015", saram: "671.512-5", idMil: "590.528", cpf: "", funcao: "-", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2017137880", indicativo: "MHXY", eplis: "BL", telefone: "", email: "peixotonpl@fab.mil", chave: "-", inspsau: "02/04/2026", dataHabilitacao: "" },
+      { id: 30, num: 30, nomeGuerra: "EDSON", pg: "2S", esp: "BCT", nomeCompleto: "EDSON DE SOUZA NUNES", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "21/03/1997", praca: "14/01/2016", saram: "675.045-1", idMil: "592.303", cpf: "022.702.710-84", funcao: "SAR", pfo: "NÃO", regime: "EXPEDIENTE", cht: "OPERADOR", lpna: "2017151846", indicativo: "NWMU", eplis: "2024 - 4", telefone: "(51) 98195-1028", email: "edsonesn1@fab.mil.br", chave: "38", inspsau: "-", dataHabilitacao: "" },
+      { id: 31, num: 31, nomeGuerra: "MASIVIERO", pg: "2S", esp: "BCT", nomeCompleto: "BRUNO TÜCKMANTEL MASIVIERO", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "28/06/1998", praca: "14/01/2016", saram: "673.180-5", idMil: "592.383", cpf: "428.496.698-73", funcao: "BDS / IDBR", pfo: "TEM", regime: "EXPEDIENTE", cht: "INSTRUTOR", lpna: "2018152801", indicativo: "RBUK", eplis: "2024 - 4", telefone: "(41)98828-9043", email: "masivierobtm@fab.mil.br", chave: "21", inspsau: "-", dataHabilitacao: "" },
+      { id: 32, num: 32, nomeGuerra: "AMANDA FRANCO", pg: "2S", esp: "BCT", nomeCompleto: "AMANDA CAROLINE CZIULISKOWSKI FRANCO MAGALHÃES GOMES", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "18/11/1998", praca: "12/01/2017", saram: "680.652-0", idMil: "597.591", cpf: "114.043.449-77", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "ESTAGIÁRIO", lpna: "2019194875", indicativo: "PIDM", eplis: "2024-5", telefone: "(41) 98898-4018", email: "amandaaccf1@fab.mil.br", chave: "-", inspsau: "15/12/2026", dataHabilitacao: "" },
+      { id: 33, num: 33, nomeGuerra: "MAIRON", pg: "3S", esp: "BCT", nomeCompleto: "STANLEY MAIRON MEDEIROS LUCAS", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "05/06/1996", praca: "05/07/2017", saram: "687.107-0", idMil: "599.759", cpf: "", funcao: "-", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2019157095", indicativo: "EIAM", eplis: "2025-6", telefone: "", email: "maironsmml@fab.mil.br", chave: "-", inspsau: "12/12/2026", dataHabilitacao: "" },
+      { id: 35, num: 35, nomeGuerra: "JESSICA", pg: "2S", esp: "BCT", nomeCompleto: "JESSICA MENDES GONÇALVES VILKEVICIUS", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "20/12/1998", praca: "05/07/2017", saram: "687.153-4", idMil: "599.064", cpf: "151.694.017-28", funcao: "DOUTRINA", pfo: "NÃO", regime: "ESCALA", cht: "INSTRUTOR", lpna: "2019194917", indicativo: "RZKY", eplis: "2022 - 5", telefone: "(22) 98120-4586", email: "jessicajmg@fab.mil.br", chave: "17", inspsau: "16/06/2026", dataHabilitacao: "" },
+      { id: 36, num: 36, nomeGuerra: "HECKERT", pg: "3S", esp: "BCT", nomeCompleto: "MATHEUS TOPINI HECKERT DA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "13/02/1998", praca: "04/07/2018", saram: "696.509-1", idMil: "700.814", cpf: "180.022.377-30", funcao: "BDS / CONTRATOS", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2020167718", indicativo: "RNWD", eplis: "2024 - 4", telefone: "(22) 98108-5209", email: "topinimths@fab.mil.br", chave: "33", inspsau: "18/12/2026", dataHabilitacao: "" },
+      { id: 37, num: 37, nomeGuerra: "MAX", pg: "3S", esp: "BCT", nomeCompleto: "MAX WILLIAM SANT´ANA JUNIOR", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "25/10/1998", praca: "04/07/2018", saram: "6963625", idMil: "701.342", cpf: "111.627.076-58", funcao: "BDS", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2020178906", indicativo: "UINQ", eplis: "2025-4", telefone: "(11) 9 4172-5729", email: "maxmwsj@fab.mil", chave: "-", inspsau: "06/11/2026", dataHabilitacao: "" },
+      { id: 38, num: 38, nomeGuerra: "SIFER", pg: "3S", esp: "BCT", nomeCompleto: "JORGE LUCAS SOUTO SIFER", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "14/12/1997", praca: "16/01/2019", saram: "704.744-4", idMil: "701.804", cpf: "173.932.917-11", funcao: "DOUTRINA", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2020167129", indicativo: "BOFM", eplis: "2024 - 3", telefone: "(21) 97451-9359", email: "siferjlss@fab.mil.br", chave: "30", inspsau: "18/03/2026", dataHabilitacao: "" },
+      { id: 39, num: 39, nomeGuerra: "OMENA", pg: "3S", esp: "BCT", nomeCompleto: "DAVID OMENA SOUZA FERNANDES DA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "18/12/1998", praca: "16/01/2019", saram: "699.893-3", idMil: "701.537", cpf: "107.553.237-00", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2020122504", indicativo: "UDOY", eplis: "2025 - 3", telefone: "(41) 9586-8029", email: "omenadosfs@fab.mil.br", chave: "13", inspsau: "13/08/2026", dataHabilitacao: "" },
+      { id: 40, num: 40, nomeGuerra: "MUELLER", pg: "3S", esp: "BCT", nomeCompleto: "IGOR PEIXOTO DA CONCEIÇÃO MUELLER", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "09/05/1998", praca: "16/01/2019", saram: "802.657-2", idMil: "701.722", cpf: "158.701.887-09", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "OPERADOR", lpna: "2020127797", indicativo: "XTKY", eplis: "2024 - 4", telefone: "(12) 99154-8953", email: "muelleripcm@fab.mil.br", chave: "16", inspsau: "06/03/2026", dataHabilitacao: "" },
+      { id: 41, num: 41, nomeGuerra: "GUIMARÃES", pg: "3S", esp: "BCT", nomeCompleto: "PEDRO PAULO DOS SANTOS GUIMARÃES", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "29/06/1996", praca: "03/07/2019", saram: "724.593-9", idMil: "703.384", cpf: "154.034.947-07", funcao: "BDS", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2021117120", indicativo: "ZQIB", eplis: "2024 - 4", telefone: "(41)987243663", email: "guimaraesppsg@fab.mil.br", chave: "32", inspsau: "06/03/2026", dataHabilitacao: "" },
+      { id: 42, num: 42, nomeGuerra: "KEVIN", pg: "3S", esp: "BCT", nomeCompleto: "KEVIN DA SILVA ROSA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "31/01/1998", praca: "03/07/2019", saram: "724.653-6", idMil: "704.263", cpf: "169.062.477-94", funcao: "-", pfo: "TEM", regime: "ESCALA", cht: "OPERADOR", lpna: "2021139530", indicativo: "GKSY", eplis: "2024 - 6", telefone: "(12) 99202-3695", email: "kevinrosaksr@fab.mil.br", chave: "??", inspsau: "13/02/2026", dataHabilitacao: "" },
+      { id: 43, num: 43, nomeGuerra: "LUIZA LEITE", pg: "3S", esp: "BCT", nomeCompleto: "LUIZA JUNQUEIRA LEITE", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "28/04/2000", praca: "15/01/2020", saram: "727.443-2", idMil: "705.470", cpf: "090.562.189-13", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2022122814", indicativo: "MLGA", eplis: "2021 - 6", telefone: "(41) 9587-4340", email: "luizaleiteljl@fab.mil.br", chave: "22", inspsau: "05/06/2026", dataHabilitacao: "" },
+      { id: 44, num: 44, nomeGuerra: "MIONI", pg: "3S", esp: "BCT", nomeCompleto: "VITOR LUIZ CAVALCANTE MIONI", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "20/10/1998", praca: "15/01/2020", saram: "727.558-7", idMil: "705.406", cpf: "440.542.378-43", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2022193621", indicativo: "EWMU", eplis: "2024 - 4", telefone: "(12) 99756-2401", email: "mionivlcm@fab.mil.br", chave: "35", inspsau: "09/07/2026", dataHabilitacao: "" },
+      { id: 45, num: 45, nomeGuerra: "RÔMULO", pg: "3S", esp: "BCT", nomeCompleto: "RÔMULO GOMES DE ANDRADE", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "21/08/1998", praca: "15/01/2020", saram: "727.496-3", idMil: "705.393", cpf: "158.451.517-16", funcao: "-", pfo: "NÃO", regime: "ESCALA", cht: "OPERADOR", lpna: "2022172895", indicativo: "KFJM", eplis: "2024 - 4", telefone: "(21) 96857-0630", email: "romulorga@fab.mil.br", chave: "36", inspsau: "06/10/2026", dataHabilitacao: "" },
+      { id: 46, num: 46, nomeGuerra: "CHARLES", pg: "3S", esp: "BCT", nomeCompleto: "CHARLES GABRIEL DA COSTA SILVA", om: "DTCEA-CT", setor: "APP-CT", sexo: "M", nasc: "27/07/2002", praca: "28/06/2023", saram: "7590466", idMil: "726.566", cpf: "445.227.198-76", funcao: "ESTAGIÁRIO", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2025130711", indicativo: "DOCB", eplis: "2025 - 4", telefone: "", email: "charlesfabcosta@gmail.com", chave: "-", inspsau: "09/07/2026", dataHabilitacao: "" },
+      { id: 47, num: 47, nomeGuerra: "BEATRIZ ALVES", pg: "3S", esp: "BCT", nomeCompleto: "BEATRIZ ALVES RODRIGUES", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "01/02/1999", praca: "28/06/2023", saram: "7589190", idMil: "726.659", cpf: "132.417.916-37", funcao: "ESTAGIÁRIO", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2025136033", indicativo: "CWXA", eplis: "BL", telefone: "", email: "beatrizalves.fab@gmail.com", chave: "-", inspsau: "07/07/2026", dataHabilitacao: "" },
+      { id: 48, num: 48, nomeGuerra: "MARIE", pg: "3S", esp: "BCT", nomeCompleto: "AMANDA MARIE FIGUEIREDO", om: "DTCEA-CT", setor: "APP-CT", sexo: "F", nasc: "10/07/2000", praca: "28/06/2023", saram: "7588933", idMil: "726.621", cpf: "080.590.959-19", funcao: "ESTAGIÁRIO", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2025128675", indicativo: "AHLJ", eplis: "BL", telefone: "(41) 98716-3381", email: "marieamf@fab.mil.br", chave: "-", inspsau: "07/07/2026", dataHabilitacao: "" },
+      { id: 49, num: 49, nomeGuerra: "MARIA FERNANDA", pg: "3S", esp: "BCT", nomeCompleto: "MARIA FERNANDA DE SOUZA OLIVEIRA", om: "DTECA-CT", setor: "APP-CT", sexo: "F", nasc: "12/02/2003", praca: "11/01/2024", saram: "7627645", idMil: "728.644", cpf: "514.904.228-54", funcao: "ESTAGIÁRIO", pfo: "NÃO", regime: "ESTÁGIO", cht: "ESTAGIÁRIO", lpna: "2025119774", indicativo: "MXIB", eplis: "2025 - 6", telefone: "(14) 98100-5115", email: "mariafernandamfos@fab.mil.br", chave: "-", inspsau: "03/12/2026", dataHabilitacao: "" }
     ];
 
     // =========================================================================
@@ -1572,7 +1626,6 @@
       const logged = isAdminAuthenticated();
       const emailShort = logged && currentUser.email ? currentUser.email.split('@')[0] : '';
 
-      // Botão Desktop
       const iconD = document.getElementById('auth-icon-desktop');
       const labelD = document.getElementById('auth-label-desktop');
       const btnD = document.getElementById('btn-auth-desktop');
@@ -1590,7 +1643,6 @@
         }
       }
 
-      // Botão Mobile
       const iconM = document.getElementById('auth-icon-mobile');
       const labelM = document.getElementById('auth-label-mobile');
       if (iconM && labelM) {
@@ -1603,7 +1655,6 @@
         }
       }
 
-      // Exibir / Ocultar controles exclusivos do Escalante Autenticado
       document.querySelectorAll('.admin-only').forEach(el => {
         if (logged) {
           el.classList.remove('hidden');
@@ -1618,7 +1669,6 @@
         else mobileNewBtn.classList.add('hidden');
       }
 
-      // Se deslogou, ocultar CPF automaticamente
       if (!logged && showSensitive) {
         showSensitive = false;
         const icon = document.getElementById('privacy-icon');
@@ -1627,7 +1677,6 @@
         if (text) text.textContent = 'CPF Oculto';
       }
 
-      // Ajustar formulários dentro dos modais
       const shiftForm = document.getElementById('shift-form');
       const restoreShiftsBtn = document.getElementById('btn-restore-default-shifts');
       if (shiftForm) {
@@ -1731,7 +1780,6 @@
         firebaseAuth = firebase.auth();
         firebaseDb = firebase.firestore();
 
-        // Habilita persistência offline nativa do Firestore quando suportado
         firebaseDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
         firebaseAuth.onAuthStateChanged((user) => {
@@ -1756,7 +1804,6 @@
       if (!firebaseDb) return;
       const col = firebaseDb.collection('appct_dados');
 
-      // 1. Escala Mensal (Leitura e Escrita Públicas)
       col.doc('escala_mensal').onSnapshot((docSnap) => {
         if (docSnap.exists) {
           const remote = docSnap.data();
@@ -1780,7 +1827,6 @@
         setCloudSyncStatus('error', 'Sem permissão/Offline');
       });
 
-      // 2. Efetivo / Cadastro ATCOs (Leitura Pública, Escrita Autenticada)
       col.doc('efetivo').onSnapshot((docSnap) => {
         if (docSnap.exists) {
           const remote = docSnap.data();
@@ -1803,7 +1849,6 @@
         console.warn('Firestore efetivo:', err);
       });
 
-      // 3. Turnos & Atividades (Leitura Pública, Escrita Autenticada)
       col.doc('turnos').onSnapshot((docSnap) => {
         if (docSnap.exists) {
           const remote = docSnap.data();
@@ -1829,7 +1874,6 @@
         console.warn('Firestore turnos:', err);
       });
 
-      // 4. Carga Horária Proporcional - C.H.P (Leitura Pública, Escrita Autenticada)
       col.doc('chp').onSnapshot((docSnap) => {
         if (docSnap.exists) {
           const remote = docSnap.data();
@@ -2031,7 +2075,7 @@
     function exportBackupJSON() {
       const payload = {
         app: 'Gestao_Efetivo_Escala_APP-CT',
-        version: '3.0',
+        version: '3.1',
         exportedAt: new Date().toISOString(),
         personnelList,
         shiftDefinitions,
@@ -3256,11 +3300,12 @@
         saveScheduleStorage(true);
         renderScheduleMatrix();
         closeCellModal();
-        showToast(`C.H.P de ${p.pg} ${p.nomeGuerra} atualizada para ${formatted}.`);
+        showToast(`C.H.P de ${p.nomeGuerra} atualizada para ${formatted}.`);
         return;
       }
-      const val = document.getElementById('cell-modal-input').value.trim().toUpperCase();
-      applyCellChange(cellModalContext.memberId, cellModalContext.day, val);
+
+      const raw = document.getElementById('cell-modal-input').value.trim().toUpperCase();
+      applyCellChange(cellModalContext.memberId, cellModalContext.day, raw);
       closeCellModal();
     }
 
@@ -3270,7 +3315,7 @@
     }
 
     function editMemberCHP(memberId) {
-      if (!requireAdminAuth('editar a C.H.P')) return;
+      if (!requireAdminAuth('alterar a C.H.P dos militares')) return;
       const p = personnelList.find(item => item.id === memberId);
       if (!p) return;
       const key = getMonthKey();
@@ -3280,52 +3325,60 @@
 
       cellModalContext = { memberId, isChp: true };
       document.getElementById('cell-modal-title').textContent = `C.H.P — ${p.pg} ${p.nomeGuerra}`;
-      document.getElementById('cell-modal-sub').textContent = `Padrão da função/CHT: ${defaultChp} • Editável em HH:MM`;
-      document.getElementById('cell-modal-label').textContent = 'Carga Horária Proporcional (HH:MM)';
-      document.getElementById('cell-modal-shortcuts').innerHTML = `
-        <button type="button" onclick="document.getElementById('cell-modal-input').value='125:00'" class="py-2 rounded bg-slate-100 border border-slate-300" title="Escalante">125:00</button>
-        <button type="button" onclick="document.getElementById('cell-modal-input').value='135:00'" class="py-2 rounded bg-slate-100 border border-slate-300" title="Supervisor">135:00</button>
-        <button type="button" onclick="document.getElementById('cell-modal-input').value='145:00'" class="py-2 rounded bg-slate-100 border border-slate-300" title="Instrutor">145:00</button>
-        <button type="button" onclick="document.getElementById('cell-modal-input').value='155:00'" class="py-2 rounded bg-slate-100 border border-slate-300" title="Operador">155:00</button>
-        <button type="button" onclick="document.getElementById('cell-modal-input').value='${defaultChp}'" class="py-2 rounded bg-cyan-50 text-cyan-900 border border-cyan-300 col-span-3">Padrão (${defaultChp})</button>
-        <button type="button" onclick="document.getElementById('cell-modal-input').value='-'" class="py-2 rounded bg-slate-100 border border-slate-300">-</button>
-      `;
-      const inp = document.getElementById('cell-modal-input');
-      inp.placeholder = 'Ex: 125:00, 135:00, 145:00 ou 155:00';
-      inp.value = current;
+      document.getElementById('cell-modal-sub').textContent = `Carga Horária Prevista • Padrão (${p.cht}): ${defaultChp}`;
+      document.getElementById('cell-modal-label').textContent = 'Carga Horária Prevista (HH:MM ou -)';
 
+      const shortcutsEl = document.getElementById('cell-modal-shortcuts');
+      shortcutsEl.innerHTML = `
+        <button type="button" onclick="applyCellModalCode('155:00')" class="py-2 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300">155:00 (Ope)</button>
+        <button type="button" onclick="applyCellModalCode('145:00')" class="py-2 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300">145:00 (Inst)</button>
+        <button type="button" onclick="applyCellModalCode('135:00')" class="py-2 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300">135:00 (Sup)</button>
+        <button type="button" onclick="applyCellModalCode('125:00')" class="py-2 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300">125:00 (Esc)</button>
+        <button type="button" onclick="applyCellModalCode('91:30')" class="py-2 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300">91:30</button>
+        <button type="button" onclick="applyCellModalCode('84:00')" class="py-2 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300">84:00</button>
+        <button type="button" onclick="applyCellModalCode('${defaultChp}')" class="py-2 rounded bg-cyan-50 text-cyan-800 border border-cyan-300">Padrão (${defaultChp})</button>
+        <button type="button" onclick="applyCellModalCode('-')" class="py-2 rounded bg-rose-50 text-rose-700 border border-rose-200">Sem CHP (-)</button>
+      `;
+
+      const inp = document.getElementById('cell-modal-input');
+      inp.placeholder = 'Ex: 135:00 ou -';
+      inp.value = current;
       const modal = document.getElementById('cell-modal');
       modal.classList.remove('hidden');
       setTimeout(() => { inp.focus(); inp.select(); }, 50);
     }
 
     function loadSampleSchedule() {
-      if (!requireAdminAuth('carregar o exemplo na escala')) return;
-      document.getElementById('sched-group').value = 'SUPERVISORES';
-      document.getElementById('sched-month').value = '1';
-      document.getElementById('sched-year').value = '2027';
-      const { sample, sampleChp } = buildImageSampleData();
-      scheduleData['2027-1'] = sample;
-      chpData['2027-1'] = sampleChp;
-      saveScheduleStorage(true);
-      clearCellSelection(false);
-      renderScheduleMatrix();
-      showToast('Exemplo de Jan/2027 carregado na grade!');
+      if (!requireAdminAuth('carregar dados de exemplo')) return;
+      openConfirmModal(
+        'Carregar Exemplo (Jan/2027)',
+        'Deseja carregar a grade de exemplo para Janeiro/2027?',
+        () => {
+          document.getElementById('sched-year').value = '2027';
+          document.getElementById('sched-month').value = '1';
+          const { sample, sampleChp } = buildImageSampleData();
+          scheduleData["2027-1"] = sample;
+          chpData["2027-1"] = sampleChp;
+          saveScheduleStorage(true);
+          renderScheduleMatrix();
+          showToast('Exemplo de Janeiro/2027 carregado com sucesso!');
+        }
+      );
     }
 
     function confirmClearMonthSchedule() {
-      if (!requireAdminAuth('limpar a escala do mês')) return;
+      if (!requireAdminAuth('limpar todos os lançamentos do mês')) return;
       const m = document.getElementById('sched-month').value;
       const y = document.getElementById('sched-year').value;
       openConfirmModal(
         'Limpar Escala do Mês',
-        `Deseja apagar todos os lançamentos da grade de ${m}/${y}?`,
+        `Deseja apagar todos os lançamentos da proposição de escala de ${m}/${y}?`,
         () => {
           scheduleData[`${y}-${m}`] = {};
-          saveScheduleStorage();
-          clearCellSelection(false);
+          chpData[`${y}-${m}`] = {};
+          saveScheduleStorage(true);
           renderScheduleMatrix();
-          showToast(`Grade de ${m}/${y} limpa.`);
+          showToast(`Escala de ${m}/${y} limpa!`);
         }
       );
     }
@@ -3338,259 +3391,406 @@
       const daysInMonth = getDaysInMonth(year, month);
       const shiftMap = getShiftMap();
 
-      const members = viewMode === 'SUPERVISORES'
-        ? getSupervisorsMembers()
-        : viewMode === 'OPERADORES'
-          ? getOperatorsMembers()
-          : viewMode === 'TODOS_ESCALA'
-            ? getAllScaleMembers()
-            : viewMode === 'TODOS_EFETIVO'
-              ? getAllEfetivoMembers()
-              : [...getSupervisorsMembers(), ...getInstructorsMembers()];
+      let members = [];
+      if (viewMode === 'SUPERVISORES') members = getSupervisorsMembers();
+      else if (viewMode === 'INSTRUTORES_REF') members = [...getSupervisorsMembers(), ...getInstructorsMembers()];
+      else if (viewMode === 'OPERADORES') members = getOperatorsMembers();
+      else if (viewMode === 'TODOS_ESCALA') members = getAllScaleMembers();
+      else members = getAllEfetivoMembers();
 
-      const headers = ['GRUPO', 'REGIME', 'MILITAR', ...Array.from({length: daysInMonth}, (_, i) => String(i + 1).padStart(2, '0')), 'SVC', 'C.H.P', 'C.H.T'];
-      const rows = members.map(m => {
-        const mKey = String(m.id);
-        const memberDays = scheduleData[key]?.[mKey] || {};
-        const stats = computeMemberStats(memberDays, daysInMonth, shiftMap);
+      const header = ['MILITAR', 'REGIME', 'CHT', ...Array.from({length: daysInMonth}, (_, i) => String(i + 1).padStart(2, '0')), 'SVC', 'C.H.P', 'C.H.T'];
+      const rows = [header.join(';')];
+
+      members.forEach(m => {
+        const mDays = scheduleData[key]?.[String(m.id)] || {};
+        const stats = computeMemberStats(mDays, daysInMonth, shiftMap);
         const chp = getEffectiveMemberCHP(key, m);
-        const dayCells = Array.from({length: daysInMonth}, (_, i) => memberDays[i + 1] || '');
-        return [m.cht, m.regime, `${m.pg} ${m.nomeGuerra}`, ...dayCells, stats.svc, chp, formatMinutesToHHMM(stats.totalMinutes)];
+        const cht = formatMinutesToHHMM(stats.totalMinutes);
+        const line = [
+          `${m.pg} ${m.nomeGuerra}`,
+          m.regime,
+          m.cht,
+          ...Array.from({length: daysInMonth}, (_, i) => mDays[i + 1] || ''),
+          stats.svc,
+          chp,
+          cht
+        ];
+        rows.push(line.join(';'));
       });
 
-      const csvContent = '\uFEFF' + [
-        headers.join(';'),
-        ...rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';'))
-      ].join('\n');
-
-      downloadCSVBlob(csvContent, `Proposicao_Escala_APP-CT_${month}_${year}.csv`);
-      showToast(`Escala de ${month}/${year} exportada em CSV!`);
+      const csvContent = '\uFEFF' + rows.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Proposicao_Escala_${viewMode}_${month}_${year}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('CSV da Proposição de Escala exportado!');
     }
 
     // =========================================================================
-    // CONTABILIZAÇÃO DE CARGA HORÁRIA ANUAL (COM FILTRO EXPEDIENTE E HH:MM)
+    // ABA 2: CONTABILIZAÇÃO DE CARGA HORÁRIA ANUAL + MANUTENÇÃO EXPEDIENTE
     // =========================================================================
-    function renderAnnualWorkload() {
-      const year = parseInt(document.getElementById('annual-year').value, 10);
-      const groupFilter = document.getElementById('annual-group').value;
-      const search = document.getElementById('annual-search').value.toLowerCase().trim();
+    function computeAnnualMetrics(year) {
       const shiftMap = getShiftMap();
-
-      let members = [...personnelList];
-
-      if (groupFilter === 'ESCALA') members = members.filter(p => p.regime === 'ESCALA');
-      else if (groupFilter === 'EXPEDIENTE') members = members.filter(p => p.regime === 'EXPEDIENTE');
-      else if (groupFilter === 'ESTÁGIO') members = members.filter(p => p.regime === 'ESTÁGIO');
-      else if (groupFilter === 'SUPERVISORES') members = members.filter(p => p.cht === 'SUPERVISOR' || SUPERVISOR_GROUP_IDS.includes(p.id));
-      else if (groupFilter === 'INSTRUTORES') members = members.filter(p => p.cht === 'INSTRUTOR');
-      else if (groupFilter === 'OPERADORES') members = members.filter(p => p.cht === 'OPERADOR');
-
-      if (search) {
-        members = members.filter(p =>
-          p.nomeGuerra.toLowerCase().includes(search) ||
-          p.nomeCompleto.toLowerCase().includes(search) ||
-          p.pg.toLowerCase().includes(search)
-        );
-      }
-
-      let grandCHTMinutes = 0;
-      let grandCHPMinutes = 0;
-      let grandSVC = 0;
-      let activeWithHoursCount = 0;
-
-      const rowsData = members.map(m => {
+      const rows = personnelList.map(m => {
         const mKey = String(m.id);
-        let yearMinutes = 0;
-        let yearCHPMinutes = 0;
-        let yearSVC = 0;
-        const monthlyMinutes = [];
+        const monthlyMins = [];
+        const monthlyOpMins = [];
+        let yearSvc = 0;
+        let yearChtMins = 0;
+        let yearChpMins = 0;
 
         for (let month = 1; month <= 12; month++) {
           const key = `${year}-${month}`;
           const daysInMonth = getDaysInMonth(year, month);
-          const memberDays = scheduleData[key]?.[mKey] || {};
-          const stats = computeMemberStats(memberDays, daysInMonth, shiftMap);
-          monthlyMinutes.push(stats.totalMinutes);
-          yearMinutes += stats.totalMinutes;
-          yearSVC += stats.svc;
+          const mDays = scheduleData[key]?.[mKey] || {};
+          const stats = computeMemberStats(mDays, daysInMonth, shiftMap);
+
+          let opMins = 0;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const val = (mDays[d] || '').trim().toUpperCase();
+            if (val && shiftMap.has(val)) {
+              const def = shiftMap.get(val);
+              if (def.type === 'TURNO') {
+                opMins += getShiftMinutes(def);
+              }
+            }
+          }
+
+          monthlyMins.push(stats.totalMinutes);
+          monthlyOpMins.push(opMins);
+          yearSvc += stats.svc;
+          yearChtMins += stats.totalMinutes;
 
           const chpRaw = getEffectiveMemberCHP(key, m);
           if (chpRaw && chpRaw !== '-') {
-            yearCHPMinutes += parseDurationToMinutes(chpRaw);
+            yearChpMins += parseDurationToMinutes(chpRaw);
           }
         }
 
-        return { member: m, monthlyMinutes, yearMinutes, yearCHPMinutes, yearSVC };
-      }).filter(item => {
-        if (groupFilter === 'COM_HORAS') return item.yearMinutes > 0 || item.yearCHPMinutes > 0;
-        return true;
+        return {
+          member: m,
+          monthlyMins,
+          monthlyOpMins,
+          yearSvc,
+          yearChtMins,
+          yearChpMins,
+          saldoMins: yearChtMins - yearChpMins
+        };
       });
 
-      rowsData.forEach(r => {
-        grandCHTMinutes += r.yearMinutes;
-        grandCHPMinutes += r.yearCHPMinutes;
-        grandSVC += r.yearSVC;
-        if (r.yearMinutes > 0) activeWithHoursCount++;
+      return rows;
+    }
+
+    function parseBrazilianDate(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') return null;
+      const clean = dateStr.trim();
+      const match = clean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (!match) return null;
+      const day = parseInt(match[1], 10);
+      const month = parseInt(match[2], 10);
+      const year = parseInt(match[3], 10);
+      const dt = new Date(year, month - 1, day, 0, 0, 0, 0);
+      if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) {
+        return null;
+      }
+      return dt;
+    }
+
+    /**
+     * Calcula a meta proporcional (em minutos) para um intervalo [startMonth..endMonth] do ano,
+     * considerando a data opcional de habilitação do militar:
+     * - Se não há data de habilitação informada, exige a meta cheia (baseMinutes).
+     * - Se a habilitação ocorreu após o fim do período, retorna 0 (período isento / N/A).
+     * - Se a habilitação ocorreu antes ou no 1º dia do período, exige a meta cheia (baseMinutes).
+     * - Se a habilitação ocorreu no meio do período, exige proporcionalmente aos dias ativos no ciclo.
+     */
+    function computePeriodMaintenance(member, year, startMonth, endMonth, baseMinutes) {
+      const mKey = String(member.id);
+      const shiftMap = getShiftMap();
+
+      const periodStart = new Date(year, startMonth - 1, 1, 0, 0, 0, 0);
+      const periodEndDay = getDaysInMonth(year, endMonth);
+      const periodEnd = new Date(year, endMonth - 1, periodEndDay, 23, 59, 59, 999);
+
+      const habDate = parseBrazilianDate(member.dataHabilitacao);
+
+      if (habDate && habDate > periodEnd) {
+        return {
+          status: 'NOT_ENABLED',
+          actualMins: 0,
+          requiredMins: 0,
+          isProportional: false
+        };
+      }
+
+      let requiredMins = baseMinutes;
+      let isProportional = false;
+
+      if (habDate && habDate > periodStart && habDate <= periodEnd) {
+        const msPerDay = 24 * 60 * 60 * 1000;
+        const totalPeriodDays = Math.round((new Date(year, endMonth - 1, periodEndDay) - periodStart) / msPerDay) + 1;
+        const activeDays = Math.round((new Date(year, endMonth - 1, periodEndDay) - habDate) / msPerDay) + 1;
+        requiredMins = Math.round((baseMinutes * activeDays) / totalPeriodDays);
+        isProportional = true;
+      }
+
+      let actualMins = 0;
+      for (let m = startMonth; m <= endMonth; m++) {
+        const key = `${year}-${m}`;
+        const daysInMonth = getDaysInMonth(year, m);
+        const mDays = scheduleData[key]?.[mKey] || {};
+        for (let d = 1; d <= daysInMonth; d++) {
+          const cellDate = new Date(year, m - 1, d, 12, 0, 0, 0);
+          if (habDate && cellDate < habDate) continue;
+
+          const val = (mDays[d] || '').trim().toUpperCase();
+          if (val && shiftMap.has(val)) {
+            const def = shiftMap.get(val);
+            if (def.type === 'TURNO') {
+              actualMins += getShiftMinutes(def);
+            }
+          }
+        }
+      }
+
+      return {
+        status: actualMins >= requiredMins ? 'OK' : 'PENDING',
+        actualMins,
+        requiredMins,
+        isProportional
+      };
+    }
+
+    function renderMaintenanceCellHtml(evalObj) {
+      if (evalObj.status === 'NOT_ENABLED') {
+        return `<td class="py-2 px-1.5 text-center text-slate-400 bg-slate-50/70" title="Ainda não habilitado neste período">—</td>`;
+      }
+
+      const actualStr = formatMinutesToHHMM(evalObj.actualMins);
+      const reqStr = formatMinutesToHHMM(evalObj.requiredMins);
+      const isOk = evalObj.status === 'OK';
+      const propTag = evalObj.isProportional ? ' <span class="text-[9px] opacity-80" title="Meta proporcional à data de habilitação">(Prop.)</span>' : '';
+
+      if (isOk) {
+        return `
+          <td class="py-2 px-1.5 text-center bg-emerald-50/80 text-emerald-800 border-l border-slate-100" title="Meta atingida: ${actualStr} de ${reqStr}">
+            <div class="font-bold text-[11px]">${actualStr}</div>
+            <div class="text-[9px] text-emerald-700">/${reqStr}${propTag}</div>
+          </td>
+        `;
+      }
+
+      const missingStr = formatMinutesToHHMM(evalObj.requiredMins - evalObj.actualMins);
+      return `
+        <td class="py-2 px-1.5 text-center bg-amber-50/90 text-amber-900 border-l border-slate-100" title="Faltam ${missingStr} para atingir ${reqStr}">
+          <div class="font-bold text-[11px] text-rose-700">${actualStr}</div>
+          <div class="text-[9px] text-slate-600">/${reqStr}${propTag}</div>
+        </td>
+      `;
+    }
+
+    function renderExpedienteMaintenanceTable(year, search) {
+      const tbody = document.getElementById('expediente-maintenance-tbody');
+      if (!tbody) return;
+
+      const expedienteMembers = personnelList.filter(m => {
+        if (m.regime !== 'EXPEDIENTE') return false;
+        if (!search) return true;
+        return (
+          m.nomeGuerra.toLowerCase().includes(search) ||
+          m.nomeCompleto.toLowerCase().includes(search) ||
+          m.indicativo.toLowerCase().includes(search)
+        );
       });
 
-      document.getElementById('ann-kpi-cht').textContent = formatMinutesToHHMM(grandCHTMinutes);
-      document.getElementById('ann-kpi-chp').textContent = formatMinutesToHHMM(grandCHPMinutes);
-      document.getElementById('ann-kpi-svc').textContent = grandSVC;
-      const avgMinutes = activeWithHoursCount > 0 ? Math.round(grandCHTMinutes / activeWithHoursCount) : 0;
-      document.getElementById('ann-kpi-avg').textContent = formatMinutesToHHMM(avgMinutes);
-
-      const tbody = document.getElementById('annual-tbody');
-      if (rowsData.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="18" class="py-10 text-center font-sans text-slate-400">Nenhum militar encontrado para o filtro selecionado.</td></tr>`;
+      if (expedienteMembers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="py-6 text-center text-slate-400 font-sans">Nenhum militar de Expediente encontrado para os critérios selecionados.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rowsData.map(r => {
-        const m = r.member;
-        const isExpediente = m.regime === 'EXPEDIENTE';
-        const isSupervisor = m.cht === 'SUPERVISOR' || SUPERVISOR_GROUP_IDS.includes(m.id);
-        const balanceMinutes = r.yearMinutes - r.yearCHPMinutes;
-        const balanceFormatted = r.yearCHPMinutes > 0
-          ? `${balanceMinutes >= 0 ? '+' : ''}${formatMinutesToHHMM(balanceMinutes)}`
-          : '-';
-        const balanceColor = balanceMinutes > 0 ? 'text-emerald-700' : balanceMinutes < 0 ? 'text-rose-600' : 'text-slate-500';
+      const bimesters = [
+        [1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]
+      ];
+      const quadrimestres = [
+        [1, 4], [5, 8], [9, 12]
+      ];
 
-        const monthCells = r.monthlyMinutes.map((mins, idx) => {
-          const valStr = mins > 0 ? formatMinutesToHHMM(mins) : '-';
-          const bgClass = mins > 0
-            ? 'text-navy-900 font-bold bg-cyan-50/40'
-            : isExpediente
-              ? 'text-purple-400'
-              : isSupervisor
-                ? 'text-sky-500'
-                : 'text-slate-300';
-          return `<td onclick="jumpToMonth(${year}, ${idx + 1})" title="Clique para abrir ${idx + 1}/${year}" class="py-2.5 px-2 text-center cursor-pointer hover:bg-cyan-100/60 transition ${bgClass}">${valStr}</td>`;
+      tbody.innerHTML = expedienteMembers.map(m => {
+        const habDisplay = (m.dataHabilitacao && m.dataHabilitacao.trim())
+          ? `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 font-bold text-[10px]">${m.dataHabilitacao.trim()}</span>`
+          : `<span class="text-[10px] text-slate-400 italic" title="Sem data informada: contabiliza ano completo">Ano inteiro</span>`;
+
+        const bimCells = bimesters.map(([sM, eM]) => {
+          const res = computePeriodMaintenance(m, year, sM, eM, 30 * 60);
+          return renderMaintenanceCellHtml(res);
         }).join('');
 
-        const rowBgClass = isExpediente
-          ? 'bg-purple-50/80 hover:bg-purple-100/80'
-          : isSupervisor
-            ? 'bg-sky-50/80 hover:bg-sky-100/80'
-            : 'hover:bg-slate-50';
-        const stickyBgClass = isExpediente
-          ? 'bg-purple-100 text-purple-950'
-          : isSupervisor
-            ? 'bg-sky-100 text-sky-950'
-            : 'bg-white text-navy-900';
+        const quadCells = quadrimestres.map(([sM, eM]) => {
+          const res = computePeriodMaintenance(m, year, sM, eM, 120 * 60);
+          return renderMaintenanceCellHtml(res);
+        }).join('');
 
         return `
-          <tr class="${rowBgClass} transition">
-            <td class="sticky-col-left ${stickyBgClass} py-2.5 px-3 font-sans font-bold border-r border-slate-200 whitespace-nowrap">
-              <div class="flex items-center justify-between gap-1">
+          <tr class="hover:bg-purple-50/40 transition-colors">
+            <td class="sticky-col-left bg-white py-2.5 px-3 font-sans font-bold text-slate-800 border-r border-slate-200 whitespace-nowrap">
+              <div class="flex items-center justify-between gap-1.5">
                 <span>${m.pg} ${m.nomeGuerra}</span>
-                ${isExpediente ? '<span class="text-[9px] font-mono px-1 rounded bg-purple-700 text-white">EXP</span>' : ''}
+                <button type="button" onclick="openEditModal(${m.id})" title="Editar Data de Habilitação / Cadastro" class="admin-only ${isAdminAuthenticated() ? '' : 'hidden'} text-slate-400 hover:text-purple-700 text-[11px]">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
               </div>
             </td>
-            <td class="py-2.5 px-2 text-center font-sans text-[11px] font-semibold text-slate-600 whitespace-nowrap">
-              ${m.cht.slice(0, 3)} • ${m.regime.slice(0, 3)}
-            </td>
-            ${monthCells}
-            <td class="py-2.5 px-2.5 text-center font-bold bg-slate-100 text-navy-900">${r.yearSVC}</td>
-            <td class="py-2.5 px-2.5 text-center font-semibold bg-slate-100 text-slate-700">${r.yearCHPMinutes > 0 ? formatMinutesToHHMM(r.yearCHPMinutes) : '-'}</td>
-            <td class="py-2.5 px-2.5 text-center font-extrabold bg-emerald-50 text-emerald-800">${formatMinutesToHHMM(r.yearMinutes)}</td>
-            <td class="py-2.5 px-2.5 text-center font-bold bg-slate-50 ${balanceColor}">${balanceFormatted}</td>
+            <td class="py-2 px-2 text-center border-r border-slate-200 whitespace-nowrap">${habDisplay}</td>
+            ${bimCells}
+            ${quadCells}
           </tr>
         `;
       }).join('');
     }
 
-    function jumpToMonth(year, month) {
-      document.getElementById('sched-year').value = String(year);
-      document.getElementById('sched-month').value = String(month);
-      switchTab('escala');
+    function renderAnnualWorkload() {
+      const year = parseInt(document.getElementById('annual-year').value, 10);
+      const group = document.getElementById('annual-group').value;
+      const search = document.getElementById('annual-search').value.trim().toLowerCase();
+
+      const allRows = computeAnnualMetrics(year);
+
+      const filtered = allRows.filter(r => {
+        const m = r.member;
+        if (search) {
+          const match = m.nomeGuerra.toLowerCase().includes(search) ||
+                        m.nomeCompleto.toLowerCase().includes(search) ||
+                        m.indicativo.toLowerCase().includes(search);
+          if (!match) return false;
+        }
+        if (group === 'ESCALA') return m.regime === 'ESCALA';
+        if (group === 'EXPEDIENTE') return m.regime === 'EXPEDIENTE';
+        if (group === 'ESTÁGIO') return m.regime === 'ESTÁGIO';
+        if (group === 'SUPERVISORES') return m.cht === 'SUPERVISOR' || SUPERVISOR_GROUP_IDS.includes(m.id);
+        if (group === 'INSTRUTORES') return m.cht === 'INSTRUTOR';
+        if (group === 'OPERADORES') return m.cht === 'OPERADOR';
+        if (group === 'COM_HORAS') return r.yearChtMins > 0;
+        return true;
+      });
+
+      let totalCht = 0;
+      let totalChp = 0;
+      let totalSvc = 0;
+      let activeCount = 0;
+
+      filtered.forEach(r => {
+        totalCht += r.yearChtMins;
+        totalChp += r.yearChpMins;
+        totalSvc += r.yearSvc;
+        if (r.yearChtMins > 0) activeCount++;
+      });
+
+      const avgCht = activeCount > 0 ? Math.round(totalCht / activeCount) : 0;
+
+      document.getElementById('ann-kpi-cht').textContent = formatMinutesToHHMM(totalCht);
+      document.getElementById('ann-kpi-chp').textContent = formatMinutesToHHMM(totalChp);
+      document.getElementById('ann-kpi-svc').textContent = totalSvc;
+      document.getElementById('ann-kpi-avg').textContent = formatMinutesToHHMM(avgCht);
+
+      const tbody = document.getElementById('annual-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="18" class="py-10 text-center text-slate-400 font-sans">Nenhum militar encontrado para os critérios selecionados.</td></tr>`;
+        renderExpedienteMaintenanceTable(year, search);
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const m = r.member;
+        const isExpediente = m.regime === 'EXPEDIENTE';
+        const isSupervisor = m.cht === 'SUPERVISOR' || SUPERVISOR_GROUP_IDS.includes(m.id);
+        const rowBg = isExpediente ? 'bg-purple-50/70' : isSupervisor ? 'bg-sky-50/70' : 'bg-white';
+        const stickyBg = isExpediente ? 'bg-purple-100 text-purple-950' : isSupervisor ? 'bg-sky-100 text-sky-950' : 'bg-white text-slate-800';
+        const monthCells = r.monthlyMins.map(mins => {
+          if (mins === 0) return `<td class="py-2 px-1.5 text-center text-slate-300">-</td>`;
+          return `<td class="py-2 px-1.5 text-center text-slate-800 font-semibold">${formatMinutesToHHMM(mins)}</td>`;
+        }).join('');
+
+        const saldoStr = r.yearChpMins > 0 ? formatMinutesToHHMM(r.saldoMins) : '-';
+        const saldoColor = r.saldoMins > 0 ? 'text-amber-700' : r.saldoMins < 0 ? 'text-emerald-700' : 'text-slate-500';
+
+        return `
+          <tr class="${rowBg} hover:bg-slate-100/80 transition-colors">
+            <td class="sticky-col-left ${stickyBg} py-2.5 px-3 font-sans font-bold border-r border-slate-200 whitespace-nowrap">
+              ${m.pg} ${m.nomeGuerra}
+            </td>
+            <td class="py-2 px-2 text-center font-sans text-[11px] text-slate-500 whitespace-nowrap">
+              ${m.cht.slice(0,3)} • ${m.regime.slice(0,3)}
+            </td>
+            ${monthCells}
+            <td class="py-2 px-2.5 text-center font-bold bg-slate-50 text-cyan-800">${r.yearSvc}</td>
+            <td class="py-2 px-2.5 text-center font-semibold bg-slate-50 text-slate-600">${r.yearChpMins > 0 ? formatMinutesToHHMM(r.yearChpMins) : '-'}</td>
+            <td class="py-2 px-2.5 text-center font-bold bg-emerald-50/60 text-emerald-900">${formatMinutesToHHMM(r.yearChtMins)}</td>
+            <td class="py-2 px-2.5 text-center font-bold bg-slate-50 ${saldoColor}">${saldoStr}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderExpedienteMaintenanceTable(year, search);
     }
 
     function exportAnnualCSV() {
       const year = parseInt(document.getElementById('annual-year').value, 10);
-      const shiftMap = getShiftMap();
-      const headers = ['PG', 'NOME_GUERRA', 'CHT', 'REGIME', 'JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ', 'SVC_ANO', 'CHP_ANO', 'CHT_ANO', 'SALDO'];
+      const allRows = computeAnnualMetrics(year);
+      const header = ['MILITAR', 'CHT', 'REGIME', 'DATA_HABILITACAO', 'JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ', 'SVC_ANO', 'CHP_ANO', 'CHT_ANO', 'SALDO'];
+      const lines = [header.join(';')];
 
-      const rows = personnelList.map(m => {
-        const mKey = String(m.id);
-        let yearMinutes = 0;
-        let yearCHPMinutes = 0;
-        let yearSVC = 0;
-        const mCols = [];
-
-        for (let month = 1; month <= 12; month++) {
-          const key = `${year}-${month}`;
-          const daysInMonth = getDaysInMonth(year, month);
-          const stats = computeMemberStats(scheduleData[key]?.[mKey] || {}, daysInMonth, shiftMap);
-          mCols.push(formatMinutesToHHMM(stats.totalMinutes));
-          yearMinutes += stats.totalMinutes;
-          yearSVC += stats.svc;
-          const chpRaw = getEffectiveMemberCHP(key, m);
-          if (chpRaw && chpRaw !== '-') yearCHPMinutes += parseDurationToMinutes(chpRaw);
-        }
-
-        const bal = yearCHPMinutes > 0 ? formatMinutesToHHMM(yearMinutes - yearCHPMinutes) : '-';
-        return [m.pg, m.nomeGuerra, m.cht, m.regime, ...mCols, yearSVC, formatMinutesToHHMM(yearCHPMinutes), formatMinutesToHHMM(yearMinutes), bal];
+      allRows.forEach(r => {
+        const m = r.member;
+        const row = [
+          `${m.pg} ${m.nomeGuerra}`,
+          m.cht,
+          m.regime,
+          m.dataHabilitacao || '-',
+          ...r.monthlyMins.map(mins => formatMinutesToHHMM(mins)),
+          r.yearSvc,
+          r.yearChpMins > 0 ? formatMinutesToHHMM(r.yearChpMins) : '-',
+          formatMinutesToHHMM(r.yearChtMins),
+          r.yearChpMins > 0 ? formatMinutesToHHMM(r.saldoMins) : '-'
+        ];
+        lines.push(row.join(';'));
       });
 
-      const csvContent = '\uFEFF' + [
-        headers.join(';'),
-        ...rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';'))
-      ].join('\n');
-
-      downloadCSVBlob(csvContent, `Carga_Horaria_Anual_APP-CT_${year}.csv`);
-      showToast(`Relatório anual de ${year} exportado em CSV!`);
+      const csvContent = '\uFEFF' + lines.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Carga_Horaria_Anual_APP-CT_${year}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`Relatório Anual ${year} exportado!`);
     }
 
     // =========================================================================
-    // NAVEGAÇÃO ENTRE ABAS
+    // NAVEGAÇÃO ENTRE ABAS E AJUSTE VISUAL MOBILE
     // =========================================================================
-    function switchTab(tabName) {
-      // Se clicar na aba que já está ativa (ex: ATCOs ou Carga Anual), retorna para a Escala
-      const currentView = document.getElementById(`view-${tabName}`);
-      if (tabName !== 'escala' && currentView && !currentView.classList.contains('hidden')) {
-        tabName = 'escala';
-      }
+    let isMobileFitMonth = false;
 
-      const views = ['escala', 'anual', 'cadastro'];
-      views.forEach(v => {
-        const viewEl = document.getElementById(`view-${v}`);
-        const btnEl = document.getElementById(`tab-btn-${v}`);
-        if (v === tabName) {
-          viewEl.classList.remove('hidden');
-          btnEl.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-600 text-white shadow whitespace-nowrap';
-        } else {
-          viewEl.classList.add('hidden');
-          btnEl.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white whitespace-nowrap';
-        }
-      });
-
-      if (tabName === 'escala') {
-        renderScheduleMatrix();
-      } else if (tabName === 'anual') {
-        clearCellSelection(false);
-        renderAnnualWorkload();
-      } else if (tabName === 'cadastro') {
-        clearCellSelection(false);
-        applyFilters();
-      }
-    }
-
-    // =========================================================================
-    // MODO VISUALIZAÇÃO MÊS INTEIRO (COLUNAS AJUSTADAS NA TELA)
-    // =========================================================================
     function toggleMobileFitMonth() {
-      const container = document.getElementById('view-escala');
+      isMobileFitMonth = !isMobileFitMonth;
+      const viewEscala = document.getElementById('view-escala');
       const btn = document.getElementById('btn-mobile-fit');
       const label = document.getElementById('mobile-fit-label');
-      const isActive = container.classList.toggle('mobile-fit-month');
-
-      if (isActive) {
+      if (isMobileFitMonth) {
+        viewEscala.classList.add('mobile-fit-month');
         btn.classList.remove('bg-indigo-50', 'text-indigo-900', 'border-indigo-200');
         btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-700');
         btn.querySelector('i').className = 'fa-solid fa-expand text-white';
         label.textContent = 'Zoom Normal';
-        showToast('Colunas ajustadas para visualizar todos os dias do mês na tela.');
       } else {
+        viewEscala.classList.remove('mobile-fit-month');
         btn.classList.add('bg-indigo-50', 'text-indigo-900', 'border-indigo-200');
         btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-700');
         btn.querySelector('i').className = 'fa-solid fa-compress text-indigo-600';
@@ -3598,32 +3798,282 @@
       }
     }
 
-    // =========================================================================
-    // CADASTRO & CONTROLE DO EFETIVO (CRUD COMPLETO)
-    // =========================================================================
-    function parseDateBR(dateStr) {
-      if (!dateStr || dateStr === '-' || !dateStr.includes('/')) return null;
-      const parts = dateStr.trim().split('/');
-      if (parts.length !== 3) return null;
-      const d = parseInt(parts[0], 10);
-      const m = parseInt(parts[1], 10) - 1;
-      const y = parseInt(parts[2], 10);
-      const dt = new Date(y, m, d);
-      return isNaN(dt.getTime()) ? null : dt;
+    function switchTab(tab) {
+      const views = {
+        escala: document.getElementById('view-escala'),
+        anual: document.getElementById('view-anual'),
+        cadastro: document.getElementById('view-cadastro')
+      };
+      const btns = {
+        escala: document.getElementById('tab-btn-escala'),
+        anual: document.getElementById('tab-btn-anual'),
+        cadastro: document.getElementById('tab-btn-cadastro')
+      };
+
+      Object.keys(views).forEach(k => {
+        if (k === tab) {
+          views[k].classList.remove('hidden');
+          btns[k].className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-600 text-white shadow whitespace-nowrap';
+        } else {
+          views[k].classList.add('hidden');
+          btns[k].className = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white whitespace-nowrap';
+        }
+      });
+
+      if (tab === 'escala') {
+        renderScheduleMatrix();
+      } else if (tab === 'anual') {
+        clearCellSelection(false);
+        renderAnnualWorkload();
+      } else {
+        clearCellSelection(false);
+      }
     }
 
+    // =========================================================================
+    // LÓGICA DE VALIDAÇÃO DE INSPSAU E FORMATAÇÃO (ABA CADASTRO)
+    // =========================================================================
     function getInspsauStatus(dateStr) {
-      const dt = parseDateBR(dateStr);
-      if (!dt) return { code: 'SEM_DATA', label: 'Sem Data', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200', icon: 'fa-minus' };
-      if (dt < REF_DATE) return { code: 'VENCIDA', label: 'Vencida', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200 font-semibold', icon: 'fa-circle-exclamation' };
-      if (dt <= LIMIT_60_DAYS) return { code: 'PROXIMA', label: 'Vence ≤60d', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200 font-semibold', icon: 'fa-clock' };
+      if (!dateStr || dateStr.trim() === '-' || dateStr.trim() === '') {
+        return { code: 'SEM_DATA', label: 'Sem Data', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200', icon: 'fa-minus' };
+      }
+      const parts = dateStr.trim().split('/');
+      if (parts.length !== 3) {
+        return { code: 'SEM_DATA', label: dateStr, badgeClass: 'bg-slate-100 text-slate-600 border-slate-200', icon: 'fa-question' };
+      }
+      const day = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      const year = parseInt(parts[2], 10);
+      const dt = new Date(year, month, day, 12, 0, 0);
+
+      if (isNaN(dt.getTime())) {
+        return { code: 'SEM_DATA', label: dateStr, badgeClass: 'bg-slate-100 text-slate-600 border-slate-200', icon: 'fa-question' };
+      }
+      if (dt < REF_DATE) {
+        return { code: 'VENCIDA', label: 'Vencida', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200 font-bold', icon: 'fa-circle-exclamation' };
+      }
+      if (dt <= LIMIT_60_DAYS) {
+        return { code: 'PROXIMA', label: '≤ 60 dias', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200 font-semibold', icon: 'fa-clock' };
+      }
       return { code: 'VALIDA', label: 'Válida', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200', icon: 'fa-circle-check' };
     }
 
+    function getChtBadge(cht) {
+      const styles = {
+        'SUPERVISOR': 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        'INSTRUTOR': 'bg-cyan-100 text-cyan-800 border-cyan-200',
+        'OPERADOR': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'ESTAGIÁRIO': 'bg-amber-100 text-amber-800 border-amber-200'
+      };
+      const cls = styles[cht] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${cls}">${cht}</span>`;
+    }
+
+    function getRegimeBadge(regime) {
+      const styles = {
+        'ESCALA': 'bg-blue-50 text-blue-700 border-blue-200',
+        'EXPEDIENTE': 'bg-purple-100 text-purple-900 border-purple-300 font-bold',
+        'ESTÁGIO': 'bg-orange-50 text-orange-700 border-orange-200'
+      };
+      const cls = styles[regime] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${cls}">${regime}</span>`;
+    }
+
+    function maskCpf(cpf) {
+      if (!cpf || cpf.trim() === '') return '<span class="text-slate-400 italic">Não inf.</span>';
+      if (showSensitive) return cpf;
+      return '***.***.***-**';
+    }
+
+    // =========================================================================
+    // FILTROS, ORDENAÇÃO E RENDERIZAÇÃO DA TABELA DE CADASTRO
+    // =========================================================================
+    function applyFilters() {
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const pg = document.getElementById('filter-pg').value;
+      const cht = document.getElementById('filter-cht').value;
+      const regime = document.getElementById('filter-regime').value;
+      const inspsauFilter = document.getElementById('filter-inspsau').value;
+      const pfo = document.getElementById('filter-pfo').value;
+
+      filteredList = personnelList.filter(p => {
+        if (search) {
+          const haystack = `${p.num} ${p.pg} ${p.nomeGuerra} ${p.nomeCompleto} ${p.indicativo} ${p.saram} ${p.lpna} ${p.funcao}`.toLowerCase();
+          if (!haystack.includes(search)) return false;
+        }
+        if (pg && p.pg !== pg) return false;
+        if (cht && p.cht !== cht) return false;
+        if (regime && p.regime !== regime) return false;
+        if (pfo && p.pfo !== pfo) return false;
+        if (inspsauFilter) {
+          const st = getInspsauStatus(p.inspsau);
+          if (st.code !== inspsauFilter) return false;
+        }
+        return true;
+      });
+
+      sortFilteredList();
+      updateKPIs();
+      renderTable();
+    }
+
+    function sortBy(field) {
+      if (sortState.field === field) {
+        sortState.asc = !sortState.asc;
+      } else {
+        sortState.field = field;
+        sortState.asc = true;
+      }
+      updateSortIcons();
+      sortFilteredList();
+      renderTable();
+    }
+
+    function sortFilteredList() {
+      const { field, asc } = sortState;
+      const pgOrder = { 'SO': 1, '1S': 2, '2S': 3, '3S': 4 };
+
+      filteredList.sort((a, b) => {
+        let valA = a[field] ?? '';
+        let valB = b[field] ?? '';
+
+        if (field === 'num') {
+          return asc ? Number(valA) - Number(valB) : Number(valB) - Number(valA);
+        }
+        if (field === 'pg') {
+          const rA = pgOrder[valA] || 99;
+          const rB = pgOrder[valB] || 99;
+          return asc ? rA - rB : rB - rA;
+        }
+        if (field === 'inspsau') {
+          const parseD = (s) => {
+            if (!s || s === '-') return asc ? 9999999999999 : -1;
+            const [d, m, y] = s.split('/').map(Number);
+            return new Date(y, m - 1, d).getTime() || 0;
+          };
+          return asc ? parseD(valA) - parseD(valB) : parseD(valB) - parseD(valA);
+        }
+
+        valA = String(valA).toLowerCase();
+        valB = String(valB).toLowerCase();
+        if (valA < valB) return asc ? -1 : 1;
+        if (valA > valB) return asc ? 1 : -1;
+        return 0;
+      });
+    }
+
+    function updateSortIcons() {
+      document.querySelectorAll('thead i[id^="sort-"]').forEach(icon => {
+        icon.className = 'fa-solid fa-sort text-slate-500 ml-1';
+      });
+      const activeIcon = document.getElementById(`sort-${sortState.field}`);
+      if (activeIcon) {
+        activeIcon.className = sortState.asc
+          ? 'fa-solid fa-sort-up text-cyan-400 ml-1'
+          : 'fa-solid fa-sort-down text-cyan-400 ml-1';
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('personnel-tbody');
+      const emptyState = document.getElementById('empty-state');
+      const thCpf = document.getElementById('th-cpf');
+
+      if (showSensitive && isAdminAuthenticated()) {
+        thCpf.classList.remove('hidden');
+      } else {
+        thCpf.classList.add('hidden');
+      }
+
+      if (filteredList.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = filteredList.map(p => {
+        const insp = getInspsauStatus(p.inspsau);
+        const isExp = p.regime === 'EXPEDIENTE';
+        const isSup = p.cht === 'SUPERVISOR' || SUPERVISOR_GROUP_IDS.includes(p.id);
+        const rowHighlight = isExp
+          ? 'bg-purple-50/75 hover:bg-purple-100/70'
+          : isSup
+            ? 'bg-sky-50/75 hover:bg-sky-100/70'
+            : 'hover:bg-cyan-50/50';
+        const rowBorder = insp.code === 'VENCIDA'
+          ? 'border-l-4 border-l-rose-500'
+          : (insp.code === 'PROXIMA'
+            ? 'border-l-4 border-l-amber-400'
+            : (isExp
+              ? 'border-l-4 border-l-purple-500'
+              : (isSup ? 'border-l-4 border-l-sky-500' : 'border-l-4 border-l-transparent')));
+
+        return `
+          <tr onclick="openDetailModal(${p.id})" class="cursor-pointer transition-colors group ${rowHighlight} ${rowBorder}">
+            <td class="py-3 px-3 font-mono text-xs font-semibold text-slate-500 whitespace-nowrap">
+              #${String(p.num).padStart(2, '0')}
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-navy-900 text-white font-mono text-[11px] font-bold">${p.pg}</span>
+                <div>
+                  <div class="font-bold text-slate-900 group-hover:text-cyan-800 transition-colors">${p.nomeGuerra}</div>
+                  <div class="text-[11px] text-slate-400 truncate max-w-[200px] hidden sm:block">${p.nomeCompleto}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="font-mono font-bold text-xs px-2 py-1 rounded-lg bg-slate-100 text-navy-900 border border-slate-200">${p.indicativo || '-'}</span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              ${getChtBadge(p.cht)}
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              ${getRegimeBadge(p.regime)}
+            </td>
+            <td class="py-3 px-3 text-xs font-medium text-slate-700 whitespace-nowrap">
+              ${p.funcao && p.funcao !== '-' ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-semibold">${p.funcao}</span>` : '<span class="text-slate-400">-</span>'}
+            </td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-700 whitespace-nowrap">
+              ${p.eplis || '-'}
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-xs font-medium text-slate-700">${p.inspsau || '-'}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] border ${insp.badgeClass} inline-flex items-center gap-1">
+                  <i class="fa-solid ${insp.icon}"></i> ${insp.label}
+                </span>
+              </div>
+            </td>
+            <td class="py-3 px-3 font-mono text-xs font-bold text-center text-slate-700 whitespace-nowrap">
+              ${p.chave || '-'}
+            </td>
+            ${showSensitive && isAdminAuthenticated() ? `<td class="py-3 px-3 font-mono text-xs text-slate-700 whitespace-nowrap">${maskCpf(p.cpf)}</td>` : ''}
+            <td onclick="event.stopPropagation()" class="py-3 px-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openDetailModal(${p.id})" title="Ver Ficha" class="p-1.5 rounded-lg text-slate-500 hover:text-cyan-700 hover:bg-cyan-50 transition">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+                ${isAdminAuthenticated() ? `<button onclick="openEditModal(${p.id})" title="Editar ATCO" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button onclick="confirmDelete(${p.id})" title="Excluir ATCO" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function updateKPIs() {
-      document.getElementById('kpi-total').textContent = personnelList.length;
+      const total = personnelList.length;
+      document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-filtered').textContent = filteredList.length;
-      document.getElementById('badge-tab-count').textContent = personnelList.length;
+      document.getElementById('badge-tab-count').textContent = total;
 
       document.getElementById('kpi-reg-escala').textContent = personnelList.filter(p => p.regime === 'ESCALA').length;
       document.getElementById('kpi-reg-expediente').textContent = personnelList.filter(p => p.regime === 'EXPEDIENTE').length;
@@ -3648,195 +4098,53 @@
       document.getElementById('kpi-insp-sem').textContent = sem;
     }
 
-    function applyFilters() {
-      const search = document.getElementById('filter-search').value.toLowerCase().trim();
-      const pg = document.getElementById('filter-pg').value;
-      const cht = document.getElementById('filter-cht').value;
-      const regime = document.getElementById('filter-regime').value;
-      const inspsau = document.getElementById('filter-inspsau').value;
-      const pfo = document.getElementById('filter-pfo').value;
-
-      filteredList = personnelList.filter(p => {
-        if (pg && p.pg !== pg) return false;
-        if (cht && p.cht !== cht) return false;
-        if (regime && p.regime !== regime) return false;
-        if (pfo && p.pfo !== pfo) return false;
-        if (inspsau && getInspsauStatus(p.inspsau).code !== inspsau) return false;
-
-        if (search) {
-          const hay = `${p.num} ${p.pg} ${p.nomeGuerra} ${p.nomeCompleto} ${p.indicativo} ${p.saram} ${p.lpna} ${p.funcao} ${p.eplis}`.toLowerCase();
-          if (!hay.includes(search)) return false;
-        }
-        return true;
-      });
-
-      sortFilteredData();
-      updateKPIs();
-      renderTable();
-    }
-
     function quickFilter(type, value) {
-      const map = { regime: 'filter-regime', cht: 'filter-cht', inspsau: 'filter-inspsau' };
-      const el = document.getElementById(map[type]);
-      if (!el) return;
-      el.value = (el.value === value) ? '' : value;
+      resetFilters(false);
+      if (type === 'regime') document.getElementById('filter-regime').value = value;
+      if (type === 'cht') document.getElementById('filter-cht').value = value;
+      if (type === 'inspsau') document.getElementById('filter-inspsau').value = value;
       applyFilters();
     }
 
-    function resetFilters() {
+    function resetFilters(triggerApply = true) {
       document.getElementById('filter-search').value = '';
       document.getElementById('filter-pg').value = '';
       document.getElementById('filter-cht').value = '';
       document.getElementById('filter-regime').value = '';
       document.getElementById('filter-inspsau').value = '';
       document.getElementById('filter-pfo').value = '';
-      applyFilters();
+      if (triggerApply) applyFilters();
     }
 
-    function sortBy(field) {
-      if (sortState.field === field) {
-        sortState.asc = !sortState.asc;
+    // =========================================================================
+    // CONTROLE DE PRIVACIDADE (CPF)
+    // =========================================================================
+    function toggleSensitiveData() {
+      if (!requireAdminAuth('visualizar os CPFs')) return;
+      showSensitive = !showSensitive;
+      const icon = document.getElementById('privacy-icon');
+      const text = document.getElementById('privacy-text');
+      if (showSensitive) {
+        icon.className = 'fa-solid fa-eye text-cyan-400';
+        text.textContent = 'CPF Visível';
+        showToast('Exibição de CPF ativada.');
       } else {
-        sortState.field = field;
-        sortState.asc = true;
+        icon.className = 'fa-solid fa-eye-slash text-amber-400';
+        text.textContent = 'CPF Oculto';
+        showToast('Exibição de CPF ocultada.');
       }
-      updateSortIcons();
-      sortFilteredData();
       renderTable();
     }
 
-    function updateSortIcons() {
-      document.querySelectorAll('[id^="sort-"]').forEach(icon => {
-        icon.className = 'fa-solid fa-sort text-slate-500 ml-1';
-      });
-      const active = document.getElementById(`sort-${sortState.field}`);
-      if (active) {
-        active.className = sortState.asc
-          ? 'fa-solid fa-sort-up text-cyan-400 ml-1'
-          : 'fa-solid fa-sort-down text-cyan-400 ml-1';
-      }
-    }
-
-    function sortFilteredData() {
-      const f = sortState.field;
-      const dir = sortState.asc ? 1 : -1;
-      filteredList.sort((a, b) => {
-        if (f === 'num') return (a.num - b.num) * dir;
-        if (f === 'inspsau') {
-          const da = parseDateBR(a.inspsau);
-          const db = parseDateBR(b.inspsau);
-          if (!da && !db) return 0;
-          if (!da) return 1;
-          if (!db) return -1;
-          return (da - db) * dir;
-        }
-        const va = String(a[f] || '').toLowerCase();
-        const vb = String(b[f] || '').toLowerCase();
-        return va.localeCompare(vb, 'pt-BR', { numeric: true }) * dir;
-      });
-    }
-
-    function getChtBadge(cht) {
-      const map = {
-        'SUPERVISOR': 'bg-indigo-100 text-indigo-800 border-indigo-200',
-        'INSTRUTOR': 'bg-cyan-100 text-cyan-800 border-cyan-200',
-        'OPERADOR': 'bg-emerald-100 text-emerald-800 border-emerald-200',
-        'ESTAGIÁRIO': 'bg-amber-100 text-amber-800 border-amber-200'
-      };
-      return `<span class="px-2 py-0.5 rounded-md text-xs font-bold border ${map[cht] || 'bg-slate-100 text-slate-700'}">${cht}</span>`;
-    }
-
-    function getRegimeBadge(regime) {
-      const map = {
-        'ESCALA': 'bg-blue-50 text-blue-700 border-blue-200',
-        'EXPEDIENTE': 'bg-purple-100 text-purple-800 border-purple-300 font-bold',
-        'ESTÁGIO': 'bg-amber-50 text-amber-700 border-amber-200'
-      };
-      return `<span class="px-2 py-0.5 rounded-md text-xs font-semibold border ${map[regime] || 'bg-slate-100 text-slate-600'}">${regime}</span>`;
-    }
-
-    function renderTable() {
-      const tbody = document.getElementById('personnel-tbody');
-      const empty = document.getElementById('empty-state');
-      const thCpf = document.getElementById('th-cpf');
-
-      if (showSensitive) thCpf.classList.remove('hidden');
-      else thCpf.classList.add('hidden');
-
-      if (filteredList.length === 0) {
-        tbody.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
-      }
-
-      empty.classList.add('hidden');
-      tbody.innerHTML = filteredList.map(p => {
-        const insp = getInspsauStatus(p.inspsau);
-        const isExpediente = p.regime === 'EXPEDIENTE';
-        const isSupervisor = p.cht === 'SUPERVISOR' || SUPERVISOR_GROUP_IDS.includes(p.id);
-        const rowTint = isExpediente
-          ? 'bg-purple-50/70 hover:bg-purple-100/70'
-          : isSupervisor
-            ? 'bg-sky-50/70 hover:bg-sky-100/70'
-            : 'hover:bg-cyan-50/50';
-        const cpfCol = showSensitive
-          ? `<td class="py-3 px-3 font-mono text-xs text-slate-600 whitespace-nowrap">${p.cpf || '-'}</td>`
-          : '';
-
-        return `
-          <tr onclick="openDetailModal(${p.id})" class="${rowTint} transition cursor-pointer group">
-            <td class="py-3 px-3 font-mono text-xs font-semibold text-slate-500 whitespace-nowrap">
-              ${String(p.num).padStart(2, '0')}
-            </td>
-            <td class="py-3 px-3 whitespace-nowrap">
-              <div class="flex items-center gap-2">
-                <span class="px-1.5 py-0.5 rounded bg-navy-900 text-white font-mono text-xs font-bold">${p.pg}</span>
-                <div>
-                  <div class="font-bold text-slate-900 group-hover:text-cyan-700 transition">${p.nomeGuerra}</div>
-                  <div class="text-[11px] text-slate-400 truncate max-w-[200px] sm:max-w-[240px]">${p.nomeCompleto}</div>
-                </div>
-              </div>
-            </td>
-            <td class="py-3 px-3 font-mono font-bold text-navy-800 whitespace-nowrap">
-              ${p.indicativo || '-'}
-            </td>
-            <td class="py-3 px-3 whitespace-nowrap">${getChtBadge(p.cht)}</td>
-            <td class="py-3 px-3 whitespace-nowrap">${getRegimeBadge(p.regime)}</td>
-            <td class="py-3 px-3 text-xs font-medium text-slate-700 whitespace-nowrap">${p.funcao || '-'}</td>
-            <td class="py-3 px-3 font-mono text-xs text-slate-600 whitespace-nowrap">${p.eplis || '-'}</td>
-            <td class="py-3 px-3 whitespace-nowrap">
-              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs border font-mono ${insp.badgeClass}">
-                <i class="fa-solid ${insp.icon} text-[10px]"></i>
-                ${p.inspsau || '-'}
-              </span>
-            </td>
-            <td class="py-3 px-3 font-mono text-xs font-bold text-center text-slate-700 whitespace-nowrap">
-              ${p.chave || '-'}
-            </td>
-            ${cpfCol}
-            <td onclick="event.stopPropagation()" class="py-3 px-3 text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-1">
-                <button onclick="openDetailModal(${p.id})" title="Ver Cartão Completo" class="p-1.5 rounded-lg text-slate-500 hover:text-cyan-700 hover:bg-cyan-50 transition">
-                  <i class="fa-solid fa-eye"></i>
-                </button>
-                ${isAdminAuthenticated() ? `<button onclick="openFormModal(${p.id})" title="Editar Cadastro" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition">
-                  <i class="fa-solid fa-pen"></i>
-                </button>
-                <button onclick="confirmDelete(${p.id})" title="Excluir Registro" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>` : ''}
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
+    // =========================================================================
+    // MODAL DE DETALHES DO MILITAR
+    // =========================================================================
     function openDetailModal(id) {
       const p = personnelList.find(item => item.id === id);
       if (!p) return;
+
       selectedDetailId = id;
-      modalCpfRevealed = showSensitive;
+      modalCpfRevealed = false;
 
       document.getElementById('modal-pg').textContent = p.pg;
       document.getElementById('modal-num').textContent = `#${String(p.num).padStart(2, '0')}`;
@@ -3848,12 +4156,12 @@
       document.getElementById('det-pg-esp').textContent = `${p.pg} ${p.esp}`;
       document.getElementById('det-saram').textContent = p.saram || '-';
       document.getElementById('det-id-mil').textContent = p.idMil || '-';
+      document.getElementById('det-cpf').textContent = p.cpf ? '***.***.***-**' : 'Não informado';
+      document.getElementById('btn-reveal-cpf').textContent = p.cpf ? 'Revelar' : '';
       document.getElementById('det-om-setor').textContent = `${p.om} / ${p.setor}`;
       document.getElementById('det-sexo').textContent = p.sexo === 'F' ? 'Feminino (F)' : 'Masculino (M)';
       document.getElementById('det-nasc').textContent = p.nasc || '-';
       document.getElementById('det-praca').textContent = p.praca || '-';
-
-      updateModalCpfDisplay(p.cpf);
 
       document.getElementById('det-lpna').textContent = p.lpna || '-';
       document.getElementById('det-indicativo').textContent = p.indicativo || '-';
@@ -3861,24 +4169,22 @@
       document.getElementById('det-chave').textContent = p.chave || '-';
       document.getElementById('det-funcao').textContent = p.funcao || '-';
       document.getElementById('det-pfo').textContent = p.pfo || '-';
-      document.getElementById('det-inspsau').textContent = p.inspsau || 'Sem Data';
+      document.getElementById('det-habilitacao').textContent = (p.dataHabilitacao && p.dataHabilitacao.trim()) ? p.dataHabilitacao.trim() : 'Não informada';
 
       const insp = getInspsauStatus(p.inspsau);
+      document.getElementById('det-inspsau').textContent = p.inspsau || '-';
       document.getElementById('det-inspsau-badge').innerHTML = `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border ${insp.badgeClass}">
+        <span class="px-2 py-1 rounded-lg text-xs border ${insp.badgeClass} inline-flex items-center gap-1">
           <i class="fa-solid ${insp.icon}"></i> ${insp.label}
         </span>
       `;
 
       document.getElementById('det-telefone').textContent = p.telefone || 'Não informado';
       const telActions = document.getElementById('det-tel-actions');
-      if (p.telefone) {
-        const cleanDigits = p.telefone.replace(/\D/g, '');
-        const waDigits = cleanDigits.startsWith('55') ? cleanDigits : `55${cleanDigits}`;
+      if (p.telefone && p.telefone.trim() !== '') {
+        const digits = p.telefone.replace(/\D/g, '');
+        const waDigits = digits.startsWith('55') ? digits : `55${digits}`;
         telActions.innerHTML = `
-          <a href="tel:+${waDigits}" title="Ligar" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition">
-            <i class="fa-solid fa-phone text-cyan-600"></i>
-          </a>
           <a href="https://wa.me/${waDigits}" target="_blank" rel="noopener" title="Abrir WhatsApp" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1">
             <i class="fa-brands fa-whatsapp"></i> WhatsApp
           </a>
@@ -3888,46 +4194,8 @@
       }
 
       document.getElementById('det-email').textContent = p.email || 'Não informado';
+
       document.getElementById('detail-modal').classList.remove('hidden');
-    }
-
-    function updateModalCpfDisplay(cpf) {
-      const el = document.getElementById('det-cpf');
-      const btn = document.getElementById('btn-reveal-cpf');
-      if (!cpf) {
-        el.textContent = 'Não informado';
-        btn.classList.add('hidden');
-        return;
-      }
-      if (isAdminAuthenticated()) {
-        btn.classList.remove('hidden');
-      } else {
-        btn.classList.add('hidden');
-        modalCpfRevealed = false;
-      }
-      if (modalCpfRevealed && isAdminAuthenticated()) {
-        el.textContent = cpf;
-        btn.textContent = 'Ocultar';
-      } else {
-        el.textContent = '***.***.***-**';
-        btn.textContent = 'Revelar';
-      }
-    }
-
-    function toggleModalCpf() {
-      if (!requireAdminAuth('revelar CPF')) return;
-      const p = personnelList.find(item => item.id === selectedDetailId);
-      if (!p) return;
-      modalCpfRevealed = !modalCpfRevealed;
-      updateModalCpfDisplay(p.cpf);
-    }
-
-    function copyModalEmail() {
-      const p = personnelList.find(item => item.id === selectedDetailId);
-      if (!p || !p.email) return;
-      navigator.clipboard.writeText(p.email).then(() => {
-        showToast(`E-mail "${p.email}" copiado!`);
-      });
     }
 
     function closeDetailModal() {
@@ -3935,10 +4203,33 @@
       selectedDetailId = null;
     }
 
+    function toggleModalCpf() {
+      if (!requireAdminAuth('revelar o CPF')) return;
+      const p = personnelList.find(item => item.id === selectedDetailId);
+      if (!p || !p.cpf) return;
+      modalCpfRevealed = !modalCpfRevealed;
+      document.getElementById('det-cpf').textContent = modalCpfRevealed ? p.cpf : '***.***.***-**';
+      document.getElementById('btn-reveal-cpf').textContent = modalCpfRevealed ? 'Ocultar' : 'Revelar';
+    }
+
+    function copyModalEmail() {
+      const p = personnelList.find(item => item.id === selectedDetailId);
+      if (!p || !p.email) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(p.email).then(() => {
+          showToast(`E-mail ${p.email} copiado!`);
+        }).catch(() => {
+          showToast(`E-mail: ${p.email}`);
+        });
+      } else {
+        showToast(`E-mail: ${p.email}`);
+      }
+    }
+
     function editFromDetailModal() {
       const id = selectedDetailId;
       closeDetailModal();
-      openFormModal(id);
+      openEditModal(id);
     }
 
     function deleteCurrentPersonnel() {
@@ -3947,47 +4238,59 @@
       confirmDelete(id);
     }
 
-    function openFormModal(id = null) {
-      if (!requireAdminAuth(id ? 'editar cadastro de ATCO' : 'cadastrar novo ATCO')) return;
-      const form = document.getElementById('personnel-form');
-      form.reset();
+    // =========================================================================
+    // MODAL DE CADASTRO / EDIÇÃO DE ATCO
+    // =========================================================================
+    function openFormModal() {
+      if (!requireAdminAuth('cadastrar novo ATCO')) return;
+      document.getElementById('personnel-form').reset();
       document.getElementById('form-id').value = '';
+      const nextNum = personnelList.length > 0 ? Math.max(...personnelList.map(p => Number(p.num) || 0)) + 1 : 1;
+      document.getElementById('f-num').value = nextNum;
+      document.getElementById('f-esp').value = 'BCT';
+      document.getElementById('f-om').value = 'DTCEA-CT';
+      document.getElementById('f-setor').value = 'APP-CT';
+      document.getElementById('f-funcao').value = '-';
+      document.getElementById('f-chave').value = '-';
+      document.getElementById('f-inspsau').value = '-';
+      document.getElementById('f-dataHabilitacao').value = '';
+      document.getElementById('form-modal-title').innerHTML = '<i class="fa-solid fa-user-plus text-cyan-400"></i> Cadastrar Novo ATCO';
+      document.getElementById('form-modal').classList.remove('hidden');
+    }
 
-      if (id) {
-        const p = personnelList.find(item => item.id === id);
-        if (!p) return;
-        document.getElementById('form-modal-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-cyan-400"></i> Editar Cadastro — ${p.pg} ${p.nomeGuerra}`;
-        document.getElementById('form-id').value = p.id;
-        document.getElementById('f-num').value = p.num;
-        document.getElementById('f-pg').value = p.pg;
-        document.getElementById('f-esp').value = p.esp;
-        document.getElementById('f-sexo').value = p.sexo;
-        document.getElementById('f-nomeGuerra').value = p.nomeGuerra;
-        document.getElementById('f-nomeCompleto').value = p.nomeCompleto;
-        document.getElementById('f-om').value = p.om;
-        document.getElementById('f-setor').value = p.setor;
-        document.getElementById('f-nasc').value = p.nasc;
-        document.getElementById('f-praca').value = p.praca;
-        document.getElementById('f-saram').value = p.saram;
-        document.getElementById('f-idMil').value = p.idMil;
-        document.getElementById('f-cht').value = p.cht;
-        document.getElementById('f-regime').value = p.regime;
-        document.getElementById('f-indicativo').value = p.indicativo;
-        document.getElementById('f-lpna').value = p.lpna;
-        document.getElementById('f-chave').value = p.chave;
-        document.getElementById('f-funcao').value = p.funcao;
-        document.getElementById('f-pfo').value = p.pfo;
-        document.getElementById('f-eplis').value = p.eplis;
-        document.getElementById('f-inspsau').value = p.inspsau;
-        document.getElementById('f-cpf').value = p.cpf;
-        document.getElementById('f-telefone').value = p.telefone;
-        document.getElementById('f-email').value = p.email;
-      } else {
-        const nextNum = personnelList.length > 0 ? Math.max(...personnelList.map(i => i.num)) + 1 : 1;
-        document.getElementById('form-modal-title').innerHTML = `<i class="fa-solid fa-user-plus text-cyan-400"></i> Cadastrar Novo ATCO`;
-        document.getElementById('f-num').value = nextNum;
-      }
+    function openEditModal(id) {
+      if (!requireAdminAuth('editar cadastro de ATCO')) return;
+      const p = personnelList.find(item => item.id === id);
+      if (!p) return;
 
+      document.getElementById('form-id').value = p.id;
+      document.getElementById('f-num').value = p.num;
+      document.getElementById('f-pg').value = p.pg;
+      document.getElementById('f-esp').value = p.esp;
+      document.getElementById('f-sexo').value = p.sexo;
+      document.getElementById('f-nomeGuerra').value = p.nomeGuerra;
+      document.getElementById('f-nomeCompleto').value = p.nomeCompleto;
+      document.getElementById('f-om').value = p.om;
+      document.getElementById('f-setor').value = p.setor;
+      document.getElementById('f-nasc').value = p.nasc;
+      document.getElementById('f-praca').value = p.praca;
+      document.getElementById('f-saram').value = p.saram;
+      document.getElementById('f-idMil').value = p.idMil;
+      document.getElementById('f-cht').value = p.cht;
+      document.getElementById('f-regime').value = p.regime;
+      document.getElementById('f-indicativo').value = p.indicativo;
+      document.getElementById('f-lpna').value = p.lpna;
+      document.getElementById('f-chave').value = p.chave;
+      document.getElementById('f-funcao').value = p.funcao;
+      document.getElementById('f-pfo').value = p.pfo;
+      document.getElementById('f-eplis').value = p.eplis;
+      document.getElementById('f-inspsau').value = p.inspsau;
+      document.getElementById('f-dataHabilitacao').value = p.dataHabilitacao || '';
+      document.getElementById('f-cpf').value = p.cpf;
+      document.getElementById('f-telefone').value = p.telefone;
+      document.getElementById('f-email').value = p.email;
+
+      document.getElementById('form-modal-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-cyan-400"></i> Editar: ${p.pg} ${p.nomeGuerra}`;
       document.getElementById('form-modal').classList.remove('hidden');
     }
 
@@ -3999,11 +4302,12 @@
       event.preventDefault();
       if (!requireAdminAuth('salvar cadastro de ATCO')) return;
       const idVal = document.getElementById('form-id').value;
+
       const record = {
         id: idVal ? Number(idVal) : Date.now(),
-        num: Number(document.getElementById('f-num').value),
+        num: Number(document.getElementById('f-num').value) || 0,
         pg: document.getElementById('f-pg').value,
-        esp: document.getElementById('f-esp').value.trim().toUpperCase(),
+        esp: document.getElementById('f-esp').value.trim().toUpperCase() || 'BCT',
         sexo: document.getElementById('f-sexo').value,
         nomeGuerra: document.getElementById('f-nomeGuerra').value.trim().toUpperCase(),
         nomeCompleto: document.getElementById('f-nomeCompleto').value.trim().toUpperCase(),
@@ -4022,6 +4326,7 @@
         pfo: document.getElementById('f-pfo').value,
         eplis: document.getElementById('f-eplis').value.trim() || '-',
         inspsau: document.getElementById('f-inspsau').value.trim() || '-',
+        dataHabilitacao: document.getElementById('f-dataHabilitacao').value.trim(),
         cpf: document.getElementById('f-cpf').value.trim(),
         telefone: document.getElementById('f-telefone').value.trim(),
         email: document.getElementById('f-email').value.trim().toLowerCase()
@@ -4033,95 +4338,23 @@
         showToast(`Cadastro de ${record.pg} ${record.nomeGuerra} atualizado!`);
       } else {
         personnelList.push(record);
-        showToast(`${record.pg} ${record.nomeGuerra} adicionado ao efetivo!`);
+        showToast(`ATCO ${record.pg} ${record.nomeGuerra} adicionado ao efetivo e à escala!`);
       }
 
       saveToLocalStorage();
       closeFormModal();
       applyFilters();
       renderScheduleMatrix();
-    }
-
-    function confirmDelete(id) {
-      if (!requireAdminAuth('excluir ATCO')) return;
-      const p = personnelList.find(item => item.id === id);
-      if (!p) return;
-      openConfirmModal(
-        'Excluir Militar do Efetivo',
-        `Tem certeza que deseja remover ${p.pg} ${p.nomeGuerra} (${p.nomeCompleto}) da relação do efetivo e da escala?`,
-        () => {
-          personnelList = personnelList.filter(item => item.id !== id);
-          saveToLocalStorage();
-          applyFilters();
-          renderScheduleMatrix();
-          showToast(`Registro de ${p.pg} ${p.nomeGuerra} removido.`);
-        }
-      );
-    }
-
-    function confirmRestoreDefaults() {
-      if (!requireAdminAuth('restaurar o efetivo padrão')) return;
-      openConfirmModal(
-        'Restaurar Efetivo Padrão',
-        'Esta ação irá restaurar os 46 registros originais do cadastro, descartando alterações locais feitas na aba de cadastro. Deseja continuar?',
-        () => {
-          personnelList = JSON.parse(JSON.stringify(INITIAL_DATA));
-          saveToLocalStorage();
-          resetFilters();
-          renderScheduleMatrix();
-          showToast('Base original de 46 ATCOs restaurada com sucesso.');
-        }
-      );
-    }
-
-    function toggleSensitiveData() {
-      if (!requireAdminAuth('exibir CPFs')) return;
-      showSensitive = !showSensitive;
-      const icon = document.getElementById('privacy-icon');
-      const text = document.getElementById('privacy-text');
-      if (showSensitive) {
-        icon.className = 'fa-solid fa-eye text-cyan-400';
-        text.textContent = 'CPF Visível';
-      } else {
-        icon.className = 'fa-solid fa-eye-slash text-amber-400';
-        text.textContent = 'CPF Oculto';
+      if (!document.getElementById('view-anual').classList.contains('hidden')) {
+        renderAnnualWorkload();
       }
-      renderTable();
-    }
-
-    function exportCSV() {
-      const headers = ['Nº', 'NOME DE GUERRA', 'P/G', 'ESP', 'NOME COMPLETO', 'OM', 'SETOR', 'SEXO', 'NASC', 'PRAÇA', 'SARAM', 'ID MIL', 'CPF', 'FUNÇÃO', 'PFO', 'REGIME', 'CHT', 'LPNA', 'INDICATIVO', 'EPLIS', 'TELEFONE', 'EMAIL', 'CHAVE', 'INSPSAU'];
-      const rows = filteredList.map(p => [
-        p.num, p.nomeGuerra, p.pg, p.esp, p.nomeCompleto, p.om, p.setor, p.sexo,
-        p.nasc, p.praca, p.saram, p.idMil, p.cpf, p.funcao, p.pfo, p.regime,
-        p.cht, p.lpna, p.indicativo, p.eplis, p.telefone, p.email, p.chave, p.inspsau
-      ]);
-
-      const csvContent = '\uFEFF' + [
-        headers.join(';'),
-        ...rows.map(r => r.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(';'))
-      ].join('\n');
-
-      downloadCSVBlob(csvContent, `Efetivo_APP-CT_${new Date().toISOString().slice(0,10)}.csv`);
-      showToast(`Exportados ${filteredList.length} registros em CSV.`);
     }
 
     // =========================================================================
-    // UTILITÁRIOS GERAIS (MODAIS E TOAST)
+    // EXCLUSÃO, RESTAURAÇÃO E CONFIRMAÇÕES
     // =========================================================================
-    function downloadCSVBlob(csvContent, filename) {
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', filename);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    }
-
     let confirmCallback = null;
+
     function openConfirmModal(title, message, onConfirm) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
@@ -4135,23 +4368,108 @@
     }
 
     document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-      if (confirmCallback) confirmCallback();
+      if (typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
       closeConfirmModal();
     });
 
+    function confirmDelete(id) {
+      if (!requireAdminAuth('excluir ATCO')) return;
+      const p = personnelList.find(item => item.id === id);
+      if (!p) return;
+      openConfirmModal(
+        'Excluir ATCO do Efetivo',
+        `Tem certeza que deseja remover ${p.pg} ${p.nomeGuerra} (${p.indicativo || 'S/Ind'})? Ele também será removido da escala.`,
+        () => {
+          personnelList = personnelList.filter(item => item.id !== id);
+          saveToLocalStorage();
+          applyFilters();
+          renderScheduleMatrix();
+          if (!document.getElementById('view-anual').classList.contains('hidden')) {
+            renderAnnualWorkload();
+          }
+          showToast(`Registro de ${p.pg} ${p.nomeGuerra} removido.`);
+        }
+      );
+    }
+
+    function confirmRestoreDefaults() {
+      if (!requireAdminAuth('restaurar o efetivo padrão')) return;
+      openConfirmModal(
+        'Restaurar Efetivo Padrão',
+        'Isso irá descartar alterações feitas no cadastro e restaurar os 46 ATCOs originais. Deseja continuar?',
+        () => {
+          personnelList = JSON.parse(JSON.stringify(INITIAL_DATA));
+          saveToLocalStorage();
+          resetFilters();
+          renderScheduleMatrix();
+          if (!document.getElementById('view-anual').classList.contains('hidden')) {
+            renderAnnualWorkload();
+          }
+          showToast('Cadastro restaurado para os 46 ATCOs originais!');
+        }
+      );
+    }
+
+    // =========================================================================
+    // EXPORTAÇÃO CSV (CADASTRO) E NOTIFICAÇÕES
+    // =========================================================================
+    function exportCSV() {
+      if (filteredList.length === 0) {
+        showToast('Nenhum registro para exportar.');
+        return;
+      }
+
+      const headers = [
+        'Nº', 'NOME DE GUERRA', 'P/G', 'ESP', 'NOME COMPLETO', 'OM', 'SETOR', 'SEXO',
+        'DATA NASC.', 'DATA DE PRAÇA', 'SARAM', 'ID MILITAR', 'CPF', 'FUNÇÃO', 'PFO',
+        'REGIME', 'CHT', 'DATA HABILITAÇÃO', 'LPNA', 'INDICATIVO', 'EPLIS', 'TELEFONE', 'EMAIL', 'CHAVE', 'INSPSAU'
+      ];
+
+      const escapeCsv = (val) => {
+        const str = String(val ?? '');
+        if (str.includes(';') || str.includes('"') || str.includes('\n')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      };
+
+      const rows = filteredList.map(p => [
+        p.num, p.nomeGuerra, p.pg, p.esp, p.nomeCompleto, p.om, p.setor, p.sexo,
+        p.nasc, p.praca, p.saram, p.idMil, (showSensitive && isAdminAuthenticated()) ? p.cpf : '***.***.***-**',
+        p.funcao, p.pfo, p.regime, p.cht, p.dataHabilitacao || '', p.lpna, p.indicativo, p.eplis,
+        p.telefone, p.email, p.chave, p.inspsau
+      ].map(escapeCsv).join(';'));
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Efetivo_APP-CT_2026_${filteredList.length}_registros.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(`Exportado CSV com ${filteredList.length} registros!`);
+    }
+
     let toastTimeout = null;
-    function showToast(msg) {
+    function showToast(message) {
       const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
+      const msgEl = document.getElementById('toast-msg');
+      msgEl.textContent = message;
       toast.classList.remove('hidden');
-      setTimeout(() => {
+      requestAnimationFrame(() => {
         toast.classList.remove('translate-y-2', 'opacity-0');
-      }, 10);
-      if (toastTimeout) clearTimeout(toastTimeout);
+      });
+      clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         toast.classList.add('translate-y-2', 'opacity-0');
         setTimeout(() => toast.classList.add('hidden'), 300);
-      }, 3200);
+      }, 3000);
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
