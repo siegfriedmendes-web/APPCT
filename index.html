@@ -40,7 +40,6 @@
     .glass-header {
       background: linear-gradient(135deg, #060c18 0%, #0f1d36 55%, #162b4d 100%);
     }
-    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -66,7 +65,6 @@
       background-color: rgba(6, 12, 24, 0.72);
       backdrop-filter: blur(4px);
     }
-    /* Estilos da Matriz de Escala */
     .matrix-table {
       border-collapse: separate;
       border-spacing: 0;
@@ -176,7 +174,7 @@
         </div>
 
         <!-- Ações do Gestor & Autenticação -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <!-- Indicador de Sincronização Nuvem -->
           <span id="cloud-sync-badge" title="Status da sincronização com Firebase Firestore" class="px-2 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-[11px] font-mono text-slate-300 flex items-center gap-1.5 whitespace-nowrap">
             <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -199,12 +197,12 @@
           </button>
           <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" onchange="handleImportBackupJSON(event)" />
 
-          <button type="button" onclick="toggleSensitiveData()" id="btn-toggle-privacy" title="Mostrar/Ocultar CPF (Requer Login)" class="admin-only hidden px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition items-center gap-1.5">
+          <button type="button" onclick="toggleSensitiveData()" id="btn-toggle-privacy" title="Mostrar/Ocultar CPF (Requer Login)" class="admin-only hidden px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition items-center gap-1.5 whitespace-nowrap">
             <i id="privacy-icon" class="fa-solid fa-eye-slash text-amber-400"></i>
             <span class="hidden xl:inline" id="privacy-text">CPF Oculto</span>
           </button>
 
-          <button type="button" onclick="exportCSV()" title="Exportar Cadastro CSV" class="admin-only hidden px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition items-center gap-1.5">
+          <button type="button" onclick="exportCSV()" title="Exportar Cadastro CSV" class="admin-only hidden px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition items-center gap-1.5 whitespace-nowrap">
             <i class="fa-solid fa-file-csv text-emerald-400"></i>
             <span class="hidden xl:inline">CSV</span>
           </button>
@@ -286,7 +284,7 @@
 
           <!-- Ações Rápidas da Escala -->
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <!-- Botões exclusivos para Escalante logado -->
+            <!-- Botões exclusivos para Adm logado -->
             <button type="button" onclick="autoGenerateProposal()" id="btn-auto-generate" title="Gerar Proposição Automática (Requer Login)" class="admin-only hidden px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition items-center gap-1.5">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
               <span>Gerar Proposição Auto</span>
@@ -500,7 +498,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- MÓDULO 3: GESTÃO DE EFETIVO (ATCOs) - RESTRITO AO ESCALANTE LOGADO    -->
+    <!-- MÓDULO 3: GESTÃO DE EFETIVO (ATCOs) - RESTRITO AO ADM LOGADO          -->
     <!-- ===================================================================== -->
     <section id="view-cadastro" class="hidden space-y-6">
       <!-- Cards de Indicadores (KPIs) -->
@@ -666,7 +664,7 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 0: LOGIN DO ESCALANTE (FIREBASE AUTH)                           -->
+  <!-- MODAL 0: LOGIN ADM (FIREBASE AUTH)                                    -->
   <!-- ===================================================================== -->
   <div id="login-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
@@ -694,7 +692,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail Institucional / Cadastrado</label>
-          <input type="email" id="login-email" required placeholder="escalante@appct.fab.mil.br" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none" />
+          <input type="email" id="login-email" required placeholder="adm@appct.fab.mil.br" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none" />
         </div>
 
         <div>
@@ -887,7 +885,7 @@
       </div>
 
       <div class="p-4 sm:p-6 overflow-y-auto space-y-5 text-sm">
-        <!-- Adicionar / Editar Turno (Exclusivo para Escalante Logado) -->
+        <!-- Adicionar / Editar Turno (Exclusivo para Adm Logado) -->
         <form id="shift-form" onsubmit="saveShiftDefinition(event)" class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Adicionar / Atualizar Código de Turno</h4>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
@@ -930,7 +928,7 @@
                   <th class="py-2.5 px-3">Sigla</th>
                   <th class="py-2.5 px-3">Descrição / Horário</th>
                   <th class="py-2.5 px-3 text-center">Carga Horária</th>
-                  <th class="py-2.5 px-3 text-right admin-only hidden">Ação</th>
+                  <th id="shifts-action-th" class="py-2.5 px-3 text-right hidden">Ação</th>
                 </tr>
               </thead>
               <tbody id="shifts-list-tbody" class="divide-y divide-slate-100"></tbody>
@@ -959,19 +957,6 @@
     // =========================================================================
     // 0. CONFIGURAÇÃO DO FIREBASE (SUBSTITUA PELAS CHAVES DO SEU PROJETO)
     // =========================================================================
-    // Passo a passo no Console Firebase (https://console.firebase.google.com):
-    // 1. Crie um projeto -> Adicione um App Web (</>) -> Copie o firebaseConfig abaixo.
-    // 2. Em "Authentication" -> Método de login -> Ative "E-mail/senha" e crie o usuário do escalante.
-    // 3. Em "Firestore Database" -> Crie o banco e configure as Regras de Segurança:
-    //    rules_version = '2';
-    //    service cloud.firestore {
-    //      match /databases/{database}/documents {
-    //        match /app_ct/{document=**} {
-    //          allow read: if true;
-    //          allow write: if request.auth != null;
-    //        }
-    //      }
-    //    }
     const firebaseConfig = {
       apiKey: "SUA_API_KEY_AQUI",
       authDomain: "SEU_PROJETO.firebaseapp.com",
@@ -1064,13 +1049,13 @@
     let atcoList = [];
     let filteredList = [];
     let shiftDefinitions = [];
-    let schedulesData = {}; // { "2026-11": { "2": { "1": "M", "2": "T" } } }
+    let schedulesData = {};
     let targetMonthlyHours = 144;
 
     let currentActiveTab = 'escala';
     let currentSchedYear = 2026;
-    let currentSchedMonth = 11; // Dezembro (0-indexed)
-    let activeBrushCode = null; // null = dropdown normal; string = pincel rápido
+    let currentSchedMonth = 11;
+    let activeBrushCode = null;
 
     let showSensitive = false;
     let sortField = 'antiguidade';
@@ -1149,7 +1134,6 @@
         firebaseAuth = firebase.auth();
         firestoreDb = firebase.firestore();
 
-        // Monitora estado de login do Escalante
         firebaseAuth.onAuthStateChanged((user) => {
           currentUser = user;
           updateAuthUI();
@@ -1157,7 +1141,6 @@
           renderScheduleMatrix();
         });
 
-        // Escuta alterações em tempo real no Firestore (público para leitura)
         setSyncBadge('syncing', 'Sincronizando...');
         firestoreDb.collection(FIRESTORE_COLLECTION).doc(DOC_STATE)
           .onSnapshot((doc) => {
@@ -1189,7 +1172,6 @@
               renderScheduleMatrix();
               if (currentActiveTab === 'anual') renderAnnualWorkloadView();
             } else if (isAdminAuthenticated()) {
-              // Se o documento ainda não existe na nuvem e o escalante está logado, inicializa
               persistAllToStorage();
             }
             setSyncBadge('online', 'Nuvem Ativa');
@@ -1204,7 +1186,6 @@
     }
 
     function isAdminAuthenticated() {
-      // Se Firebase estiver configurado, exige usuário autenticado; se não configurado (modo local), libera edição
       if (!isFirebaseConfigured) return true;
       return Boolean(currentUser);
     }
@@ -1248,26 +1229,22 @@
         }
       }
 
-      // Exibe/oculta elementos exclusivos do Adm
+      // Controle preciso de exibição sem forçar classes conflitantes
       document.querySelectorAll('.admin-only').forEach(el => {
         if (logged) {
           el.classList.remove('hidden');
           if (el.id === 'btn-new-atco-desktop') {
             el.classList.add('hidden', 'lg:flex');
-          } else if (el.tagName === 'BUTTON' && !el.classList.contains('flex') && !el.classList.contains('inline-flex')) {
+          } else if (el.id === 'paint-brush-container') {
             el.classList.add('flex');
+          } else if (el.tagName === 'BUTTON' && el.id !== 'tab-btn-cadastro') {
+            el.classList.add('inline-flex');
           }
         } else {
           el.classList.add('hidden');
-          el.classList.remove('flex', 'lg:flex');
+          el.classList.remove('flex', 'inline-flex', 'lg:flex');
         }
       });
-
-      // Garante que as abas Proposição e Carga Anual estejam sempre visíveis
-      const tabEscalaBtn = document.getElementById('tab-btn-escala');
-      const tabAnualBtn = document.getElementById('tab-btn-anual');
-      if (tabEscalaBtn) tabEscalaBtn.classList.remove('hidden');
-      if (tabAnualBtn) tabAnualBtn.classList.remove('hidden');
 
       const mobileNewBtn = document.getElementById('btn-new-atco-mobile');
       if (mobileNewBtn) {
@@ -1286,7 +1263,6 @@
         targetInput.disabled = !logged;
       }
 
-      // Se deslogar enquanto estiver na aba de cadastro, redireciona para a Proposição
       if (!logged && currentActiveTab === 'cadastro') {
         switchTab('escala');
       } else {
@@ -1303,6 +1279,7 @@
 
       const shiftForm = document.getElementById('shift-form');
       const restoreShiftsBtn = document.getElementById('btn-restore-default-shifts');
+      const shiftsActionTh = document.getElementById('shifts-action-th');
       if (shiftForm) {
         if (logged) shiftForm.classList.remove('hidden');
         else shiftForm.classList.add('hidden');
@@ -1310,6 +1287,10 @@
       if (restoreShiftsBtn) {
         if (logged) restoreShiftsBtn.classList.remove('hidden');
         else restoreShiftsBtn.classList.add('hidden');
+      }
+      if (shiftsActionTh) {
+        if (logged) shiftsActionTh.classList.remove('hidden');
+        else shiftsActionTh.classList.add('hidden');
       }
     }
 
@@ -1421,12 +1402,13 @@
 
       Object.keys(views).forEach(key => {
         if (!views[key] || !btns[key]) return;
+        const wasHidden = btns[key].classList.contains('hidden');
         if (key === tab) {
           views[key].classList.remove('hidden');
-          btns[key].className = activeClass;
+          btns[key].className = activeClass + (wasHidden ? ' hidden' : '');
         } else {
           views[key].classList.add('hidden');
-          btns[key].className = inactiveClass;
+          btns[key].className = inactiveClass + (wasHidden ? ' hidden' : '');
         }
       });
 
@@ -1875,9 +1857,8 @@
       renderScheduleMatrix();
     }
 
-    // Parseia datas no formato "DD/MM/YYYY a DD/MM/YYYY" presentes no cadastro
     function parseBlockedDaysForMonth(atco, year, month) {
-      const blockedMap = {}; // { dayNum: { code: 'FER'|'DISP', reason: '...' } }
+      const blockedMap = {};
       const textSources = [
         { text: atco.ferias, code: 'FER' },
         { text: atco.dispensas, code: 'DISP' }
@@ -1943,7 +1924,6 @@
       document.getElementById('sched-matrix-title').textContent =
         `Proposição de Escala — ${MONTH_NAMES[currentSchedMonth]} / ${currentSchedYear}`;
 
-      // 1. Cabeçalho da Matriz
       let theadHtml = `
         <tr>
           <th class="sticky-col-1 sticky-header-corner bg-navy-900 px-1.5 sm:px-2 py-2.5 text-center font-mono border-r border-slate-700 w-[34px] sm:w-[40px]">#</th>
@@ -1970,7 +1950,6 @@
       `;
       document.getElementById('schedule-matrix-thead').innerHTML = theadHtml;
 
-      // 2. Corpo da Matriz (Militares x Dias)
       const shiftHoursMap = {};
       const shiftColorMap = {};
       const shiftOpMap = {};
@@ -1980,7 +1959,7 @@
         shiftOpMap[s.code] = s.isOperational;
       });
 
-      const dailyCoverage = {}; // { day: { M: 0, T: 0, N: 0, SUP: 0 } }
+      const dailyCoverage = {};
       for (let d = 1; d <= daysInMonth; d++) {
         dailyCoverage[d] = { M: 0, T: 0, N: 0, SUP_M: 0, SUP_T: 0, SUP_N: 0 };
       }
@@ -2093,7 +2072,6 @@
         <tr><td colspan="${daysInMonth + 4}" class="py-10 text-center text-slate-500">Nenhum militar encontrado para o filtro selecionado.</td></tr>
       `;
 
-      // 3. Rodapé da Matriz: Cobertura Diária por Turno (M, T, N)
       let alertCount = 0;
       const shiftRows = [
         { code: 'M', label: 'Cob. Manhã (M)', min: 3 },
@@ -2130,7 +2108,6 @@
 
       document.getElementById('schedule-matrix-tfoot').innerHTML = tfootHtml;
 
-      // Atualiza KPIs da Escala
       document.getElementById('sched-kpi-escalaveis').textContent = members.length;
       document.getElementById('sched-kpi-media-ch').textContent = members.length ? Math.round(totalHoursAll / members.length) + 'h' : '0h';
       document.getElementById('sched-kpi-alertas').textContent = alertCount;
@@ -2158,7 +2135,6 @@
       updateScheduleCell(memberId, day, activeBrushCode);
     }
 
-    // Algoritmo de Proposição Automática de Escala
     function autoGenerateProposal() {
       if (!isAdminAuthenticated()) {
         openLoginModal();
@@ -2181,7 +2157,7 @@
 
       const newMonthSched = {};
       const hoursTracker = {};
-      const lastShiftTracker = {}; // 'M', 'T', 'N', 'F', etc.
+      const lastShiftTracker = {};
       const consecutiveWorkTracker = {};
 
       members.forEach(m => {
@@ -2190,7 +2166,6 @@
         lastShiftTracker[m.id] = '';
         consecutiveWorkTracker[m.id] = 0;
 
-        // Preenche bloqueios de férias/dispensas primeiro
         Object.keys(m.blockedDays).forEach(dStr => {
           newMonthSched[m.id][Number(dStr)] = m.blockedDays[Number(dStr)].code;
         });
@@ -2206,7 +2181,6 @@
         const assignedToday = new Set();
 
         shiftsToFill.forEach(sh => {
-          // Candidatos disponíveis no dia d
           const candidates = members
             .filter(m => {
               if (assignedToday.has(m.id)) return false;
@@ -2214,18 +2188,15 @@
               if (hoursTracker[m.id] + sh.hours > targetMonthlyHours + 8) return false;
               if (consecutiveWorkTracker[m.id] >= 4) return false;
 
-              // Evita dobra / descanso mínimo (ex: saiu de N ontem, não entra M ou T hoje)
               const yesterdayShift = newMonthSched[m.id][d - 1] || '';
               if (yesterdayShift === 'N' && (sh.code === 'M' || sh.code === 'T')) return false;
               if (yesterdayShift === 'T' && sh.code === 'M') return false;
 
-              // Respeita restrição básica textual de turno N
               if (sh.code === 'N' && m.restricoes && m.restricoes.toLowerCase().includes('não concorre a turno n')) return false;
 
               return true;
             })
             .sort((a, b) => {
-              // Prioriza quem tem menos horas acumuladas e garante pelo menos 1 Supervisor primeiro
               const aSupBonus = (a.funcao === 'SUPERVISOR' && !Array.from(assignedToday).some(id => members.find(x => x.id === id)?.funcao === 'SUPERVISOR')) ? -40 : 0;
               const bSupBonus = (b.funcao === 'SUPERVISOR' && !Array.from(assignedToday).some(id => members.find(x => x.id === id)?.funcao === 'SUPERVISOR')) ? -40 : 0;
               return (hoursTracker[a.id] + aSupBonus) - (hoursTracker[b.id] + bSupBonus);
@@ -2241,7 +2212,6 @@
           });
         });
 
-        // Quem não foi escalado hoje e não está bloqueado recebe Folga (F)
         members.forEach(m => {
           if (!assignedToday.has(m.id) && !m.blockedDays[d]) {
             newMonthSched[m.id][d] = 'F';
