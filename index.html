@@ -772,9 +772,9 @@
           <div>
             <h2 class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2">
               <i class="fa-solid fa-dumbbell text-cyan-600"></i>
-              <span>Controle Mensal de PFO — ATCOs Habilitados (TEM)</span>
+              <span>Controle Mensal de PFO — Efetivo APP-CT</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Exibindo apenas os ATCOs que possuem <strong>TEM</strong> no cadastro de PFO. Marque ou desmarque o checkbox de cada mês.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Acompanhamento mensal de PFO por militar. Clique na célula do mês para alternar ou digitar status (ex: <code class="font-mono bg-slate-100 px-1 rounded">OK</code>, <code class="font-mono bg-slate-100 px-1 rounded">DISP</code>, <code class="font-mono bg-slate-100 px-1 rounded">F</code>, <code class="font-mono bg-slate-100 px-1 rounded">V</code>, <code class="font-mono bg-slate-100 px-1 rounded">X</code>).</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -786,6 +786,13 @@
                 <option value="2028">2028</option>
               </select>
             </div>
+
+            <select id="pfo-status-filter" onchange="renderPfoMatrix()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-cyan-500">
+              <option value="TODOS">Situação PFO: Todos</option>
+              <option value="TEM">TEM</option>
+              <option value="QUER FAZER">QUER FAZER</option>
+              <option value="NÃO">NÃO</option>
+            </select>
 
             <div class="relative flex-1 sm:flex-initial">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -805,41 +812,60 @@
         </div>
 
         <!-- KPIs PFO -->
-        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
           <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-200">
-            <span class="block text-[11px] font-bold uppercase text-emerald-800">ATCOs com PFO (TEM)</span>
+            <span class="block text-[11px] font-bold uppercase text-emerald-800">PFO: TEM</span>
             <span id="pfo-kpi-tem" class="text-xl sm:text-2xl font-bold font-mono text-emerald-900 mt-1 block">0</span>
           </div>
+          <div class="bg-amber-50/70 rounded-xl p-3 border border-amber-200">
+            <span class="block text-[11px] font-bold uppercase text-amber-800">PFO: QUER FAZER</span>
+            <span id="pfo-kpi-quer" class="text-xl sm:text-2xl font-bold font-mono text-amber-900 mt-1 block">0</span>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <span class="block text-[11px] font-bold uppercase text-slate-600">PFO: NÃO</span>
+            <span id="pfo-kpi-nao" class="text-xl sm:text-2xl font-bold font-mono text-slate-800 mt-1 block">0</span>
+          </div>
           <div class="bg-cyan-50/70 rounded-xl p-3 border border-cyan-200">
-            <span class="block text-[11px] font-bold uppercase text-cyan-800">Total Marcados no Ano</span>
+            <span class="block text-[11px] font-bold uppercase text-cyan-800">Registros OK no Ano</span>
             <span id="pfo-kpi-ok-year" class="text-xl sm:text-2xl font-bold font-mono text-cyan-900 mt-1 block">0</span>
           </div>
+        </div>
+
+        <!-- Legenda rápida PFO -->
+        <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 pt-1">
+          <span class="font-bold uppercase text-slate-600">Atalhos na célula:</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-mono font-bold">OK</span>
+          <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-mono font-bold">DISP</span>
+          <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-mono font-bold">F (Férias)</span>
+          <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-mono font-bold">V / X</span>
+          <span class="text-slate-400">• Digite diretamente ou clique no botão de alternância rápida</span>
         </div>
       </section>
 
       <!-- Tabela Matriz Mensal PFO -->
       <section class="pro-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse font-mono text-xs">
+          <table class="w-full text-left border-separate border-spacing-0 font-mono text-xs">
             <thead>
-              <tr class="bg-navy-900 text-slate-200 uppercase tracking-wider border-b border-slate-700">
-                <th class="sticky-col-left bg-navy-900 py-3 px-3 font-sans font-bold text-left min-w-[185px] border-r border-slate-700">Militar (ATCO)</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">JAN</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">FEV</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">MAR</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">ABR</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">MAI</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">JUN</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">JUL</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">AGO</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">SET</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">OUT</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">NOV</th>
-                <th class="py-3 px-2 text-center min-w-[52px]">DEZ</th>
-                <th class="py-3 px-2.5 text-center bg-navy-950 text-emerald-300 font-bold">TOTAL</th>
+              <tr class="bg-navy-900 text-slate-200 uppercase tracking-wider">
+                <th class="sticky-col-left bg-navy-900 py-3 px-3 font-sans font-bold text-left min-w-[185px] border-r border-b border-slate-700">Militar (ATCO)</th>
+                <th class="py-3 px-2.5 text-center font-sans font-semibold min-w-[115px] border-r border-b border-slate-700">Situação PFO</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">JAN</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">FEV</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">MAR</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">ABR</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">MAI</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">JUN</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">JUL</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">AGO</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">SET</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">OUT</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">NOV</th>
+                <th class="py-3 px-2 text-center min-w-[54px] border-r border-b border-slate-700">DEZ</th>
+                <th class="py-3 px-2.5 text-center bg-navy-950 text-emerald-300 font-bold border-b border-slate-700 whitespace-nowrap">TOTAL OK</th>
               </tr>
             </thead>
-            <tbody id="pfo-tbody" class="divide-y divide-slate-100">
+            <tbody id="pfo-tbody">
               <!-- Renderizado via JS -->
             </tbody>
           </table>
@@ -3376,16 +3402,11 @@
       return { text: val, cssClass: 'cell-SVC', displayVal: val };
     }
 
-    const HIERARCHY_SHIFT_CODES = ['MS', 'TS', 'RS', 'M1', 'M2', 'R1', 'R2', 'T1', 'T2', 'P'];
-
     function computeRowStats(personSchedule, daysInMonth, chpRaw, shiftMap) {
-      const codeCounts = {
-        MS: 0, TS: 0, RS: 0,
-        M1: 0, M2: 0,
-        R1: 0, R2: 0,
-        T1: 0, T2: 0,
-        P: 0
-      };
+      let countMS = 0;
+      let countTS = 0;
+      let countRS = 0;
+      let countMP = 0;
       let totalSVC = 0;
       let totalMinutes = 0;
       let operationalMinutes = 0;
@@ -3396,10 +3417,6 @@
         if (!val) continue;
         hasAnyEntry = true;
 
-        if (Object.prototype.hasOwnProperty.call(codeCounts, val)) {
-          codeCounts[val]++;
-        }
-
         const shift = shiftMap.get(val);
         if (shift) {
           const mins = getShiftMinutes(shift);
@@ -3408,6 +3425,10 @@
           if (shift.type !== 'ATIVIDADE') {
             operationalMinutes += mins;
           }
+          if (shift.group === 'MS') countMS++;
+          else if (shift.group === 'TS') countTS++;
+          else if (shift.group === 'RS') countRS++;
+          else if (shift.group === 'M+P') countMP++;
         }
       }
 
@@ -3427,7 +3448,10 @@
       }
 
       return {
-        codeCounts,
+        countMS,
+        countTS,
+        countRS,
+        countMP,
         totalSVC,
         totalMinutes,
         operationalMinutes,
@@ -3503,18 +3527,7 @@
               </div>
             </th>
             ${dayNumHeaders}
-            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[38px] text-xs font-bold text-amber-200 border-l-2 border-slate-500" title="Turnos MS">MS</th>
-            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[38px] text-xs font-bold text-amber-200" title="Turnos TS">TS</th>
-            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[38px] text-xs font-bold text-amber-200" title="Turnos RS">RS</th>
-            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[38px] text-xs font-bold" title="Turnos M1">M1</th>
-            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[38px] text-xs font-bold" title="Turnos M2">M2</th>
-            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[38px] text-xs font-bold" title="Turnos R1">R1</th>
-            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[38px] text-xs font-bold" title="Turnos R2">R2</th>
-            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[38px] text-xs font-bold" title="Turnos T1">T1</th>
-            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[38px] text-xs font-bold" title="Turnos T2">T2</th>
-            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[38px] text-xs font-bold" title="Turnos P (Pernoite)">P</th>
-            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[46px] text-xs font-bold text-cyan-300 border-l border-slate-600" title="Total de Serviços / Atividades">SVC</th>
-            <th rowspan="2" class="stat-col bg-[#091326] px-2 py-2 min-w-[66px] text-xs font-bold text-amber-300" title="Carga Horária Prevista (clique para editar)">C.H.P</th>
+            <th rowspan="2" class="stat-col bg-[#091326] px-2 py-2 min-w-[66px] text-xs font-bold text-amber-300 border-l-2 border-slate-500" title="Carga Horária Prevista (clique para editar)">C.H.P</th>
             <th rowspan="2" class="stat-col bg-[#091326] px-2 py-2 min-w-[66px] text-xs font-bold text-emerald-300" title="Carga Horária Trabalhada (HH:MM)">C.H.T</th>
             <th rowspan="2" class="stat-col bg-[#091326] px-2 py-2 min-w-[68px] text-xs font-bold text-slate-200" title="Saldo (C.H.T - C.H.P)">SALDO</th>
           </tr>
@@ -3529,13 +3542,7 @@
         MS: Array(daysInMonth + 1).fill(0),
         TS: Array(daysInMonth + 1).fill(0),
         RS: Array(daysInMonth + 1).fill(0),
-        M1: Array(daysInMonth + 1).fill(0),
-        M2: Array(daysInMonth + 1).fill(0),
-        R1: Array(daysInMonth + 1).fill(0),
-        R2: Array(daysInMonth + 1).fill(0),
-        T1: Array(daysInMonth + 1).fill(0),
-        T2: Array(daysInMonth + 1).fill(0),
-        P:  Array(daysInMonth + 1).fill(0),
+        MP: Array(daysInMonth + 1).fill(0),
         TOTAL_TURNO: Array(daysInMonth + 1).fill(0)
       };
 
@@ -3555,12 +3562,15 @@
           const upperVal = rawVal.trim().toUpperCase();
           const shiftDef = shiftMap.get(upperVal);
 
-          if (Object.prototype.hasOwnProperty.call(dailyTotals, upperVal) && upperVal !== 'TOTAL_TURNO') {
-            dailyTotals[upperVal][d]++;
-          }
+          if (shiftDef) {
+            if (shiftDef.group === 'MS') dailyTotals.MS[d]++;
+            else if (shiftDef.group === 'TS') dailyTotals.TS[d]++;
+            else if (shiftDef.group === 'RS') dailyTotals.RS[d]++;
+            else if (shiftDef.group === 'M+P') dailyTotals.MP[d]++;
 
-          if (shiftDef && shiftDef.type !== 'ATIVIDADE') {
-            dailyTotals.TOTAL_TURNO[d]++;
+            if (shiftDef.type !== 'ATIVIDADE') {
+              dailyTotals.TOTAL_TURNO[d]++;
+            }
           }
 
           const visual = getCellVisualInfo(rawVal, shiftMap, isExp, isSup);
@@ -3608,13 +3618,6 @@
 
         const expBadge = isExp ? `<span class="ml-1.5 px-1 py-0.2 rounded text-[9px] bg-purple-400/25 text-purple-200 border border-purple-400/40 font-mono">EXP</span>` : '';
 
-        const hierarchyCells = HIERARCHY_SHIFT_CODES.map((code, cIdx) => {
-          const cnt = stats.codeCounts[code] || 0;
-          const borderLeft = cIdx === 0 ? 'border-l-2 border-slate-500' : '';
-          const muted = cnt === 0 ? 'opacity-45' : '';
-          return `<td class="stat-col ${statCellClass} ${borderLeft} ${muted} text-xs font-bold">${cnt}</td>`;
-        }).join('');
-
         html += `
           <tr class="h-8">
             <td onclick="openDetailModal(${p.id})" title="Clique para abrir ficha de ${p.pg} ${p.nomeGuerra} (${p.regime})"
@@ -3622,10 +3625,8 @@
               <span>${p.nomeGuerra}</span>${expBadge}
             </td>
             ${cellsHtml}
-            ${hierarchyCells}
-            <td class="stat-col ${statCellClass} text-cyan-300 text-xs font-bold border-l border-slate-600">${stats.totalSVC}</td>
             <td onclick="editPersonChp(${p.id})" title="${isAdminAuthenticated() ? 'Clique para editar C.H.P (HH:MM)' : 'Login Adm necessário para editar C.H.P'}"
-              class="stat-col ${statCellClass} ${isAdminAuthenticated() ? 'hover:bg-cyan-900 cursor-pointer' : 'cursor-default'} text-amber-200 text-xs font-bold transition">
+              class="stat-col ${statCellClass} ${isAdminAuthenticated() ? 'hover:bg-cyan-900 cursor-pointer' : 'cursor-default'} text-amber-200 text-xs font-bold border-l-2 border-slate-500 transition">
               ${stats.chpDisplay}
             </td>
             <td class="stat-col ${statCellClass} text-emerald-300 text-xs font-bold">${stats.chtDisplay}</td>
@@ -3635,17 +3636,11 @@
       });
 
       const summaryRows = [
-        { label: 'TOTAL MS',    key: 'MS', desc: 'Turnos MS no dia', bg: 'bg-[#091326] text-amber-200' },
-        { label: 'TOTAL TS',    key: 'TS', desc: 'Turnos TS no dia', bg: 'bg-[#091326] text-amber-200' },
-        { label: 'TOTAL RS',    key: 'RS', desc: 'Turnos RS no dia', bg: 'bg-[#091326] text-amber-200' },
-        { label: 'TOTAL M1',    key: 'M1', desc: 'Turnos M1 no dia', bg: 'bg-[#091326] text-slate-100' },
-        { label: 'TOTAL M2',    key: 'M2', desc: 'Turnos M2 no dia', bg: 'bg-[#091326] text-slate-100' },
-        { label: 'TOTAL R1',    key: 'R1', desc: 'Turnos R1 no dia', bg: 'bg-[#091326] text-slate-100' },
-        { label: 'TOTAL R2',    key: 'R2', desc: 'Turnos R2 no dia', bg: 'bg-[#091326] text-slate-100' },
-        { label: 'TOTAL T1',    key: 'T1', desc: 'Turnos T1 no dia', bg: 'bg-[#091326] text-slate-100' },
-        { label: 'TOTAL T2',    key: 'T2', desc: 'Turnos T2 no dia', bg: 'bg-[#091326] text-slate-100' },
-        { label: 'TOTAL P',     key: 'P',  desc: 'Turnos P (Pernoite) no dia', bg: 'bg-[#091326] text-slate-100' },
-        { label: 'TOTAL TURNO', key: 'TOTAL_TURNO', desc: 'Total de turnos operacionais no dia (exclui atividades)', bg: 'bg-[#050b17] text-cyan-300 font-extrabold' }
+        { label: 'TOTAL MS', key: 'MS', bg: 'bg-[#091326] text-slate-100' },
+        { label: 'TOTAL TS', key: 'TS', bg: 'bg-[#091326] text-slate-100' },
+        { label: 'TOTAL RS', key: 'RS', bg: 'bg-[#091326] text-slate-100' },
+        { label: 'TOTAL M+P', key: 'MP', bg: 'bg-[#091326] text-slate-100' },
+        { label: 'TOTAL TURNO', key: 'TOTAL_TURNO', bg: 'bg-[#050b17] text-cyan-300 font-extrabold' }
       ];
 
       summaryRows.forEach((sRow, idx) => {
@@ -3653,7 +3648,7 @@
         let dayCells = '';
         for (let d = 1; d <= daysInMonth; d++) {
           const val = dailyTotals[sRow.key][d];
-          const zeroWarn = (sRow.key !== 'TOTAL_TURNO' && val === 0) ? 'text-slate-500' : '';
+          const zeroWarn = (sRow.key !== 'TOTAL_TURNO' && val === 0) ? 'text-amber-400/80' : '';
           dayCells += `<td class="day-col h-7 text-xs font-bold ${sRow.bg} ${zeroWarn}">${val}</td>`;
         }
         html += `
@@ -3662,8 +3657,8 @@
               ${sRow.label}
             </td>
             ${dayCells}
-            <td colspan="14" class="bg-[#081224] text-[11px] text-slate-400 font-sans px-3 text-left border-l-2 border-slate-500">
-              ${sRow.desc}
+            <td colspan="3" class="bg-[#081224] text-[11px] text-slate-400 font-sans px-2 text-left border-l-2 border-slate-500 whitespace-nowrap">
+              ${idx === 0 ? 'Turnos de Manhã (MS/M1/M2)' : idx === 1 ? 'Turnos de Tarde (TS/T1)' : idx === 2 ? 'Turnos de Reforço (RS/R1)' : idx === 3 ? 'Turnos Manhã + Pernoite (MSP/M1P/M2P)' : 'Total de turnos operacionais no dia (exclui atividades)'}
             </td>
           </tr>
         `;
@@ -3917,19 +3912,16 @@
       const monthChp = chpData[key] || {};
 
       const dayHeaders = Array.from({ length: daysInMonth }, (_, i) => `${i + 1} (${PT_WEEKDAYS[new Date(year, month - 1, i + 1).getDay()]})`);
-      const headers = ['MILITAR', 'REGIME', ...dayHeaders, ...HIERARCHY_SHIFT_CODES, 'SVC', 'C.H.P', 'C.H.T', 'SALDO'];
+      const headers = ['MILITAR', 'REGIME', ...dayHeaders, 'C.H.P', 'C.H.T', 'SALDO'];
 
       const rows = members.map(p => {
         const pSched = monthSched[p.id] || {};
         const stats = computeRowStats(pSched, daysInMonth, monthChp[p.id], shiftMap);
         const daysCols = Array.from({ length: daysInMonth }, (_, i) => pSched[i + 1] || '');
-        const hierarchyCols = HIERARCHY_SHIFT_CODES.map(code => stats.codeCounts[code] || 0);
         return [
           p.nomeGuerra,
           p.regime,
           ...daysCols,
-          ...hierarchyCols,
-          stats.totalSVC,
           stats.chpDisplay,
           stats.chtDisplay,
           stats.saldoDisplay
@@ -4266,59 +4258,85 @@
     // =========================================================================
     // NOVA ABA: CONTROLE DE PFO (MATRIZ MENSAL POR MILITAR - SOMENTE ADM)
     // =========================================================================
-    function isPfoChecked(rawVal) {
-      if (rawVal === true) return true;
-      const v = String(rawVal || '').trim().toUpperCase();
-      return v === 'OK' || v === 'SIM' || v === 'TRUE' || v === '1';
+    function getPfoCellStyle(val) {
+      const v = (val || '').trim().toUpperCase();
+      if (!v) return 'bg-white text-slate-700';
+      if (v === 'OK' || v === 'SIM') return 'bg-emerald-100 text-emerald-900 font-extrabold';
+      if (v === 'DISP') return 'bg-sky-100 text-sky-900 font-bold';
+      if (v === 'F') return 'bg-[#FFF200] text-amber-950 font-extrabold';
+      if (v === 'V') return 'bg-teal-100 text-teal-900 font-bold';
+      if (v === 'X' || v === 'INSP') return 'bg-indigo-100 text-indigo-900 font-bold';
+      if (v === 'NÃO' || v === 'NAO' || v === 'FALTA') return 'bg-rose-100 text-rose-800 font-bold';
+      return 'bg-slate-100 text-slate-900 font-bold';
     }
 
-    function togglePfoMonthCheckbox(personId, monthIdx, isChecked) {
-      if (!requireAdminAuth('alterar o controle de PFO')) {
-        renderPfoMatrix();
-        return;
-      }
+    function updatePfoMonthCell(personId, monthIdx, rawValue) {
+      if (!requireAdminAuth('alterar o controle de PFO')) return;
       const year = String(document.getElementById('pfo-year').value);
       const mStr = String(monthIdx);
+      const clean = (rawValue || '').trim().toUpperCase();
 
       if (!pfoMonthlyData[year]) pfoMonthlyData[year] = {};
       if (!pfoMonthlyData[year][mStr]) pfoMonthlyData[year][mStr] = {};
 
-      if (isChecked) {
-        pfoMonthlyData[year][mStr][personId] = 'OK';
-      } else {
+      if (clean === '') {
         delete pfoMonthlyData[year][mStr][personId];
+      } else {
+        pfoMonthlyData[year][mStr][personId] = clean;
       }
 
       savePfoStorage();
       renderPfoMatrix();
     }
 
+    function cyclePfoMonthCell(personId, monthIdx) {
+      if (!requireAdminAuth('alterar o controle de PFO')) return;
+      const year = String(document.getElementById('pfo-year').value);
+      const mStr = String(monthIdx);
+      const cur = (pfoMonthlyData[year] && pfoMonthlyData[year][mStr] && pfoMonthlyData[year][mStr][personId]) || '';
+      const sequence = ['', 'OK', 'DISP', 'F', 'X'];
+      const nextIdx = (sequence.indexOf(cur.toUpperCase()) + 1) % sequence.length;
+      updatePfoMonthCell(personId, monthIdx, sequence[nextIdx]);
+    }
+
+    function updatePersonPfoSituation(personId, newSituation) {
+      if (!requireAdminAuth('alterar a situação de PFO')) return;
+      const idx = personnelList.findIndex(p => p.id === personId);
+      if (idx === -1) return;
+      personnelList[idx].pfo = newSituation;
+      saveToLocalStorage();
+      renderPfoMatrix();
+      showToast(`Situação PFO de ${personnelList[idx].nomeGuerra} atualizada para "${newSituation}".`);
+    }
+
     function renderPfoMatrix() {
       const year = String(document.getElementById('pfo-year').value);
+      const statusFilter = document.getElementById('pfo-status-filter').value;
       const search = document.getElementById('pfo-search').value.trim().toLowerCase();
 
-      // Mostra apenas os ATCOs que possuem "TEM" em seu cadastro
-      const temList = personnelList
-        .filter(p => (p.pfo || '').trim().toUpperCase() === 'TEM')
-        .sort((a, b) => a.num - b.num);
+      // KPIs globais
+      const totalTem = personnelList.filter(p => p.pfo === 'TEM').length;
+      const totalQuer = personnelList.filter(p => p.pfo === 'QUER FAZER').length;
+      const totalNao = personnelList.filter(p => p.pfo === 'NÃO').length;
 
-      const temIds = new Set(temList.map(p => String(p.id)));
-
-      let totalCheckedYear = 0;
+      let totalOkYear = 0;
       const yearData = pfoMonthlyData[year] || {};
       for (let m = 1; m <= 12; m++) {
         const mObj = yearData[String(m)] || {};
-        Object.entries(mObj).forEach(([pid, val]) => {
-          if (temIds.has(String(pid)) && isPfoChecked(val)) {
-            totalCheckedYear++;
-          }
+        Object.values(mObj).forEach(val => {
+          if (String(val).trim().toUpperCase() === 'OK') totalOkYear++;
         });
       }
 
-      document.getElementById('pfo-kpi-tem').textContent = temList.length;
-      document.getElementById('pfo-kpi-ok-year').textContent = totalCheckedYear;
+      document.getElementById('pfo-kpi-tem').textContent = totalTem;
+      document.getElementById('pfo-kpi-quer').textContent = totalQuer;
+      document.getElementById('pfo-kpi-nao').textContent = totalNao;
+      document.getElementById('pfo-kpi-ok-year').textContent = totalOkYear;
 
-      let list = temList;
+      let list = [...personnelList].sort((a, b) => a.num - b.num);
+      if (statusFilter !== 'TODOS') {
+        list = list.filter(p => p.pfo === statusFilter);
+      }
       if (search) {
         list = list.filter(p =>
           p.nomeGuerra.toLowerCase().includes(search) ||
@@ -4329,13 +4347,13 @@
 
       const tbody = document.getElementById('pfo-tbody');
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="14" class="py-10 text-center text-slate-400 font-sans">Nenhum militar com PFO "TEM" encontrado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="15" class="py-10 text-center text-slate-400 font-sans">Nenhum militar encontrado para o filtro selecionado.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = list.map(p => {
         const isExp = p.regime === 'EXPEDIENTE';
-        const stickyBg = isExp ? 'bg-purple-100/90 text-purple-950' : 'bg-white text-navy-900';
+        const stickyBg = isExp ? 'bg-[#f3e8ff] text-purple-950' : 'bg-white text-navy-900';
         const expTag = isExp
           ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] bg-[#3b2d56] text-purple-200 border border-purple-400/50 font-mono font-bold">EXP</span>`
           : '';
@@ -4344,31 +4362,49 @@
         let monthsHtml = '';
 
         for (let m = 1; m <= 12; m++) {
-          const rawVal = (yearData[String(m)] && yearData[String(m)][p.id]) || '';
-          const checked = isPfoChecked(rawVal);
-          if (checked) personOkCount++;
-          const cellBg = checked ? 'bg-emerald-50/90' : 'bg-white';
+          const val = (yearData[String(m)] && yearData[String(m)][p.id]) || '';
+          if (val.trim().toUpperCase() === 'OK') personOkCount++;
+          const cellStyle = getPfoCellStyle(val);
 
           monthsHtml += `
-            <td class="p-1.5 border border-slate-200 text-center ${cellBg}">
-              <label class="inline-flex items-center justify-center w-full h-full cursor-pointer py-0.5">
-                <input type="checkbox"
-                  ${checked ? 'checked' : ''}
-                  onchange="togglePfoMonthCheckbox(${p.id}, ${m}, this.checked)"
-                  aria-label="PFO ${p.nomeGuerra} - ${PT_MONTHS[m - 1]}/${year}"
-                  class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-600">
-              </label>
+            <td class="p-1 border-r border-b border-slate-200 align-middle ${cellStyle}">
+              <div class="flex items-center justify-center">
+                <input type="text"
+                  maxlength="6"
+                  value="${val}"
+                  placeholder="-"
+                  onchange="updatePfoMonthCell(${p.id}, ${m}, this.value)"
+                  title="Digite OK, DISP, F, V, X ou clique no botão ao lado"
+                  class="w-10 text-center bg-transparent font-mono text-xs font-bold uppercase focus:outline-none focus:bg-white/70 rounded py-1">
+                <button type="button"
+                  onclick="cyclePfoMonthCell(${p.id}, ${m})"
+                  title="Alternar status rápido (OK / DISP / F / X / Limpar)"
+                  class="text-[10px] opacity-40 hover:opacity-100 px-0.5 text-slate-600">
+                  <i class="fa-solid fa-rotate"></i>
+                </button>
+              </div>
             </td>
           `;
         }
 
+        const sitBg = p.pfo === 'TEM'
+          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          : (p.pfo === 'QUER FAZER' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-50 text-slate-700 border-slate-200');
+
         return `
           <tr class="hover:bg-slate-50/80 transition">
-            <td onclick="openDetailModal(${p.id})" class="sticky-col-left ${stickyBg} cursor-pointer py-2 px-3 font-sans font-bold border-r border-slate-200 whitespace-nowrap">
+            <td onclick="openDetailModal(${p.id})" class="sticky-col-left ${stickyBg} cursor-pointer py-2 px-3 font-sans font-bold border-r border-b border-slate-200 whitespace-nowrap align-middle">
               <span class="text-slate-400 font-mono text-[11px] mr-1">${p.pg}</span>${p.nomeGuerra}${expTag}
             </td>
+            <td class="py-1.5 px-2 text-center border-r border-b border-slate-200 bg-white align-middle">
+              <select onchange="updatePersonPfoSituation(${p.id}, this.value)" class="px-2 py-1 rounded-lg border text-[11px] font-sans font-bold focus:outline-none ${sitBg}">
+                <option value="TEM" ${p.pfo === 'TEM' ? 'selected' : ''}>TEM</option>
+                <option value="QUER FAZER" ${p.pfo === 'QUER FAZER' ? 'selected' : ''}>QUER FAZER</option>
+                <option value="NÃO" ${p.pfo === 'NÃO' ? 'selected' : ''}>NÃO</option>
+              </select>
+            </td>
             ${monthsHtml}
-            <td class="py-2 px-2.5 text-center font-extrabold bg-emerald-50/80 text-emerald-900 border-l border-slate-200">${personOkCount}</td>
+            <td class="py-2 px-2.5 text-center font-extrabold bg-emerald-50 text-emerald-900 border-b border-slate-200 align-middle">${personOkCount}</td>
           </tr>
         `;
       }).join('');
@@ -4377,25 +4413,21 @@
     function exportPfoCSV() {
       const year = String(document.getElementById('pfo-year').value);
       const yearData = pfoMonthlyData[year] || {};
-      const headers = ['NUM', 'PG', 'NOME_GUERRA', 'REGIME', ...PT_MONTHS, 'TOTAL_ANO'];
+      const headers = ['NUM', 'PG', 'NOME_GUERRA', 'REGIME', 'SITUACAO_PFO', ...PT_MONTHS, 'TOTAL_OK_ANO'];
 
-      const temList = personnelList
-        .filter(p => (p.pfo || '').trim().toUpperCase() === 'TEM')
-        .sort((a, b) => a.num - b.num);
-
-      const rows = temList.map(p => {
+      const rows = [...personnelList].sort((a, b) => a.num - b.num).map(p => {
         let okCount = 0;
         const mCols = PT_MONTHS.map((_, idx) => {
           const v = (yearData[String(idx + 1)] && yearData[String(idx + 1)][p.id]) || '';
-          const checked = isPfoChecked(v);
-          if (checked) okCount++;
-          return checked ? 'SIM' : '';
+          if (v.trim().toUpperCase() === 'OK') okCount++;
+          return v;
         });
         return [
           p.num,
           p.pg,
           p.nomeGuerra,
           p.regime,
+          p.pfo,
           ...mCols,
           okCount
         ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';');
