@@ -280,7 +280,10 @@
             <button type="button" onclick="switchTab('escala')" id="tab-btn-escala" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-600 text-white shadow whitespace-nowrap shrink-0">
               <i class="fa-solid fa-calendar-days mr-1"></i>Proposição
             </button>
-            <button type="button" onclick="switchTab('anual')" id="tab-btn-anual" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white whitespace-nowrap shrink-0">
+            <button type="button" onclick="switchTab('controle-anual')" id="tab-btn-controle-anual" class="admin-only hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white whitespace-nowrap shrink-0">
+              <i class="fa-solid fa-calendar-check mr-1"></i>Controle Anual
+            </button>
+            <button type="button" onclick="switchTab('anual')" id="tab-btn-anual" class="admin-only hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white whitespace-nowrap shrink-0">
               <i class="fa-solid fa-chart-column mr-1"></i>Carga Anual
             </button>
             <button type="button" onclick="switchTab('pfo')" id="tab-btn-pfo" class="admin-only hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white whitespace-nowrap shrink-0">
@@ -494,6 +497,133 @@
               <span>Se em <strong class="text-sky-400 font-extrabold">ATIVIDADES ADMINISTRATIVAS</strong> inserir a sigla da atividade na célula</span>
             </p>
           </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         NOVA ABA: CONTROLE ANUAL DE AFASTAMENTOS, FÉRIAS, CURSOS E MISSÕES (ADM)
+         ===================================================================== -->
+    <div id="view-controle-anual" class="hidden space-y-4">
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-4">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-check text-cyan-600"></i>
+              <span>Controle Anual — Planejamento de Férias, Cursos, Missões e Eventos</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Visão anual (12 meses) por militar. Digite diretamente nas células (<code class="font-mono bg-amber-100 text-amber-900 px-1 rounded font-bold">F</code> Férias, <code class="font-mono bg-sky-100 text-sky-900 px-1 rounded font-bold">C</code> Curso, <code class="font-mono bg-slate-200 text-slate-800 px-1 rounded font-bold">M</code> Missão, <code class="font-mono bg-emerald-100 text-emerald-900 px-1 rounded font-bold">V</code> Viagem, <code class="font-mono bg-blue-100 text-blue-900 px-1 rounded font-bold">A</code> Afast., <code class="font-mono bg-purple-100 text-purple-900 px-1 rounded font-bold">DISP</code> ou texto livre) ou use o pincel rápido.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Seletor de Ano com adição dinâmica -->
+            <div class="flex items-center gap-1.5 bg-navy-900 text-white px-3 py-2 rounded-xl shadow-sm">
+              <label for="ctrl-anual-year" class="text-xs font-bold uppercase text-slate-300">Ano:</label>
+              <select id="ctrl-anual-year" onchange="renderAnnualControlMatrix()" class="bg-navy-800 text-white font-mono text-xs sm:text-sm font-bold rounded-lg px-2.5 py-1 border border-slate-600 focus:outline-none focus:border-cyan-400">
+                <option value="2026">2026</option>
+                <option value="2027" selected>2027</option>
+                <option value="2028">2028</option>
+                <option value="2029">2029</option>
+                <option value="2030">2030</option>
+              </select>
+              <button type="button" onclick="promptAddControlYear()" title="Adicionar outro ano (ex: 2031)" class="px-2 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+
+            <!-- Filtro Grupo / Regime -->
+            <select id="ctrl-anual-group" onchange="renderAnnualControlMatrix()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-cyan-500">
+              <option value="TODOS">Todos os ATCOs</option>
+              <option value="ESCALA">Regime ESCALA</option>
+              <option value="EXPEDIENTE">Regime EXPEDIENTE</option>
+              <option value="ESTÁGIO">Regime ESTÁGIO</option>
+              <option value="SUPERVISORES">Supervisores</option>
+              <option value="INSTRUTORES">Instrutores</option>
+              <option value="OPERADORES">Operadores</option>
+            </select>
+
+            <!-- Busca por nome -->
+            <div class="relative flex-1 sm:flex-initial">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="ctrl-anual-search" oninput="renderAnnualControlMatrix()" placeholder="Filtrar militar..." class="w-full sm:w-44 pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-cyan-500">
+            </div>
+
+            <button type="button" onclick="exportAnnualControlCSV()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-file-csv text-emerald-400"></i>
+              <span>Exportar CSV</span>
+            </button>
+
+            <button type="button" onclick="switchTab('escala')" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Voltar para a Escala</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPIs do Controle Anual -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2 border-t border-slate-100">
+          <div class="bg-amber-50/80 rounded-xl p-2.5 border border-amber-200">
+            <span class="block text-[10px] sm:text-[11px] font-bold uppercase text-amber-800">Férias (F) no Ano</span>
+            <span id="ca-kpi-f" class="text-lg sm:text-xl font-bold font-mono text-amber-900 mt-0.5 block">0</span>
+          </div>
+          <div class="bg-sky-50/80 rounded-xl p-2.5 border border-sky-200">
+            <span class="block text-[10px] sm:text-[11px] font-bold uppercase text-sky-800">Cursos (C) no Ano</span>
+            <span id="ca-kpi-c" class="text-lg sm:text-xl font-bold font-mono text-sky-900 mt-0.5 block">0</span>
+          </div>
+          <div class="bg-slate-100 rounded-xl p-2.5 border border-slate-300">
+            <span class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-700">Missões (M) no Ano</span>
+            <span id="ca-kpi-m" class="text-lg sm:text-xl font-bold font-mono text-slate-900 mt-0.5 block">0</span>
+          </div>
+          <div class="bg-emerald-50/80 rounded-xl p-2.5 border border-emerald-200">
+            <span class="block text-[10px] sm:text-[11px] font-bold uppercase text-emerald-800">Viagens (V) no Ano</span>
+            <span id="ca-kpi-v" class="text-lg sm:text-xl font-bold font-mono text-emerald-900 mt-0.5 block">0</span>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-indigo-50/80 rounded-xl p-2.5 border border-indigo-200">
+            <span class="block text-[10px] sm:text-[11px] font-bold uppercase text-indigo-800">Outros Registros</span>
+            <span id="ca-kpi-outros" class="text-lg sm:text-xl font-bold font-mono text-indigo-900 mt-0.5 block">0</span>
+          </div>
+        </div>
+
+        <!-- Barra de Pincel Rápido do Controle Anual -->
+        <div class="pt-2 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="ca-brush-bar">
+          <span class="text-xs font-bold text-slate-500 uppercase mr-1 flex items-center gap-1 shrink-0">
+            <i class="fa-solid fa-paintbrush text-cyan-600"></i> Pincel:
+          </span>
+          <button type="button" onclick="setCaBrush('TYPE')" id="ca-brush-TYPE" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap shrink-0 bg-white text-slate-800 border-slate-300 ring-2 ring-cyan-500 ring-offset-1">
+            <i class="fa-solid fa-keyboard mr-1 text-cyan-600"></i>Digitar Livre
+          </button>
+          <button type="button" onclick="setCaBrush('F')" id="ca-brush-F" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-extrabold bg-[#FFF200] text-amber-950 border border-amber-400 hover:brightness-95 transition whitespace-nowrap shrink-0">
+            F (Férias)
+          </button>
+          <button type="button" onclick="setCaBrush('C')" id="ca-brush-C" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-extrabold bg-sky-600 text-white border border-sky-700 hover:brightness-95 transition whitespace-nowrap shrink-0">
+            C (Curso)
+          </button>
+          <button type="button" onclick="setCaBrush('M')" id="ca-brush-M" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-extrabold bg-slate-600 text-white border border-slate-700 hover:brightness-95 transition whitespace-nowrap shrink-0">
+            M (Missão)
+          </button>
+          <button type="button" onclick="setCaBrush('V')" id="ca-brush-V" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-extrabold bg-emerald-600 text-white border border-emerald-700 hover:brightness-95 transition whitespace-nowrap shrink-0">
+            V (Viagem)
+          </button>
+          <button type="button" onclick="setCaBrush('A')" id="ca-brush-A" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-extrabold bg-blue-600 text-white border border-blue-700 hover:brightness-95 transition whitespace-nowrap shrink-0">
+            A (Afastamento)
+          </button>
+          <button type="button" onclick="setCaBrush('DISP')" id="ca-brush-DISP" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-200 text-emerald-950 border border-emerald-400 hover:brightness-95 transition whitespace-nowrap shrink-0">
+            DISP
+          </button>
+          <button type="button" onclick="setCaBrush('')" id="ca-brush-CLEAR" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition whitespace-nowrap shrink-0">
+            <i class="fa-solid fa-xmark mr-1"></i>Apagar
+          </button>
+        </div>
+      </section>
+
+      <!-- Tabela Matriz do Controle Anual (Militar x 12 Meses + Contadores) -->
+      <section class="rounded-2xl shadow-lg border border-slate-700 bg-[#0b2a36] overflow-hidden">
+        <div class="overflow-auto max-h-[72vh] relative">
+          <table id="controle-anual-table" class="matrix-table w-full border-collapse text-center font-mono text-xs">
+            <!-- Renderizado dinamicamente via JS -->
+          </table>
         </div>
       </section>
     </div>
@@ -1636,7 +1766,7 @@
       <form id="login-form" onsubmit="submitLoginForm(event)" class="p-5 space-y-4 text-sm">
         <div class="bg-cyan-50 border border-cyan-200/80 rounded-xl p-3 text-xs text-cyan-950 leading-relaxed">
           <i class="fa-solid fa-circle-info text-cyan-600 mr-1"></i>
-          Sem login é possível consultar a <strong>Carga Horária Anual</strong> e editar os <strong>turnos/atividades</strong> na escala. Faça login administrativo para acessar PFO, INSPSAU, Manutenção de CHT e Cadastro de ATCOs.
+          Sem login, apenas a aba <strong>Proposição</strong> fica visível para preenchimento da escala mensal. Faça login administrativo para acessar o <strong>Controle Anual</strong>, Carga Anual, PFO, INSPSAU e Cadastro de ATCOs.
         </div>
 
         <div>
@@ -1790,6 +1920,7 @@
     const CHP_STORAGE_KEY = 'appct_proposicao_chp_v2';
     const SHIFTS_STORAGE_KEY = 'appct_turnos_config_v3';
     const PFO_STORAGE_KEY = 'appct_controle_pfo_v1';
+    const ANNUAL_CONTROL_STORAGE_KEY = 'appct_controle_anual_v1';
     const CUSTOM_SCHEMA_STORAGE_KEY = 'appct_custom_fields_schema_v1';
 
     const SUPERVISOR_GROUP_IDS = [6, 8, 10, 12, 16, 17, 18, 19, 20, 21];
@@ -1800,6 +1931,9 @@
     let scheduleData = {};
     let chpData = {};
     let pfoMonthlyData = {}; // { "2027": { "1": { 1: "OK", 2: "DISP", ... } } }
+    let annualControlData = {}; // { "2027": { "8": { "1": "F", "3": "C", ... } } }
+    let caActiveBrush = 'TYPE';
+    let isCaPaintingMouse = false;
     let customFieldsSchema = []; // [ { key: "curso_x", label: "Curso X", type: "text" } ]
 
     // Pilha de histórico para Desfazer (Ctrl+Z)
@@ -1911,7 +2045,8 @@
       turnos: false,
       escala: false,
       chp: false,
-      pfo: false
+      pfo: false,
+      controleAnual: false
     };
     let isApplyingRemoteUpdate = false;
 
@@ -1978,7 +2113,7 @@
       });
 
       // Se deslogar enquanto estiver em abas restritas, redireciona para Proposição
-      if (!logged && (currentActiveTab === 'cadastro' || currentActiveTab === 'pfo' || currentActiveTab === 'inspsau')) {
+      if (!logged && currentActiveTab !== 'escala') {
         switchTab('escala');
       }
 
@@ -2008,7 +2143,7 @@
       if (isAdminAuthenticated()) {
         openConfirmModal(
           'Encerrar Sessão Administrativa',
-          `Deseja sair da conta ${currentUser.email}? Sem login, o acesso fica restrito à Carga Horária Anual e edição de turnos/atividades na escala.`,
+          `Deseja sair da conta ${currentUser.email}? Sem login, apenas a aba Proposição ficará visível.`,
           () => {
             if (firebaseAuth) {
               firebaseAuth.signOut().then(() => {
@@ -2096,6 +2231,9 @@
           updateAuthUI();
           applyFilters();
           renderScheduleMatrix();
+          if (!document.getElementById('view-controle-anual').classList.contains('hidden')) {
+            renderAnnualControlMatrix();
+          }
           if (!document.getElementById('view-anual').classList.contains('hidden')) {
             renderAnnualWorkload();
           }
@@ -2255,6 +2393,27 @@
       }, (err) => {
         console.warn('Firestore pfo_mensal:', err);
       });
+
+      col.doc('controle_anual').onSnapshot((docSnap) => {
+        if (docSnap.exists) {
+          const remote = docSnap.data();
+          if (remote && remote.data && typeof remote.data === 'object') {
+            isApplyingRemoteUpdate = true;
+            annualControlData = remote.data;
+            safeSetItem(ANNUAL_CONTROL_STORAGE_KEY, JSON.stringify(annualControlData));
+            ensureAnnualControlYearsInSelect();
+            if (!document.getElementById('view-controle-anual').classList.contains('hidden')) {
+              renderAnnualControlMatrix();
+            }
+            isApplyingRemoteUpdate = false;
+          }
+        } else if (!cloudInitialSyncDone.controleAnual && isAdminAuthenticated()) {
+          syncAnnualControlToCloud();
+        }
+        cloudInitialSyncDone.controleAnual = true;
+      }, (err) => {
+        console.warn('Firestore controle_anual:', err);
+      });
     }
 
     function syncScheduleCellsToCloud() {
@@ -2331,6 +2490,21 @@
       }).catch((err) => {
         console.error('Erro ao gravar pfo_mensal:', err);
         setCloudSyncStatus('error', 'Erro ao salvar PFO');
+      });
+    }
+
+    function syncAnnualControlToCloud() {
+      if (!firebaseDb || isApplyingRemoteUpdate || !isAdminAuthenticated()) return;
+      setCloudSyncStatus('syncing', 'Salvando...');
+      firebaseDb.collection('appct_dados').doc('controle_anual').set({
+        data: annualControlData,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: currentUser.email
+      }).then(() => {
+        setCloudSyncStatus('online', 'Sincronizado');
+      }).catch((err) => {
+        console.error('Erro ao gravar controle_anual:', err);
+        setCloudSyncStatus('error', 'Erro ao salvar Controle Anual');
       });
     }
 
@@ -2547,7 +2721,8 @@
         shiftDefinitions,
         scheduleData,
         chpData,
-        pfoMonthlyData
+        pfoMonthlyData,
+        annualControlData
       };
       const jsonStr = JSON.stringify(payload, null, 2);
       const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
@@ -2591,16 +2766,25 @@
             pfoMonthlyData = parsed.pfoMonthlyData;
             safeSetItem(PFO_STORAGE_KEY, JSON.stringify(pfoMonthlyData));
           }
+          if (parsed.annualControlData && typeof parsed.annualControlData === 'object') {
+            annualControlData = parsed.annualControlData;
+            safeSetItem(ANNUAL_CONTROL_STORAGE_KEY, JSON.stringify(annualControlData));
+            ensureAnnualControlYearsInSelect();
+          }
 
           saveToLocalStorage();
           saveShiftsStorage();
           saveScheduleStorage(true);
           syncPfoToCloud();
+          syncAnnualControlToCloud();
 
           clearCellSelection(false);
           renderBrushPalette();
           applyFilters();
           renderScheduleMatrix();
+          if (!document.getElementById('view-controle-anual').classList.contains('hidden')) {
+            renderAnnualControlMatrix();
+          }
           if (!document.getElementById('view-anual').classList.contains('hidden')) {
             renderAnnualWorkload();
           }
@@ -2689,6 +2873,12 @@
         try { pfoMonthlyData = JSON.parse(savedPfo); } catch (e) { pfoMonthlyData = {}; }
       }
 
+      const savedAnnualControl = safeGetItem(ANNUAL_CONTROL_STORAGE_KEY);
+      if (savedAnnualControl) {
+        try { annualControlData = JSON.parse(savedAnnualControl); } catch (e) { annualControlData = {}; }
+      }
+      ensureAnnualControlYearsInSelect();
+
       if (!scheduleData["2027-1"]) {
         const { sample, sampleChp } = buildImageSampleData();
         scheduleData["2027-1"] = sample;
@@ -2699,6 +2889,7 @@
       document.addEventListener('mouseup', () => {
         isPaintingMouse = false;
         isSelectingMouse = false;
+        isCaPaintingMouse = false;
       });
 
       document.addEventListener('keydown', (e) => {
@@ -2751,6 +2942,11 @@
     function savePfoStorage() {
       safeSetItem(PFO_STORAGE_KEY, JSON.stringify(pfoMonthlyData));
       syncPfoToCloud();
+    }
+
+    function saveAnnualControlStorage() {
+      safeSetItem(ANNUAL_CONTROL_STORAGE_KEY, JSON.stringify(annualControlData));
+      syncAnnualControlToCloud();
     }
 
     // =========================================================================
@@ -2920,6 +3116,9 @@
           renderShiftsList();
           renderBrushPalette();
           renderScheduleMatrix();
+          if (!document.getElementById('view-controle-anual').classList.contains('hidden')) {
+            renderAnnualControlMatrix();
+          }
           if (!document.getElementById('view-anual').classList.contains('hidden')) {
             renderAnnualWorkload();
           }
@@ -3197,7 +3396,7 @@
     // NAVEGAÇÃO ENTRE ABAS
     // =========================================================================
     function switchTab(tab) {
-      if ((tab === 'cadastro' || tab === 'pfo' || tab === 'inspsau') && !isAdminAuthenticated()) {
+      if (tab !== 'escala' && !isAdminAuthenticated()) {
         showToast('Faça Login Adm para acessar esta aba.');
         openLoginModal();
         return;
@@ -3205,7 +3404,7 @@
       currentActiveTab = tab;
       clearCellSelection(false);
 
-      const views = ['escala', 'anual', 'pfo', 'inspsau', 'cadastro'];
+      const views = ['escala', 'controle-anual', 'anual', 'pfo', 'inspsau', 'cadastro'];
       views.forEach(v => {
         const viewEl = document.getElementById(`view-${v}`);
         const btnEl = document.getElementById(`tab-btn-${v}`);
@@ -3222,6 +3421,8 @@
 
       if (tab === 'escala') {
         renderScheduleMatrix();
+      } else if (tab === 'controle-anual') {
+        renderAnnualControlMatrix();
       } else if (tab === 'anual') {
         renderAnnualWorkload();
       } else if (tab === 'pfo') {
@@ -3851,6 +4052,331 @@
     // =========================================================================
     // ABA 2: CONTABILIZAÇÃO DE CARGA HORÁRIA ANUAL + MANUTENÇÃO EXPEDIENTE
     // =========================================================================
+    // =========================================================================
+    // CONTROLE ANUAL (FÉRIAS, CURSOS, MISSÕES E EVENTOS - SOMENTE ADM)
+    // =========================================================================
+    function ensureAnnualControlYearsInSelect() {
+      const sel = document.getElementById('ctrl-anual-year');
+      if (!sel) return;
+      const baseYears = new Set(['2026', '2027', '2028', '2029', '2030']);
+      Object.keys(annualControlData || {}).forEach(y => {
+        if (/^\d{4}$/.test(y)) baseYears.add(y);
+      });
+      const currentVal = sel.value || '2027';
+      const sortedYears = Array.from(baseYears).sort();
+      sel.innerHTML = sortedYears.map(y => `<option value="${y}" ${y === currentVal ? 'selected' : ''}>${y}</option>`).join('');
+    }
+
+    function promptAddControlYear() {
+      if (!requireAdminAuth('adicionar novo ano no Controle Anual')) return;
+      const input = prompt('Informe o ano que deseja adicionar (ex: 2031):');
+      if (!input) return;
+      const yearStr = input.trim();
+      if (!/^\d{4}$/.test(yearStr)) {
+        showToast('Ano inválido. Informe 4 dígitos (ex: 2031).');
+        return;
+      }
+      if (!annualControlData[yearStr]) {
+        annualControlData[yearStr] = {};
+        saveAnnualControlStorage();
+      }
+      ensureAnnualControlYearsInSelect();
+      const sel = document.getElementById('ctrl-anual-year');
+      sel.value = yearStr;
+      renderAnnualControlMatrix();
+      showToast(`Ano ${yearStr} adicionado ao Controle Anual!`);
+    }
+
+    function setCaBrush(code) {
+      caActiveBrush = code;
+      document.querySelectorAll('[id^="ca-brush-"]').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-cyan-500', 'ring-offset-1', 'scale-[1.03]');
+      });
+      const targetId = code === '' ? 'ca-brush-CLEAR' : `ca-brush-${code}`;
+      const activeBtn = document.getElementById(targetId);
+      if (activeBtn) {
+        activeBtn.classList.add('ring-2', 'ring-cyan-500', 'ring-offset-1', 'scale-[1.03]');
+      }
+      renderAnnualControlMatrix();
+    }
+
+    function getAnnualControlCellStyle(rawVal) {
+      const val = (rawVal || '').trim().toUpperCase();
+      if (!val) return 'bg-white text-slate-900';
+      if (val === 'F' || val.startsWith('F/') || val.startsWith('F ')) return 'bg-[#FFF200] text-amber-950 font-extrabold';
+      if (val === 'C' || val.startsWith('C/') || val.startsWith('C ') || val.includes('CURSO')) return 'bg-sky-600 text-white font-extrabold';
+      if (val === 'M' || val.startsWith('M/') || val.startsWith('M ') || val.includes('MISS')) return 'bg-slate-600 text-white font-extrabold';
+      if (val === 'V' || val.startsWith('V/') || val.startsWith('V ')) return 'bg-emerald-600 text-white font-extrabold';
+      if (val === 'A' || val.startsWith('A/') || val.startsWith('A ')) return 'bg-blue-600 text-white font-extrabold';
+      if (val === 'DISP') return 'bg-emerald-200 text-emerald-950 font-bold';
+      if (val === 'BLOQ' || val === 'INAT') return 'bg-slate-400 text-white font-bold';
+      return 'bg-indigo-100 text-indigo-950 font-bold';
+    }
+
+    function updateAnnualControlCell(personId, monthIdx, rawValue) {
+      if (!requireAdminAuth('editar o Controle Anual')) return;
+      const year = String(document.getElementById('ctrl-anual-year').value);
+      if (!annualControlData[year]) annualControlData[year] = {};
+      if (!annualControlData[year][personId]) annualControlData[year][personId] = {};
+
+      const clean = (rawValue || '').trim().toUpperCase();
+      if (clean === '') {
+        delete annualControlData[year][personId][monthIdx];
+      } else {
+        annualControlData[year][personId][monthIdx] = clean;
+      }
+
+      saveAnnualControlStorage();
+      renderAnnualControlMatrix();
+    }
+
+    function handleCaCellMouseDown(personId, monthIdx, event) {
+      if (event.button !== 0 || caActiveBrush === 'TYPE') return;
+      event.preventDefault();
+      isCaPaintingMouse = true;
+      updateAnnualControlCell(personId, monthIdx, caActiveBrush);
+    }
+
+    function handleCaCellMouseEnter(personId, monthIdx) {
+      if (!isCaPaintingMouse || caActiveBrush === 'TYPE') return;
+      updateAnnualControlCell(personId, monthIdx, caActiveBrush);
+    }
+
+    function handleCaCellKeydown(event, personId, monthIdx) {
+      const key = event.key;
+      if (key === 'Enter' || key === 'ArrowRight') {
+        event.preventDefault();
+        event.target.blur();
+        const nextM = monthIdx < 12 ? monthIdx + 1 : 1;
+        setTimeout(() => {
+          const el = document.getElementById(`ca-inp-${personId}-${nextM}`);
+          if (el) el.focus();
+        }, 15);
+      } else if (key === 'ArrowLeft') {
+        event.preventDefault();
+        event.target.blur();
+        const prevM = monthIdx > 1 ? monthIdx - 1 : 12;
+        setTimeout(() => {
+          const el = document.getElementById(`ca-inp-${personId}-${prevM}`);
+          if (el) el.focus();
+        }, 15);
+      }
+    }
+
+    function renderAnnualControlMatrix() {
+      const yearEl = document.getElementById('ctrl-anual-year');
+      if (!yearEl) return;
+      const year = String(yearEl.value);
+      const groupFilter = document.getElementById('ctrl-anual-group').value;
+      const search = document.getElementById('ctrl-anual-search').value.trim().toLowerCase();
+
+      if (!annualControlData[year]) annualControlData[year] = {};
+      const yearData = annualControlData[year];
+
+      let list = [...personnelList].sort((a, b) => a.num - b.num);
+      if (groupFilter === 'ESCALA') list = list.filter(p => p.regime === 'ESCALA');
+      else if (groupFilter === 'EXPEDIENTE') list = list.filter(p => p.regime === 'EXPEDIENTE');
+      else if (groupFilter === 'ESTÁGIO') list = list.filter(p => p.regime === 'ESTÁGIO');
+      else if (groupFilter === 'SUPERVISORES') list = list.filter(p => p.cht === 'SUPERVISOR');
+      else if (groupFilter === 'INSTRUTORES') list = list.filter(p => p.cht === 'INSTRUTOR');
+      else if (groupFilter === 'OPERADORES') list = list.filter(p => p.cht === 'OPERADOR');
+
+      if (search) {
+        list = list.filter(p =>
+          p.nomeGuerra.toLowerCase().includes(search) ||
+          p.nomeCompleto.toLowerCase().includes(search) ||
+          p.indicativo.toLowerCase().includes(search)
+        );
+      }
+
+      // Contadores globais do ano
+      let kpiF = 0, kpiC = 0, kpiM = 0, kpiV = 0, kpiOutros = 0;
+      const monthTotals = {
+        F: Array(13).fill(0),
+        C: Array(13).fill(0),
+        M: Array(13).fill(0),
+        V: Array(13).fill(0)
+      };
+
+      Object.values(yearData).forEach(pObj => {
+        for (let m = 1; m <= 12; m++) {
+          const val = (pObj[m] || '').trim().toUpperCase();
+          if (!val) continue;
+          if (val === 'F' || val.startsWith('F/') || val.startsWith('F ')) kpiF++;
+          else if (val === 'C' || val.startsWith('C/') || val.startsWith('C ') || val.includes('CURSO')) kpiC++;
+          else if (val === 'M' || val.startsWith('M/') || val.startsWith('M ') || val.includes('MISS')) kpiM++;
+          else if (val === 'V' || val.startsWith('V/') || val.startsWith('V ')) kpiV++;
+          else kpiOutros++;
+        }
+      });
+
+      document.getElementById('ca-kpi-f').textContent = kpiF;
+      document.getElementById('ca-kpi-c').textContent = kpiC;
+      document.getElementById('ca-kpi-m').textContent = kpiM;
+      document.getElementById('ca-kpi-v').textContent = kpiV;
+      document.getElementById('ca-kpi-outros').textContent = kpiOutros;
+
+      let monthHeaders = '';
+      PT_MONTHS.forEach((mName, idx) => {
+        monthHeaders += `<th class="py-2 px-1 min-w-[64px] text-xs font-extrabold bg-[#0b2a36] text-white">${mName}/${year.slice(-2)}</th>`;
+      });
+
+      let html = `
+        <thead>
+          <tr class="bg-[#09232d] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+            <th class="sticky-col-left bg-[#09232d] px-3 py-2.5 text-left min-w-[165px] border-r-2 border-slate-500">
+              <div class="leading-tight">
+                <span class="block text-cyan-300 text-[11px] font-mono">CONTROLE ${year}</span>
+                <span>MILITAR (ATCO)</span>
+              </div>
+            </th>
+            <th class="bg-[#09232d] px-2 py-2.5 min-w-[85px] text-[11px] font-bold text-slate-300">CHT / REG</th>
+            ${monthHeaders}
+            <th class="bg-[#09232d] px-1.5 py-2.5 min-w-[42px] text-xs font-extrabold text-[#FFF200]" title="Total de Férias (F)">F</th>
+            <th class="bg-[#09232d] px-1.5 py-2.5 min-w-[42px] text-xs font-extrabold text-sky-300" title="Total de Cursos (C)">C</th>
+            <th class="bg-[#09232d] px-1.5 py-2.5 min-w-[42px] text-xs font-extrabold text-slate-300" title="Total de Missões (M)">M</th>
+            <th class="bg-[#09232d] px-1.5 py-2.5 min-w-[42px] text-xs font-extrabold text-emerald-300" title="Total de Viagens (V)">V</th>
+          </tr>
+        </thead>
+        <tbody>
+      `;
+
+      if (list.length === 0) {
+        html += `<tr><td colspan="18" class="py-10 text-center text-slate-300 font-sans bg-[#0b2a36]">Nenhum militar encontrado para os filtros aplicados.</td></tr>`;
+      } else {
+        list.forEach(p => {
+          const pData = yearData[p.id] || {};
+          const isExp = p.regime === 'EXPEDIENTE';
+          const isSup = !isExp && p.cht === 'SUPERVISOR';
+          const nameCellClass = isExp ? 'row-expediente-name' : (isSup ? 'row-supervisor-name' : 'bg-[#0b2a36] text-white');
+          const statCellClass = isExp ? 'row-expediente-stat' : (isSup ? 'row-supervisor-stat' : 'bg-[#0b2a36] text-white');
+
+          let rowF = 0, rowC = 0, rowM = 0, rowV = 0;
+          let cellsHtml = '';
+
+          for (let m = 1; m <= 12; m++) {
+            const rawVal = pData[m] || '';
+            const val = rawVal.trim().toUpperCase();
+
+            if (val === 'F' || val.startsWith('F/') || val.startsWith('F ')) { rowF++; monthTotals.F[m]++; }
+            else if (val === 'C' || val.startsWith('C/') || val.startsWith('C ') || val.includes('CURSO')) { rowC++; monthTotals.C[m]++; }
+            else if (val === 'M' || val.startsWith('M/') || val.startsWith('M ') || val.includes('MISS')) { rowM++; monthTotals.M[m]++; }
+            else if (val === 'V' || val.startsWith('V/') || val.startsWith('V ')) { rowV++; monthTotals.V[m]++; }
+
+            const cellCss = getAnnualControlCellStyle(rawVal);
+            const tip = `${p.pg} ${p.nomeGuerra} • ${PT_MONTHS[m - 1]}/${year}: ${rawVal || 'Vazio'}`;
+
+            if (caActiveBrush === 'TYPE') {
+              cellsHtml += `
+                <td class="p-0 h-8 min-w-[64px] ${cellCss}" title="${tip}">
+                  <input type="text"
+                    id="ca-inp-${p.id}-${m}"
+                    maxlength="12"
+                    value="${rawVal}"
+                    onfocus="this.select()"
+                    onchange="updateAnnualControlCell(${p.id}, ${m}, this.value)"
+                    onkeydown="handleCaCellKeydown(event, ${p.id}, ${m})"
+                    class="direct-cell-input uppercase">
+                </td>
+              `;
+            } else {
+              cellsHtml += `
+                <td onmousedown="handleCaCellMouseDown(${p.id}, ${m}, event)"
+                  onmouseenter="handleCaCellMouseEnter(${p.id}, ${m})"
+                  title="${tip}"
+                  class="h-8 min-w-[64px] px-1 text-xs cursor-pointer select-none transition-colors hover:brightness-95 ${cellCss}">
+                  ${rawVal}
+                </td>
+              `;
+            }
+          }
+
+          const chtShort = p.cht === 'SUPERVISOR' ? 'SUP' : (p.cht === 'INSTRUTOR' ? 'INST' : (p.cht === 'ESTAGIÁRIO' ? 'EST' : 'OPE'));
+          const regShort = p.regime === 'EXPEDIENTE' ? 'EXP' : (p.regime === 'ESTÁGIO' ? 'EST' : 'ESC');
+
+          html += `
+            <tr class="h-8">
+              <td onclick="openDetailModal(${p.id})" title="Abrir ficha de ${p.pg} ${p.nomeGuerra}"
+                class="sticky-col-left ${nameCellClass} hover:brightness-110 cursor-pointer px-3 py-1 text-left font-sans text-xs sm:text-sm font-bold whitespace-nowrap border-r-2 border-slate-500 transition">
+                <span class="text-[10px] font-mono opacity-75 mr-1">${p.pg}</span><span>${p.nomeGuerra}</span>
+              </td>
+              <td class="${statCellClass} px-1.5 text-[10px] font-bold whitespace-nowrap">${chtShort} • ${regShort}</td>
+              ${cellsHtml}
+              <td class="${statCellClass} text-xs font-extrabold text-[#FFF200]">${rowF}</td>
+              <td class="${statCellClass} text-xs font-extrabold text-sky-300">${rowC}</td>
+              <td class="${statCellClass} text-xs font-extrabold text-slate-200">${rowM}</td>
+              <td class="${statCellClass} text-xs font-extrabold text-emerald-300">${rowV}</td>
+            </tr>
+          `;
+        });
+
+        // Linhas de totais mensais no rodapé da matriz (igual à planilha)
+        const footerRows = [
+          { label: 'TOTAL FÉRIAS (F)', key: 'F', textCls: 'text-[#FFF200]' },
+          { label: 'TOTAL CURSOS (C)', key: 'C', textCls: 'text-sky-300' },
+          { label: 'TOTAL MISSÕES (M)', key: 'M', textCls: 'text-slate-200' },
+          { label: 'TOTAL VIAGENS (V)', key: 'V', textCls: 'text-emerald-300' }
+        ];
+
+        footerRows.forEach((fRow, idx) => {
+          const topBorder = idx === 0 ? 'border-t-2 border-slate-400' : '';
+          let mCells = '';
+          for (let m = 1; m <= 12; m++) {
+            mCells += `<td class="h-7 text-xs font-extrabold bg-[#09232d] ${fRow.textCls}">${monthTotals[fRow.key][m]}</td>`;
+          }
+          html += `
+            <tr class="${topBorder}">
+              <td colspan="2" class="sticky-col-left bg-[#09232d] px-3 py-1.5 text-left font-sans text-xs font-extrabold uppercase tracking-wide text-white border-r-2 border-slate-500">
+                ${fRow.label}
+              </td>
+              ${mCells}
+              <td colspan="4" class="bg-[#071d26] text-[10px] text-slate-400 font-sans px-2 text-left">
+                Consolidado ${year}
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      html += `</tbody>`;
+      document.getElementById('controle-anual-table').innerHTML = html;
+    }
+
+    function exportAnnualControlCSV() {
+      if (!requireAdminAuth('exportar o Controle Anual em CSV')) return;
+      const year = String(document.getElementById('ctrl-anual-year').value);
+      const yearData = annualControlData[year] || {};
+      const headers = ['NUM', 'PG', 'NOME_GUERRA', 'CHT', 'REGIME', ...PT_MONTHS.map(m => `${m}/${year}`), 'TOTAL_F', 'TOTAL_C', 'TOTAL_M', 'TOTAL_V'];
+
+      const rows = [...personnelList].sort((a, b) => a.num - b.num).map(p => {
+        const pData = yearData[p.id] || {};
+        let rowF = 0, rowC = 0, rowM = 0, rowV = 0;
+        const mCols = PT_MONTHS.map((_, idx) => {
+          const val = (pData[idx + 1] || '').trim().toUpperCase();
+          if (val === 'F' || val.startsWith('F/') || val.startsWith('F ')) rowF++;
+          else if (val === 'C' || val.startsWith('C/') || val.startsWith('C ') || val.includes('CURSO')) rowC++;
+          else if (val === 'M' || val.startsWith('M/') || val.startsWith('M ') || val.includes('MISS')) rowM++;
+          else if (val === 'V' || val.startsWith('V/') || val.startsWith('V ')) rowV++;
+          return val;
+        });
+        return [p.num, p.pg, p.nomeGuerra, p.cht, p.regime, ...mCols, rowF, rowC, rowM, rowV]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(';');
+      });
+
+      const csvContent = '﻿' + [headers.join(';'), ...rows].join('
+');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Controle_Anual_${year}_APP-CT.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`Controle Anual (${year}) exportado em CSV!`);
+    }
+
     function renderAnnualWorkload() {
       const year = parseInt(document.getElementById('annual-year').value, 10);
       const groupFilter = document.getElementById('annual-group').value;
