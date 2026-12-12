@@ -2886,11 +2886,15 @@
         saveScheduleStorage();
       }
 
-      document.addEventListener('mouseup', () => {
+      const resetPointerDragFlags = () => {
         isPaintingMouse = false;
         isSelectingMouse = false;
         isCaPaintingMouse = false;
-      });
+      };
+      document.addEventListener('mouseup', resetPointerDragFlags);
+      document.addEventListener('touchend', resetPointerDragFlags, { passive: true });
+      document.addEventListener('touchcancel', resetPointerDragFlags, { passive: true });
+      window.addEventListener('blur', resetPointerDragFlags);
 
       document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
@@ -2907,8 +2911,14 @@
           }
         }
 
-        if (e.key === 'Escape' && selectedCells.size > 0) {
-          clearCellSelection();
+        if (e.key === 'Escape') {
+          if (typeof closeDetailModal === 'function') closeDetailModal();
+          if (typeof closeFormModal === 'function') closeFormModal();
+          if (typeof closeShiftsManagerModal === 'function') closeShiftsManagerModal();
+          if (typeof closeCellModal === 'function') closeCellModal();
+          if (typeof closeLoginModal === 'function') closeLoginModal();
+          if (typeof closeConfirmModal === 'function') closeConfirmModal();
+          if (selectedCells.size > 0) clearCellSelection();
         }
       });
 
@@ -3775,7 +3785,7 @@
     // =========================================================================
     // DIGITAÇÃO DIRETA NA CÉLULA E NAVEGAÇÃO POR TECLADO
     // =========================================================================
-    function handleDirectCellChange(personId, day, newValue) {
+    function handleDirectCellChange(personId, day, newValue, skipRender = false) {
       const year = parseInt(document.getElementById('sched-year').value, 10);
       const month = parseInt(document.getElementById('sched-month').value, 10);
       const key = getMonthKey(year, month);
@@ -3795,30 +3805,26 @@
       }
 
       saveScheduleStorage();
-      renderScheduleMatrix();
+      if (!skipRender) {
+        renderScheduleMatrix();
+      }
     }
 
     function handleDirectCellKeydown(event, personId, day, daysInMonth) {
       const keyName = event.key;
+      if (!['Enter', 'ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(keyName)) return;
+
+      event.preventDefault();
+      handleDirectCellChange(personId, day, event.target.value, true);
+
+      let targetPid = personId;
+      let targetDay = day;
+
       if (keyName === 'Enter' || keyName === 'ArrowRight') {
-        event.preventDefault();
-        event.target.blur();
-        const nextDay = day < daysInMonth ? day + 1 : 1;
-        setTimeout(() => {
-          const nextEl = document.getElementById(`cell-inp-${personId}-${nextDay}`);
-          if (nextEl) nextEl.focus();
-        }, 15);
+        targetDay = day < daysInMonth ? day + 1 : 1;
       } else if (keyName === 'ArrowLeft') {
-        event.preventDefault();
-        event.target.blur();
-        const prevDay = day > 1 ? day - 1 : daysInMonth;
-        setTimeout(() => {
-          const prevEl = document.getElementById(`cell-inp-${personId}-${prevDay}`);
-          if (prevEl) prevEl.focus();
-        }, 15);
+        targetDay = day > 1 ? day - 1 : daysInMonth;
       } else if (keyName === 'ArrowDown' || keyName === 'ArrowUp') {
-        event.preventDefault();
-        event.target.blur();
         const groupFilter = document.getElementById('sched-group').value;
         const members = getScheduleGroupMembers(groupFilter);
         const curIdx = members.findIndex(m => m.id === personId);
@@ -3826,13 +3832,18 @@
           const targetIdx = keyName === 'ArrowDown'
             ? (curIdx + 1) % members.length
             : (curIdx - 1 + members.length) % members.length;
-          const targetPid = members[targetIdx].id;
-          setTimeout(() => {
-            const targetEl = document.getElementById(`cell-inp-${targetPid}-${day}`);
-            if (targetEl) targetEl.focus();
-          }, 15);
+          targetPid = members[targetIdx].id;
         }
       }
+
+      renderScheduleMatrix();
+      requestAnimationFrame(() => {
+        const nextEl = document.getElementById(`cell-inp-${targetPid}-${targetDay}`);
+        if (nextEl) {
+          nextEl.focus();
+          nextEl.select();
+        }
+      });
     }
 
     // =========================================================================
