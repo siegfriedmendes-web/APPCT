@@ -3,51 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>Gestão de Efetivo e Escala - APP-CT</title>
+  <title>Gestão de Efetivo e Escala • APP-CT</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome para ícones operacionais -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
             navy: {
-              950: '#070f1d',
-              900: '#0b192c',
-              800: '#132847',
-              700: '#1d3b66',
+              950: '#040914',
+              900: '#091326',
+              800: '#10203d',
+              700: '#193158',
             },
             radar: {
               cyan: '#06b6d4',
-              gold: '#d97706',
+              gold: '#f59e0b',
             }
+          },
+          boxShadow: {
+            'card': '0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05)',
+            'card-hover': '0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04)',
+            'matrix': '0 12px 32px -4px rgba(4, 9, 20, 0.28)',
           }
         }
       }
     }
   </script>
   <style>
+    :root {
+      --bg-canvas: #f1f5f9;
+      --surface-card: #ffffff;
+      --navy-deep: #060e1f;
+      --navy-mid: #0e1d36;
+      --matrix-header: #0b1829;
+      --matrix-grid: #1e293b;
+      --accent-cyan: #06b6d4;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
+      background-size: 20px 20px;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Scrollbar refinada */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
     }
     ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: rgba(226, 232, 240, 0.6);
       border-radius: 9999px;
     }
-    ::-webkit-scrollbar-thumb:hover {
+    ::-webkit-scrollbar-thumb {
       background: #94a3b8;
+      border-radius: 9999px;
+      border: 1.5px solid transparent;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+      border: 1px solid transparent;
+      background-clip: content-box;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -56,16 +89,31 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    /* Cabeçalho Operacional Glass / Radar */
     .glass-header {
-      background: linear-gradient(135deg, #070f1d 0%, #132847 100%);
+      background: linear-gradient(135deg, #050c1a 0%, #0d1d38 55%, #09172e 100%);
+      box-shadow: 0 4px 24px -2px rgba(4, 9, 20, 0.35);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+    }
+
+    /* Estilização da Matriz de Escala */
+    .matrix-table {
+      border-collapse: separate;
+      border-spacing: 0;
     }
     .matrix-table th, .matrix-table td {
-      border: 1px solid #1e293b;
+      border-right: 1px solid #1e2d42;
+      border-bottom: 1px solid #1e2d42;
+    }
+    .matrix-table thead tr:first-child th {
+      border-top: none;
     }
     .sticky-col-left {
       position: sticky;
       left: 0;
       z-index: 15;
+      box-shadow: 3px 0 8px -2px rgba(2, 6, 23, 0.35);
     }
     .matrix-table thead {
       position: sticky;
@@ -76,9 +124,9 @@
       z-index: 30;
     }
 
-    /* Destaque suave para ATCO do regime EXPEDIENTE */
+    /* Destaque suave e sofisticado para ATCO do regime EXPEDIENTE */
     .row-expediente-name {
-      background-color: #3b2d56 !important;
+      background: linear-gradient(90deg, #2d1f47 0%, #372657 100%) !important;
       color: #f3e8ff !important;
     }
     .row-expediente-cell-empty {
@@ -86,38 +134,65 @@
       color: #5b21b6 !important;
     }
     .row-expediente-stat {
-      background-color: #32254a !important;
+      background-color: #291c40 !important;
       color: #f3e8ff !important;
     }
 
-    /* Destaque suave para SUPERVISOR estendido às células da linha */
+    /* Destaque suave e sofisticado para SUPERVISOR */
     .row-supervisor-name {
-      background-color: #1a375c !important;
+      background: linear-gradient(90deg, #102a4c 0%, #163761 100%) !important;
       color: #e0f2fe !important;
     }
     .row-supervisor-cell-empty {
       background-color: #f0f9ff !important;
-      color: #075985 !important;
+      color: #0369a1 !important;
     }
     .row-supervisor-stat {
-      background-color: #152e4d !important;
+      background-color: #0e2442 !important;
       color: #e0f2fe !important;
     }
 
-    /* Cores de células editadas/preenchidas */
-    .cell-F { background-color: #FFF200 !important; color: transparent !important; }
-    .cell-V { background-color: #16a34a !important; color: transparent !important; }
-    .cell-X { background-color: #6b7280 !important; color: transparent !important; }
-    .cell-A { background-color: #2563eb !important; color: #ffffff !important; }
-    .cell-ATIVIDADE { background-color: #0284c7 !important; color: #ffffff !important; }
-    .cell-BLOQ { background-color: #4b5563 !important; color: transparent !important; }
-    .cell-DISP { background-color: #dcfce7 !important; color: transparent !important; }
-    .cell-INAT { background-color: #6b7280 !important; color: transparent !important; }
-    .cell-SVC { background-color: #ffffff !important; color: #0f172a !important; }
+    /* Cores operacionais de células editadas/preenchidas (Mantendo fidelidade semântica) */
+    .cell-F {
+      background: linear-gradient(180deg, #fef08a 0%, #fde047 100%) !important;
+      color: transparent !important;
+    }
+    .cell-V {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%) !important;
+      color: transparent !important;
+    }
+    .cell-X {
+      background: linear-gradient(180deg, #64748b 0%, #475569 100%) !important;
+      color: transparent !important;
+    }
+    .cell-A {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
+      color: #ffffff !important;
+    }
+    .cell-ATIVIDADE {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%) !important;
+      color: #ffffff !important;
+    }
+    .cell-BLOQ {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%) !important;
+      color: transparent !important;
+    }
+    .cell-DISP {
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%) !important;
+      color: transparent !important;
+    }
+    .cell-INAT {
+      background: linear-gradient(180deg, #64748b 0%, #475569 100%) !important;
+      color: transparent !important;
+    }
+    .cell-SVC {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
 
     /* Seleção múltipla de células */
     .cell-selected {
-      box-shadow: inset 0 0 0 2.5px #06b6d4, 0 0 0 1px #06b6d4 !important;
+      box-shadow: inset 0 0 0 2.5px #06b6d4, 0 0 8px rgba(6, 182, 212, 0.45) !important;
       position: relative;
       z-index: 10;
     }
@@ -126,7 +201,7 @@
     .direct-cell-input {
       width: 100%;
       height: 100%;
-      min-height: 30px;
+      min-height: 31px;
       text-align: center;
       background: transparent;
       border: none;
@@ -136,10 +211,15 @@
       font-weight: 700;
       padding: 0 1px;
       color: inherit;
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
     }
     .direct-cell-input:focus {
       box-shadow: inset 0 0 0 2px #06b6d4;
-      background-color: rgba(6, 182, 212, 0.15) !important;
+      background-color: rgba(6, 182, 212, 0.18) !important;
+      color: #0f172a !important;
+    }
+    .cell-A .direct-cell-input:focus,
+    .cell-ATIVIDADE .direct-cell-input:focus {
       color: #ffffff !important;
     }
     .cell-F .direct-cell-input:focus {
@@ -149,13 +229,36 @@
       color: #14532d !important;
     }
 
+    /* Cartões e seções com acabamento elevado */
+    .pro-card {
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* Animação suave para modais */
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.97) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .modal-animate {
+      animation: modalPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     @media (max-width: 640px) {
       .sticky-col-left {
         max-width: 88px;
         min-width: 84px !important;
         overflow: hidden;
         text-overflow: ellipsis;
-        padding-left: 4px !important;
+        padding-left: 5px !important;
         padding-right: 4px !important;
         font-size: 10.5px !important;
       }
@@ -209,7 +312,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body class="text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/20 selection:text-cyan-950">
 
   <!-- Input oculto para Importar Backup JSON -->
   <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="handleImportBackupJSON(event)">
@@ -256,7 +359,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <!-- Identidade / Título -->
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 shrink-0 shadow-inner">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-cyan-500/25 to-blue-600/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0 shadow-lg shadow-cyan-950/50 ring-1 ring-white/5">
             <i class="fa-solid fa-radar text-base sm:text-lg"></i>
           </div>
           <div class="min-w-0">
@@ -276,7 +379,7 @@
         <!-- Seletor de Abas Sempre Visível + Ações Principais -->
         <div class="flex flex-wrap items-center gap-2 ml-auto">
           <!-- Abas de Navegação -->
-          <nav aria-label="Navegação Principal" class="bg-navy-950/90 p-1 rounded-xl border border-slate-700/80 flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
+          <nav aria-label="Navegação Principal" class="bg-navy-950/80 backdrop-blur-md p-1 rounded-xl border border-slate-700/70 shadow-inner flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
             <button type="button" onclick="switchTab('escala')" id="tab-btn-escala" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-600 text-white shadow whitespace-nowrap shrink-0">
               <i class="fa-solid fa-calendar-days mr-1"></i>Proposição
             </button>
@@ -359,7 +462,7 @@
     <div id="view-escala" class="space-y-3.5 sm:space-y-4">
 
       <!-- Barra de Controle Superior da Grade -->
-      <section class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/90 space-y-3 sm:space-y-4">
+      <section class="pro-card rounded-2xl p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
         <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <!-- Filtros de Período e Grupo -->
           <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3">
@@ -454,7 +557,7 @@
       </section>
 
       <!-- MATRIZ PRINCIPAL DA PROPOSIÇÃO DE ESCALA -->
-      <section id="matrix-scroll-wrapper" class="rounded-2xl shadow-lg border border-slate-700 bg-[#0b2a36]">
+      <section id="matrix-scroll-wrapper" class="rounded-2xl shadow-matrix border border-slate-700/90 bg-[#091829] ring-1 ring-cyan-500/10">
         <div class="overflow-auto max-h-[72vh] rounded-2xl relative">
           <table id="schedule-matrix-table" class="matrix-table w-full border-collapse text-center font-mono">
             <!-- Renderizado dinamicamente via JS -->
@@ -463,36 +566,41 @@
       </section>
 
       <!-- QUADRO DE REGRAS DE PROPOSIÇÃO DE ESCALA -->
-      <section class="rounded-2xl overflow-hidden shadow-lg border border-slate-700 bg-[#0b2a36] text-white grid grid-cols-1 lg:grid-cols-12">
-        <div class="lg:col-span-3 bg-[#09232d] p-4 sm:p-6 flex flex-col items-center justify-center text-center border-b lg:border-b-0 lg:border-r border-slate-700">
-          <span class="text-base sm:text-xl font-bold tracking-wide leading-snug text-slate-100 uppercase">
+      <section class="rounded-2xl overflow-hidden shadow-lg border border-slate-700/90 bg-gradient-to-br from-[#091629] to-[#0f2340] text-white grid grid-cols-1 lg:grid-cols-12">
+        <div class="lg:col-span-3 bg-[#060f1d]/90 p-5 sm:p-6 flex flex-col items-center justify-center text-center border-b lg:border-b-0 lg:border-r border-slate-700/80">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 mb-2.5">
+            <i class="fa-solid fa-clipboard-list text-lg"></i>
+          </div>
+          <span class="text-sm sm:text-base font-extrabold tracking-wider leading-snug text-slate-100 uppercase">
             REGRAS DE PROPOSIÇÃO DE ESCALA
           </span>
+          <span class="text-[11px] text-slate-400 mt-1 font-mono">Padrão Operacional APP-CT</span>
         </div>
 
         <div class="lg:col-span-9 flex flex-col">
-          <div class="bg-black py-2 px-4 text-center border-b border-slate-700">
-            <h3 class="text-xs sm:text-base font-extrabold tracking-wider text-red-600 uppercase">
+          <div class="bg-rose-950/80 py-2.5 px-4 flex items-center justify-center gap-2 border-b border-rose-800/60">
+            <i class="fa-solid fa-triangle-exclamation text-amber-400 text-xs sm:text-sm"></i>
+            <h3 class="text-xs sm:text-sm font-extrabold tracking-wider text-rose-200 uppercase">
               ATENÇÃO ÀS REGRAS DE PREENCHIMENTO ABAIXO
             </h3>
           </div>
-          <div class="p-4 sm:p-6 space-y-2.5 text-xs sm:text-sm font-sans text-slate-100">
-            <p class="flex items-center gap-2 flex-wrap">
-              <span class="font-mono font-bold text-slate-300">01.</span>
+          <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm font-sans text-slate-100">
+            <div class="flex items-start gap-2.5 bg-white/5 p-3 rounded-xl border border-white/10">
+              <span class="px-2 py-0.5 rounded bg-amber-400/20 text-[#FFF200] font-mono font-bold text-xs shrink-0">01</span>
               <span>Se de <strong class="text-[#FFF200] font-extrabold">FÉRIAS</strong>, inserir a letra <strong class="text-[#FFF200] font-mono font-extrabold">"F"</strong> na célula;</span>
-            </p>
-            <p class="flex items-center gap-2 flex-wrap">
-              <span class="font-mono font-bold text-slate-300">02.</span>
+            </div>
+            <div class="flex items-start gap-2.5 bg-white/5 p-3 rounded-xl border border-white/10">
+              <span class="px-2 py-0.5 rounded bg-emerald-400/20 text-emerald-300 font-mono font-bold text-xs shrink-0">02</span>
               <span>Se em <strong class="text-emerald-400 font-extrabold">VIAGEM</strong>, inserir a letra <strong class="text-emerald-400 font-mono font-bold">"V"</strong> na célula;</span>
-            </p>
-            <p class="flex items-center gap-2 flex-wrap">
-              <span class="font-mono font-bold text-slate-300">03.</span>
-              <span>Se em <strong class="text-slate-300 font-extrabold">MISSÃO/CURSO</strong>, inserir a letra <strong class="text-slate-300 font-mono font-bold">"X"</strong> na célula</span>
-            </p>
-            <p class="flex items-center gap-2 flex-wrap">
-              <span class="font-mono font-bold text-slate-300">04.</span>
-              <span>Se em <strong class="text-sky-400 font-extrabold">ATIVIDADES ADMINISTRATIVAS</strong> inserir a sigla da atividade na célula</span>
-            </p>
+            </div>
+            <div class="flex items-start gap-2.5 bg-white/5 p-3 rounded-xl border border-white/10">
+              <span class="px-2 py-0.5 rounded bg-slate-400/20 text-slate-200 font-mono font-bold text-xs shrink-0">03</span>
+              <span>Se em <strong class="text-slate-200 font-extrabold">MISSÃO/CURSO</strong>, inserir a letra <strong class="text-slate-200 font-mono font-bold">"X"</strong> na célula;</span>
+            </div>
+            <div class="flex items-start gap-2.5 bg-white/5 p-3 rounded-xl border border-white/10">
+              <span class="px-2 py-0.5 rounded bg-sky-400/20 text-sky-300 font-mono font-bold text-xs shrink-0">04</span>
+              <span>Se em <strong class="text-sky-400 font-extrabold">ATIVIDADES ADMINISTRATIVAS</strong>, inserir a sigla da atividade na célula.</span>
+            </div>
           </div>
         </div>
       </section>
@@ -503,7 +611,7 @@
          ===================================================================== -->
     <div id="view-anual" class="hidden space-y-4">
       <!-- Cabeçalho e Filtros da Contabilização Anual -->
-      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-4">
+      <section class="pro-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2">
@@ -576,7 +684,7 @@
       </section>
 
       <!-- Tabela Consolidada Anual (Mês a Mês + Totais) -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+      <section class="pro-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse font-mono text-xs">
             <thead>
@@ -659,7 +767,7 @@
          NOVA ABA: CONTROLE DE PFO (MATRIZ MENSAL POR MILITAR - SOMENTE ADM LOGADO)
          ===================================================================== -->
     <div id="view-pfo" class="hidden space-y-4">
-      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-4">
+      <section class="pro-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2">
@@ -735,7 +843,7 @@
       </section>
 
       <!-- Tabela Matriz Mensal PFO -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+      <section class="pro-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse font-mono text-xs">
             <thead>
@@ -769,7 +877,7 @@
          NOVA ABA: CONTROLE DE INSPSAU (SOMENTE ADM LOGADO)
          ===================================================================== -->
     <div id="view-inspsau" class="hidden space-y-4">
-      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-4">
+      <section class="pro-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2">
@@ -839,7 +947,7 @@
       </section>
 
       <!-- Tabela de Controle de INSPSAU -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+      <section class="pro-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
@@ -1047,7 +1155,7 @@
       </section>
 
       <!-- Tabela Principal Interativa -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+      <section class="pro-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -1109,7 +1217,7 @@
   </main>
 
   <!-- Rodapé -->
-  <footer class="bg-white border-t border-slate-200 py-3.5 px-4 sm:px-6 lg:px-8 mt-auto">
+  <footer class="bg-white/90 backdrop-blur-sm border-t border-slate-200/90 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
     <div class="max-w-[1680px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 text-center sm:text-left">
       <div>
         <strong>Gestão de Efetivo e Escala - APP-CT</strong> • Proposição, Turnos, PFO, INSPSAU &amp; Carga Anual
@@ -1122,7 +1230,7 @@
 
   <!-- MODAL 1: CARTÃO INDIVIDUAL DO MILITAR -->
   <div id="detail-modal" class="fixed inset-0 z-40 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+    <div class="modal-animate bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200/90 overflow-hidden my-auto">
       <div class="glass-header px-4 sm:px-6 py-4 sm:py-5 text-white flex items-start justify-between gap-3">
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
           <div id="modal-avatar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex flex-col items-center justify-center text-cyan-300 font-mono shrink-0">
@@ -1293,7 +1401,7 @@
 
   <!-- MODAL 2: FORMULÁRIO DE CADASTRO / EDIÇÃO DE ATCO -->
   <div id="form-modal" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+    <div class="modal-animate bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200/90 overflow-hidden my-auto">
       <div class="glass-header px-5 sm:px-6 py-4 text-white flex items-center justify-between">
         <h2 id="form-modal-title" class="text-base sm:text-lg font-bold flex items-center gap-2">
           <i class="fa-solid fa-user-plus text-cyan-400"></i> Cadastrar Novo ATCO
@@ -1485,7 +1593,7 @@
 
   <!-- MODAL 3: GERENCIADOR DE TURNOS E ATIVIDADES -->
   <div id="shifts-modal" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+    <div class="modal-animate bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200/90 overflow-hidden my-auto">
       <div class="glass-header px-5 py-4 text-white flex items-center justify-between">
         <div>
           <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
@@ -1585,7 +1693,7 @@
 
   <!-- MODAL 4: EDIÇÃO RÁPIDA DE CÉLULA DA ESCALA -->
   <div id="cell-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="modal-animate bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200/90 overflow-hidden">
       <div class="glass-header px-5 py-3.5 text-white flex items-center justify-between">
         <div>
           <h3 id="cell-modal-title" class="text-sm font-bold">Editar Célula da Escala</h3>
@@ -1617,7 +1725,7 @@
 
   <!-- MODAL DE LOGIN ADM (FIREBASE AUTH) -->
   <div id="login-modal" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="modal-animate bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200/90 overflow-hidden">
       <div class="glass-header px-5 py-4 text-white flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
@@ -1666,7 +1774,7 @@
 
   <!-- MODAL 5: CONFIRMAÇÃO PERSONALIZADA -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 p-6">
+    <div class="modal-animate bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200/90 p-6">
       <div class="flex items-center gap-3 text-amber-600 mb-3">
         <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
           <i class="fa-solid fa-triangle-exclamation text-lg"></i>
@@ -3404,31 +3512,31 @@
         const dateObj = new Date(year, month - 1, d);
         const dow = dateObj.getDay();
         const isWeekend = (dow === 0 || dow === 6);
-        const bgClass = isWeekend ? 'bg-[#123d4d] text-cyan-200' : 'bg-[#0b2a36] text-white';
+        const bgClass = isWeekend ? 'bg-[#152a4d] text-cyan-200' : 'bg-[#0e1d36] text-white';
         dayNumHeaders += `<th class="day-col py-1 px-0.5 min-w-[34px] text-xs font-bold ${bgClass}">${d}</th>`;
         dayWeekHeaders += `<th class="day-col py-1 px-0.5 text-[10px] font-semibold tracking-tighter ${bgClass}">${PT_WEEKDAYS[dow]}</th>`;
       }
 
       let html = `
         <thead>
-          <tr class="bg-[#0b2a36] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider">
-            <th rowspan="2" class="sticky-col-left bg-[#09232d] px-3 py-2 text-left min-w-[140px] border-r-2 border-slate-500">
+          <tr class="bg-[#0e1d36] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+            <th rowspan="2" class="sticky-col-left bg-[#091326] px-3 py-2 text-left min-w-[140px] border-r-2 border-slate-500">
               <div class="leading-tight">
                 <span class="block text-cyan-300 text-[11px] font-mono">${PT_MONTHS[month - 1]} / ${year}</span>
                 <span>${groupLabels[groupFilter] || groupFilter}</span>
               </div>
             </th>
             ${dayNumHeaders}
-            <th rowspan="2" class="stat-col bg-[#09232d] px-1.5 py-2 min-w-[44px] text-xs font-bold" title="Turnos de Manhã (MS, M1, M2)">MS</th>
-            <th rowspan="2" class="stat-col bg-[#09232d] px-1.5 py-2 min-w-[44px] text-xs font-bold" title="Turnos de Tarde (TS, T1)">TS</th>
-            <th rowspan="2" class="stat-col bg-[#09232d] px-1.5 py-2 min-w-[44px] text-xs font-bold" title="Turnos de Reforço / Ronda (RS, R1)">RS</th>
-            <th rowspan="2" class="stat-col bg-[#09232d] px-1.5 py-2 min-w-[44px] text-xs font-bold" title="Turnos Matutino + Noturno (MSP, M1P, M2P)">M+P</th>
-            <th rowspan="2" class="stat-col bg-[#09232d] px-1.5 py-2 min-w-[46px] text-xs font-bold text-cyan-300" title="Total de Serviços / Atividades">SVC</th>
-            <th rowspan="2" class="stat-col bg-[#09232d] px-2 py-2 min-w-[66px] text-xs font-bold text-amber-300" title="Carga Horária Prevista (clique para editar)">C.H.P</th>
-            <th rowspan="2" class="stat-col bg-[#09232d] px-2 py-2 min-w-[66px] text-xs font-bold text-emerald-300" title="Carga Horária Trabalhada (HH:MM)">C.H.T</th>
-            <th rowspan="2" class="stat-col bg-[#09232d] px-2 py-2 min-w-[68px] text-xs font-bold text-slate-200" title="Saldo (C.H.T - C.H.P)">SALDO</th>
+            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[44px] text-xs font-bold" title="Turnos de Manhã (MS, M1, M2)">MS</th>
+            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[44px] text-xs font-bold" title="Turnos de Tarde (TS, T1)">TS</th>
+            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[44px] text-xs font-bold" title="Turnos de Reforço / Ronda (RS, R1)">RS</th>
+            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[44px] text-xs font-bold" title="Turnos Matutino + Noturno (MSP, M1P, M2P)">M+P</th>
+            <th rowspan="2" class="stat-col bg-[#091326] px-1.5 py-2 min-w-[46px] text-xs font-bold text-cyan-300" title="Total de Serviços / Atividades">SVC</th>
+            <th rowspan="2" class="stat-col bg-[#091326] px-2 py-2 min-w-[66px] text-xs font-bold text-amber-300" title="Carga Horária Prevista (clique para editar)">C.H.P</th>
+            <th rowspan="2" class="stat-col bg-[#091326] px-2 py-2 min-w-[66px] text-xs font-bold text-emerald-300" title="Carga Horária Trabalhada (HH:MM)">C.H.T</th>
+            <th rowspan="2" class="stat-col bg-[#091326] px-2 py-2 min-w-[68px] text-xs font-bold text-slate-200" title="Saldo (C.H.T - C.H.P)">SALDO</th>
           </tr>
-          <tr class="bg-[#0b2a36] text-white">
+          <tr class="bg-[#0e1d36] text-white">
             ${dayWeekHeaders}
           </tr>
         </thead>
@@ -3450,8 +3558,8 @@
 
         const isExp = p.regime === 'EXPEDIENTE';
         const isSup = !isExp && p.cht === 'SUPERVISOR';
-        const nameCellClass = isExp ? 'row-expediente-name' : (isSup ? 'row-supervisor-name' : 'bg-[#0b2a36] text-white');
-        const statCellClass = isExp ? 'row-expediente-stat' : (isSup ? 'row-supervisor-stat' : 'bg-[#0b2a36] text-white');
+        const nameCellClass = isExp ? 'row-expediente-name' : (isSup ? 'row-supervisor-name' : 'bg-[#0e1d36] text-white');
+        const statCellClass = isExp ? 'row-expediente-stat' : (isSup ? 'row-supervisor-stat' : 'bg-[#0e1d36] text-white');
 
         let cellsHtml = '';
         for (let d = 1; d <= daysInMonth; d++) {
@@ -3538,11 +3646,11 @@
       });
 
       const summaryRows = [
-        { label: 'TOTAL MS', key: 'MS', bg: 'bg-[#09232d] text-slate-100' },
-        { label: 'TOTAL TS', key: 'TS', bg: 'bg-[#09232d] text-slate-100' },
-        { label: 'TOTAL RS', key: 'RS', bg: 'bg-[#09232d] text-slate-100' },
-        { label: 'TOTAL M+P', key: 'MP', bg: 'bg-[#09232d] text-slate-100' },
-        { label: 'TOTAL TURNO', key: 'TOTAL_TURNO', bg: 'bg-[#061820] text-cyan-300 font-extrabold' }
+        { label: 'TOTAL MS', key: 'MS', bg: 'bg-[#091326] text-slate-100' },
+        { label: 'TOTAL TS', key: 'TS', bg: 'bg-[#091326] text-slate-100' },
+        { label: 'TOTAL RS', key: 'RS', bg: 'bg-[#091326] text-slate-100' },
+        { label: 'TOTAL M+P', key: 'MP', bg: 'bg-[#091326] text-slate-100' },
+        { label: 'TOTAL TURNO', key: 'TOTAL_TURNO', bg: 'bg-[#050b17] text-cyan-300 font-extrabold' }
       ];
 
       summaryRows.forEach((sRow, idx) => {
@@ -3555,11 +3663,11 @@
         }
         html += `
           <tr class="${topBorder}">
-            <td class="sticky-col-left bg-[#09232d] px-3 py-1.5 text-left font-sans text-xs font-extrabold uppercase tracking-wide text-white border-r-2 border-slate-500">
+            <td class="sticky-col-left bg-[#091326] px-3 py-1.5 text-left font-sans text-xs font-extrabold uppercase tracking-wide text-white border-r-2 border-slate-500">
               ${sRow.label}
             </td>
             ${dayCells}
-            <td colspan="8" class="bg-[#071d26] text-[11px] text-slate-400 font-sans px-3 text-left">
+            <td colspan="8" class="bg-[#081224] text-[11px] text-slate-400 font-sans px-3 text-left">
               ${idx === 0 ? 'Turnos de Manhã (MS/M1/M2)' : idx === 1 ? 'Turnos de Tarde (TS/T1)' : idx === 2 ? 'Turnos de Reforço (RS/R1)' : idx === 3 ? 'Turnos Manhã + Pernoite (MSP/M1P/M2P)' : 'Total de turnos operacionais no dia (exclui atividades)'}
             </td>
           </tr>
