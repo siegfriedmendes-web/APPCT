@@ -789,7 +789,7 @@
               <i class="fa-solid fa-dumbbell text-cyan-600"></i>
               <span>Controle Mensal de PFO — Efetivo APP-CT</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Acompanhamento mensal de PFO por militar. Clique na célula do mês para alternar ou digitar status (ex: <code class="font-mono bg-slate-100 px-1 rounded">OK</code>, <code class="font-mono bg-slate-100 px-1 rounded">DISP</code>, <code class="font-mono bg-slate-100 px-1 rounded">F</code>, <code class="font-mono bg-slate-100 px-1 rounded">V</code>, <code class="font-mono bg-slate-100 px-1 rounded">X</code>).</p>
+            <p class="text-xs text-slate-500 mt-0.5">Exibindo somente os ATCOs cadastrados com <strong>PFO: TEM</strong>. Marque ou desmarque as caixas de seleção para cada mês.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -802,16 +802,9 @@
               </select>
             </div>
 
-            <select id="pfo-status-filter" onchange="renderPfoMatrix()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-cyan-500">
-              <option value="TODOS">Situação PFO: Todos</option>
-              <option value="TEM">TEM</option>
-              <option value="QUER FAZER">QUER FAZER</option>
-              <option value="NÃO">NÃO</option>
-            </select>
-
             <div class="relative flex-1 sm:flex-initial">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" id="pfo-search" oninput="renderPfoMatrix()" placeholder="Filtrar militar..." class="w-full sm:w-44 pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-cyan-500">
+              <input type="text" id="pfo-search" oninput="renderPfoMatrix()" placeholder="Filtrar militar..." class="w-full sm:w-48 pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-cyan-500">
             </div>
 
             <button onclick="exportPfoCSV()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
@@ -827,33 +820,15 @@
         </div>
 
         <!-- KPIs PFO -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
           <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-200">
-            <span class="block text-[11px] font-bold uppercase text-emerald-800">PFO: TEM</span>
+            <span class="block text-[11px] font-bold uppercase text-emerald-800">ATCOs com PFO (TEM)</span>
             <span id="pfo-kpi-tem" class="text-xl sm:text-2xl font-bold font-mono text-emerald-900 mt-1 block">0</span>
           </div>
-          <div class="bg-amber-50/70 rounded-xl p-3 border border-amber-200">
-            <span class="block text-[11px] font-bold uppercase text-amber-800">PFO: QUER FAZER</span>
-            <span id="pfo-kpi-quer" class="text-xl sm:text-2xl font-bold font-mono text-amber-900 mt-1 block">0</span>
-          </div>
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-            <span class="block text-[11px] font-bold uppercase text-slate-600">PFO: NÃO</span>
-            <span id="pfo-kpi-nao" class="text-xl sm:text-2xl font-bold font-mono text-slate-800 mt-1 block">0</span>
-          </div>
           <div class="bg-cyan-50/70 rounded-xl p-3 border border-cyan-200">
-            <span class="block text-[11px] font-bold uppercase text-cyan-800">Registros OK no Ano</span>
+            <span class="block text-[11px] font-bold uppercase text-cyan-800">Total Marcado no Ano</span>
             <span id="pfo-kpi-ok-year" class="text-xl sm:text-2xl font-bold font-mono text-cyan-900 mt-1 block">0</span>
           </div>
-        </div>
-
-        <!-- Legenda rápida PFO -->
-        <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 pt-1">
-          <span class="font-bold uppercase text-slate-600">Atalhos na célula:</span>
-          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-mono font-bold">OK</span>
-          <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-mono font-bold">DISP</span>
-          <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-mono font-bold">F (Férias)</span>
-          <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-mono font-bold">V / X</span>
-          <span class="text-slate-400">• Digite diretamente ou clique no botão de alternância rápida</span>
         </div>
       </section>
 
@@ -864,7 +839,6 @@
             <thead>
               <tr class="bg-navy-900 text-slate-200 uppercase tracking-wider border-b border-slate-700">
                 <th class="sticky-col-left bg-navy-900 py-3 px-3 font-sans font-bold text-left min-w-[185px] border-r border-slate-700">Militar (ATCO)</th>
-                <th class="py-3 px-2.5 text-center font-sans font-semibold min-w-[115px]">Situação PFO</th>
                 <th class="py-3 px-2 text-center min-w-[54px]">JAN</th>
                 <th class="py-3 px-2 text-center min-w-[54px]">FEV</th>
                 <th class="py-3 px-2 text-center min-w-[54px]">MAR</th>
@@ -877,7 +851,7 @@
                 <th class="py-3 px-2 text-center min-w-[54px]">OUT</th>
                 <th class="py-3 px-2 text-center min-w-[54px]">NOV</th>
                 <th class="py-3 px-2 text-center min-w-[54px]">DEZ</th>
-                <th class="py-3 px-2.5 text-center bg-navy-950 text-emerald-300 font-bold">TOTAL OK</th>
+                <th class="py-3 px-2.5 text-center bg-navy-950 text-emerald-300 font-bold">TOTAL</th>
               </tr>
             </thead>
             <tbody id="pfo-tbody" class="divide-y divide-slate-100">
@@ -4509,85 +4483,57 @@
     // =========================================================================
     // NOVA ABA: CONTROLE DE PFO (MATRIZ MENSAL POR MILITAR - SOMENTE ADM)
     // =========================================================================
-    function getPfoCellStyle(val) {
-      const v = (val || '').trim().toUpperCase();
-      if (!v) return 'bg-white text-slate-700';
-      if (v === 'OK' || v === 'SIM') return 'bg-emerald-100 text-emerald-900 font-extrabold';
-      if (v === 'DISP') return 'bg-sky-100 text-sky-900 font-bold';
-      if (v === 'F') return 'bg-[#FFF200] text-amber-950 font-extrabold';
-      if (v === 'V') return 'bg-teal-100 text-teal-900 font-bold';
-      if (v === 'X' || v === 'INSP') return 'bg-indigo-100 text-indigo-900 font-bold';
-      if (v === 'NÃO' || v === 'NAO' || v === 'FALTA') return 'bg-rose-100 text-rose-800 font-bold';
-      return 'bg-slate-100 text-slate-900 font-bold';
+    function isPfoCellChecked(val) {
+      if (val === true) return true;
+      const v = String(val || '').trim().toUpperCase();
+      return v === 'OK' || v === 'SIM' || v === 'TRUE' || v === '1' || v === 'X';
     }
 
-    function updatePfoMonthCell(personId, monthIdx, rawValue) {
-      if (!requireAdminAuth('alterar o controle de PFO')) return;
+    function togglePfoMonthCheckbox(personId, monthIdx, isChecked) {
+      if (!requireAdminAuth('alterar o controle de PFO')) {
+        renderPfoMatrix();
+        return;
+      }
       const year = String(document.getElementById('pfo-year').value);
       const mStr = String(monthIdx);
-      const clean = (rawValue || '').trim().toUpperCase();
 
       if (!pfoMonthlyData[year]) pfoMonthlyData[year] = {};
       if (!pfoMonthlyData[year][mStr]) pfoMonthlyData[year][mStr] = {};
 
-      if (clean === '') {
-        delete pfoMonthlyData[year][mStr][personId];
+      if (isChecked) {
+        pfoMonthlyData[year][mStr][personId] = 'OK';
       } else {
-        pfoMonthlyData[year][mStr][personId] = clean;
+        delete pfoMonthlyData[year][mStr][personId];
       }
 
       savePfoStorage();
       renderPfoMatrix();
     }
 
-    function cyclePfoMonthCell(personId, monthIdx) {
-      if (!requireAdminAuth('alterar o controle de PFO')) return;
-      const year = String(document.getElementById('pfo-year').value);
-      const mStr = String(monthIdx);
-      const cur = (pfoMonthlyData[year] && pfoMonthlyData[year][mStr] && pfoMonthlyData[year][mStr][personId]) || '';
-      const sequence = ['', 'OK', 'DISP', 'F', 'X'];
-      const nextIdx = (sequence.indexOf(cur.toUpperCase()) + 1) % sequence.length;
-      updatePfoMonthCell(personId, monthIdx, sequence[nextIdx]);
-    }
-
-    function updatePersonPfoSituation(personId, newSituation) {
-      if (!requireAdminAuth('alterar a situação de PFO')) return;
-      const idx = personnelList.findIndex(p => p.id === personId);
-      if (idx === -1) return;
-      personnelList[idx].pfo = newSituation;
-      saveToLocalStorage();
-      renderPfoMatrix();
-      showToast(`Situação PFO de ${personnelList[idx].nomeGuerra} atualizada para "${newSituation}".`);
-    }
-
     function renderPfoMatrix() {
       const year = String(document.getElementById('pfo-year').value);
-      const statusFilter = document.getElementById('pfo-status-filter').value;
       const search = document.getElementById('pfo-search').value.trim().toLowerCase();
 
-      // KPIs globais
-      const totalTem = personnelList.filter(p => p.pfo === 'TEM').length;
-      const totalQuer = personnelList.filter(p => p.pfo === 'QUER FAZER').length;
-      const totalNao = personnelList.filter(p => p.pfo === 'NÃO').length;
+      const temMembers = personnelList
+        .filter(p => (p.pfo || '').trim().toUpperCase() === 'TEM')
+        .sort((a, b) => a.num - b.num);
+      const temIds = new Set(temMembers.map(p => String(p.id)));
 
-      let totalOkYear = 0;
+      let totalCheckedYear = 0;
       const yearData = pfoMonthlyData[year] || {};
       for (let m = 1; m <= 12; m++) {
         const mObj = yearData[String(m)] || {};
-        Object.values(mObj).forEach(val => {
-          if (String(val).trim().toUpperCase() === 'OK') totalOkYear++;
+        Object.entries(mObj).forEach(([pid, val]) => {
+          if (temIds.has(String(pid)) && isPfoCellChecked(val)) {
+            totalCheckedYear++;
+          }
         });
       }
 
-      document.getElementById('pfo-kpi-tem').textContent = totalTem;
-      document.getElementById('pfo-kpi-quer').textContent = totalQuer;
-      document.getElementById('pfo-kpi-nao').textContent = totalNao;
-      document.getElementById('pfo-kpi-ok-year').textContent = totalOkYear;
+      document.getElementById('pfo-kpi-tem').textContent = temMembers.length;
+      document.getElementById('pfo-kpi-ok-year').textContent = totalCheckedYear;
 
-      let list = [...personnelList].sort((a, b) => a.num - b.num);
-      if (statusFilter !== 'TODOS') {
-        list = list.filter(p => p.pfo === statusFilter);
-      }
+      let list = temMembers;
       if (search) {
         list = list.filter(p =>
           p.nomeGuerra.toLowerCase().includes(search) ||
@@ -4598,7 +4544,7 @@
 
       const tbody = document.getElementById('pfo-tbody');
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="15" class="py-10 text-center text-slate-400 font-sans">Nenhum militar encontrado para o filtro selecionado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" class="py-10 text-center text-slate-400 font-sans">Nenhum ATCO com PFO "TEM" encontrado para o filtro selecionado.</td></tr>`;
         return;
       }
 
@@ -4609,53 +4555,33 @@
           ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] bg-[#3b2d56] text-purple-200 border border-purple-400/50 font-mono font-bold">EXP</span>`
           : '';
 
-        let personOkCount = 0;
+        let personCheckedCount = 0;
         let monthsHtml = '';
 
         for (let m = 1; m <= 12; m++) {
           const val = (yearData[String(m)] && yearData[String(m)][p.id]) || '';
-          if (val.trim().toUpperCase() === 'OK') personOkCount++;
-          const cellStyle = getPfoCellStyle(val);
+          const checked = isPfoCellChecked(val);
+          if (checked) personCheckedCount++;
+          const cellBg = checked ? 'bg-emerald-50/70' : 'bg-white';
 
           monthsHtml += `
-            <td class="p-0.5 border border-slate-200 ${cellStyle}">
-              <div class="flex items-center justify-center">
-                <input type="text"
-                  maxlength="6"
-                  value="${val}"
-                  placeholder="-"
-                  onchange="updatePfoMonthCell(${p.id}, ${m}, this.value)"
-                  title="Digite OK, DISP, F, V, X ou clique no botão ao lado"
-                  class="w-10 text-center bg-transparent font-mono text-xs font-bold uppercase focus:outline-none focus:bg-white/70 rounded py-1">
-                <button type="button"
-                  onclick="cyclePfoMonthCell(${p.id}, ${m})"
-                  title="Alternar status rápido (OK / DISP / F / X / Limpar)"
-                  class="text-[10px] opacity-40 hover:opacity-100 px-0.5 text-slate-600">
-                  <i class="fa-solid fa-rotate"></i>
-                </button>
-              </div>
+            <td class="p-1.5 border border-slate-200 text-center ${cellBg}">
+              <input type="checkbox"
+                ${checked ? 'checked' : ''}
+                onchange="togglePfoMonthCheckbox(${p.id}, ${m}, this.checked)"
+                title="${p.nomeGuerra} • ${PT_MONTHS[m - 1]}/${year}"
+                class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-cyan-500 cursor-pointer align-middle">
             </td>
           `;
         }
-
-        const sitBg = p.pfo === 'TEM'
-          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-          : (p.pfo === 'QUER FAZER' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-50 text-slate-700 border-slate-200');
 
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td onclick="openDetailModal(${p.id})" class="sticky-col-left ${stickyBg} cursor-pointer py-2 px-3 font-sans font-bold border-r border-slate-200 whitespace-nowrap">
               <span class="text-slate-400 font-mono text-[11px] mr-1">${p.pg}</span>${p.nomeGuerra}${expTag}
             </td>
-            <td class="py-1.5 px-2 text-center border-r border-slate-200">
-              <select onchange="updatePersonPfoSituation(${p.id}, this.value)" class="px-2 py-1 rounded-lg border text-[11px] font-sans font-bold focus:outline-none ${sitBg}">
-                <option value="TEM" ${p.pfo === 'TEM' ? 'selected' : ''}>TEM</option>
-                <option value="QUER FAZER" ${p.pfo === 'QUER FAZER' ? 'selected' : ''}>QUER FAZER</option>
-                <option value="NÃO" ${p.pfo === 'NÃO' ? 'selected' : ''}>NÃO</option>
-              </select>
-            </td>
             ${monthsHtml}
-            <td class="py-2 px-2.5 text-center font-extrabold bg-emerald-50/80 text-emerald-900 border-l border-slate-200">${personOkCount}</td>
+            <td class="py-2 px-2.5 text-center font-extrabold bg-emerald-50/80 text-emerald-900 border-l border-slate-200">${personCheckedCount}</td>
           </tr>
         `;
       }).join('');
@@ -4664,23 +4590,27 @@
     function exportPfoCSV() {
       const year = String(document.getElementById('pfo-year').value);
       const yearData = pfoMonthlyData[year] || {};
-      const headers = ['NUM', 'PG', 'NOME_GUERRA', 'REGIME', 'SITUACAO_PFO', ...PT_MONTHS, 'TOTAL_OK_ANO'];
+      const headers = ['NUM', 'PG', 'NOME_GUERRA', 'REGIME', ...PT_MONTHS, 'TOTAL_ANO'];
 
-      const rows = [...personnelList].sort((a, b) => a.num - b.num).map(p => {
-        let okCount = 0;
+      const temMembers = personnelList
+        .filter(p => (p.pfo || '').trim().toUpperCase() === 'TEM')
+        .sort((a, b) => a.num - b.num);
+
+      const rows = temMembers.map(p => {
+        let checkedCount = 0;
         const mCols = PT_MONTHS.map((_, idx) => {
           const v = (yearData[String(idx + 1)] && yearData[String(idx + 1)][p.id]) || '';
-          if (v.trim().toUpperCase() === 'OK') okCount++;
-          return v;
+          const checked = isPfoCellChecked(v);
+          if (checked) checkedCount++;
+          return checked ? 'SIM' : '';
         });
         return [
           p.num,
           p.pg,
           p.nomeGuerra,
           p.regime,
-          p.pfo,
           ...mCols,
-          okCount
+          checkedCount
         ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';');
       });
 
