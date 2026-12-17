@@ -2263,128 +2263,118 @@
       if (icon) icon.classList.add('fa-spin');
       setCloudSyncStatus('syncing', 'Forçando sync...');
       const col = firebaseDb.collection('appct_dados');
-      const serverGetOpts = { source: 'server' };
-      const errors = [];
+      const failures = [];
       let updatedCount = 0;
-      const fetchDocServer = async (docId) => {
+      const tryFetchDoc = async (docId) => {
         try {
-          return await col.doc(docId).get(serverGetOpts);
-        } catch (err) {
-          // Caso o SDK/ambiente não suporte { source: 'server' }, tenta leitura padrão
-          if (err && (err.code === 'unavailable' || /server/i.test(String(err.message || '')))) {
-            throw err;
-          }
-          return await col.doc(docId).get();
+          return await col.doc(docId).get({ source: 'server' });
+        } catch (serverErr) {
+          // Se for erro de rede/indisponibilidade, registra falha específica
+          const code = serverErr && serverErr.code ? serverErr.code : 'erro';
+          throw new Error(`${docId} (${code})`);
         }
       };
       isApplyingRemoteUpdate = true;
       try {
-        // 1. Escala Mensal (público)
-        try {
-          const snap = await fetchDocServer('escala_mensal');
-          if (snap.exists) {
-            const remote = snap.data();
-            if (remote && remote.data && typeof remote.data === 'object') {
-              scheduleData = remote.data;
-              const curY = parseInt(document.getElementById('sched-year').value, 10) || 2027;
-              ensureExpedienteBloqForYear(curY);
-              safeSetItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
-              updatedCount++;
-            }
-          }
-        } catch (e) {
-          errors.push('escala_mensal');
-        }
-        // 2. C.H.P (requer autenticação em algumas regras)
-        try {
-          const snap = await fetchDocServer('chp');
-          if (snap.exists) {
-            const remote = snap.data();
-            if (remote && remote.data && typeof remote.data === 'object') {
-              chpData = remote.data;
-              safeSetItem(CHP_STORAGE_KEY, JSON.stringify(chpData));
-              updatedCount++;
-            }
-          }
-        } catch (e) {
-          if (isAdminAuthenticated()) errors.push('chp');
-        }
-        // 3. Turnos & Atividades
-        try {
-          const snap = await fetchDocServer('turnos');
-          if (snap.exists) {
-            const remote = snap.data();
-            if (remote && Array.isArray(remote.list)) {
-              shiftDefinitions = remote.list;
-              safeSetItem(SHIFTS_STORAGE_KEY, JSON.stringify(shiftDefinitions));
-              updatedCount++;
-            }
-          }
-        } catch (e) {
-          errors.push('turnos');
-        }
-        // 4. Efetivo & Campos Personalizados (quando autorizado/disponível)
-        try {
-          const snap = await fetchDocServer('efetivo');
-          if (snap.exists) {
-            const remote = snap.data();
-            if (remote && Array.isArray(remote.list)) {
-              personnelList = remote.list.map(normalizePersonnelRecord);
-              const curYRef = parseInt(document.getElementById('sched-year').value, 10) || 2027;
-              ensureExpedienteBloqForYear(curYRef);
-              if (Array.isArray(remote.customFieldsSchema)) {
-                customFieldsSchema = remote.customFieldsSchema;
-                safeSetItem(CUSTOM_SCHEMA_STORAGE_KEY, JSON.stringify(customFieldsSchema));
+        const docsToSync = [
+          {
+            id: 'escala_mensal',
+            publicDoc: true,
+            apply: (remote) => {
+              if (remote && remote.data && typeof remote.data === 'object') {
+                scheduleData = remote.data;
+                const curY = parseInt(document.getElementById('sched-year').value, 10) || 2027;
+                ensureExpedienteBloqForYear(curY);
+                safeSetItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+                updatedCount++;
               }
-              safeSetItem(STORAGE_KEY, JSON.stringify(personnelList));
-              updatedCount++;
+            }
+          },
+          {
+            id: 'turnos',
+            publicDoc: true,
+            apply: (remote) => {
+              if (remote && Array.isArray(remote.list)) {
+                shiftDefinitions = remote.list;
+                safeSetItem(SHIFTS_STORAGE_KEY, JSON.stringify(shiftDefinitions));
+                updatedCount++;
+              }
+            }
+          },
+          {
+            id: 'chp',
+            publicDoc: false,
+            apply: (remote) => {
+              if (remote && remote.data && typeof remote.data === 'object') {
+                chpData = remote.data;
+                safeSetItem(CHP_STORAGE_KEY, JSON.stringify(chpData));
+                updatedCount++;
+              }
+            }
+          },
+          {
+            id: 'efetivo',
+            publicDoc: false,
+            apply: (remote) => {
+              if (remote && Array.isArray(remote.list)) {
+                personnelList = remote.list.map(normalizePersonnelRecord);
+                const curYRef = parseInt(document.getElementById('sched-year').value, 10) || 2027;
+                ensureExpedienteBloqForYear(curYRef);
+                if (Array.isArray(remote.customFieldsSchema)) {
+                  customFieldsSchema = remote.customFieldsSchema;
+                  safeSetItem(CUSTOM_SCHEMA_STORAGE_KEY, JSON.stringify(customFieldsSchema));
+                }
+                safeSetItem(STORAGE_KEY, JSON.stringify(personnelList));
+                updatedCount++;
+              }
+            }
+          },
+          {
+            id: 'pfo_mensal',
+            publicDoc: false,
+            apply: (remote) => {
+              if (remote && remote.data && typeof remote.data === 'object') {
+                pfoMonthlyData = remote.data;
+                safeSetItem(PFO_STORAGE_KEY, JSON.stringify(pfoMonthlyData));
+                updatedCount++;
+              }
             }
           }
-        } catch (e) {
-          if (isAdminAuthenticated()) errors.push('efetivo');
-        }
-        // 5. PFO Mensal (quando autorizado/disponível)
-        try {
-          const snap = await fetchDocServer('pfo_mensal');
-          if (snap.exists) {
-            const remote = snap.data();
-            if (remote && remote.data && typeof remote.data === 'object') {
-              pfoMonthlyData = remote.data;
-              safeSetItem(PFO_STORAGE_KEY, JSON.stringify(pfoMonthlyData));
-              updatedCount++;
+        ];
+        for (const item of docsToSync) {
+          if (!item.publicDoc && !isAdminAuthenticated()) continue;
+          try {
+            const snap = await tryFetchDoc(item.id);
+            if (snap.exists) {
+              item.apply(snap.data());
             }
+          } catch (err) {
+            failures.push(err.message || item.id);
           }
-        } catch (e) {
-          if (isAdminAuthenticated()) errors.push('pfo_mensal');
         }
       } finally {
         isApplyingRemoteUpdate = false;
       }
-      // Re-renderiza todas as interfaces com os dados atualizados
       renderBrushPalette();
       applyFilters();
       renderScheduleMatrix();
-      if (!document.getElementById('view-anual').classList.contains('hidden')) {
-        renderAnnualWorkload();
-      }
-      if (!document.getElementById('view-pfo').classList.contains('hidden')) {
-        renderPfoMatrix();
-      }
-      if (!document.getElementById('view-inspsau').classList.contains('hidden')) {
-        renderInspsauTab();
-      }
-      if (!document.getElementById('shifts-modal').classList.contains('hidden')) {
-        renderShiftsList();
-      }
-      if (errors.length === 0 && updatedCount > 0) {
+      if (!document.getElementById('view-anual').classList.contains('hidden')) renderAnnualWorkload();
+      if (!document.getElementById('view-pfo').classList.contains('hidden')) renderPfoMatrix();
+      if (!document.getElementById('view-inspsau').classList.contains('hidden')) renderInspsauTab();
+      if (!document.getElementById('shifts-modal').classList.contains('hidden')) renderShiftsList();
+      if (failures.length === 0 && updatedCount > 0) {
         setCloudSyncStatus('online', 'Sincronizado');
-        showToast('Sincronização forçada concluída direto do Firestore!');
+        showToast(`Sincronização concluída (${updatedCount} coleções atualizadas).`);
       } else if (updatedCount > 0) {
-        setCloudSyncStatus('online', 'Sincronizado');
-        showToast(`Sincronizado (${updatedCount} coleção(ões)). Sem acesso a: ${errors.join(', ')}.`);
+        setCloudSyncStatus('online', 'Parcial');
+        showToast(`Atualizado (${updatedCount}), mas falhou em: ${failures.join(', ')}`);
       } else {
         setCloudSyncStatus('error', 'Falha na sync');
-        showToast('Não foi possível buscar dados do servidor Firestore. Verifique a conexão.');
+        showToast(
+          failures.length
+            ? `Falha ao buscar do servidor: ${failures.join(', ')}`
+            : 'Nenhum documento encontrado no servidor Firestore.'
+        );
       }
       isForceSyncing = false;
       if (btn) btn.disabled = false;
