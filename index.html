@@ -50,23 +50,19 @@
       --matrix-grid: #1e293b;
       --accent-cyan: #06b6d4;
     }
-
     html, body {
       overflow-x: hidden;
       width: 100%;
     }
-
     body {
       background-color: var(--bg-canvas);
       background-image: radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
       background-size: 20px 20px;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
-
     h1, h2, h3 {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     }
-
     /* Scrollbar refinada */
     ::-webkit-scrollbar {
       width: 7px;
@@ -94,21 +90,18 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-
     /* Cabeçalho Operacional Glass / Radar */
     .glass-header {
       background: linear-gradient(135deg, #050c1a 0%, #0d1d38 55%, #09172e 100%);
       box-shadow: 0 4px 24px -2px rgba(4, 9, 20, 0.35);
       border-bottom: 1px solid rgba(56, 189, 248, 0.16);
     }
-
     /* Destaque para cabeçalho de feriado nacional (integrado à paleta Navy + Gold/Amber) */
     .holiday-header {
       background: linear-gradient(180deg, #3b2a0e 0%, #261b08 100%) !important;
       color: #fcd34d !important;
       border-bottom-color: #f59e0b !important;
     }
-
     /* Estilização da Matriz de Escala */
     .matrix-table {
       border-collapse: separate;
@@ -135,7 +128,6 @@
     .matrix-table thead .sticky-col-left {
       z-index: 30;
     }
-
     /* Destaque suave e sofisticado para ATCO do regime EXPEDIENTE */
     .row-expediente-name {
       background: linear-gradient(90deg, #2d1f47 0%, #372657 100%) !important;
@@ -149,7 +141,6 @@
       background-color: #291c40 !important;
       color: #f3e8ff !important;
     }
-
     /* Destaque suave e sofisticado para SUPERVISOR */
     .row-supervisor-name {
       background: linear-gradient(90deg, #102a4c 0%, #163761 100%) !important;
@@ -163,7 +154,6 @@
       background-color: #0e2442 !important;
       color: #e0f2fe !important;
     }
-
     /* Cores operacionais de células editadas/preenchidas (Mantendo fidelidade semântica) */
     .cell-F {
       background: linear-gradient(180deg, #fef08a 0%, #fde047 100%) !important;
@@ -201,14 +191,12 @@
       background-color: #ffffff !important;
       color: #0f172a !important;
     }
-
     /* Seleção múltipla de células */
     .cell-selected {
       box-shadow: inset 0 0 0 2.5px #06b6d4, 0 0 8px rgba(6, 182, 212, 0.45) !important;
       position: relative;
       z-index: 10;
     }
-
     /* Input de digitação direta dentro da célula */
     .direct-cell-input {
       width: 100%;
@@ -240,7 +228,6 @@
     .cell-DISP .direct-cell-input:focus {
       color: #14532d !important;
     }
-
     /* Cartões e seções com acabamento elevado */
     .pro-card {
       background: #ffffff;
@@ -248,7 +235,6 @@
       box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
       transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
-
     /* Animação suave para modais */
     @keyframes modalPop {
       from {
@@ -263,7 +249,6 @@
     .modal-animate {
       animation: modalPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-
     @media (max-width: 640px) {
       /* Evita zoom automático no iOS/Android ao focar campos */
       input[type="text"],
@@ -317,7 +302,6 @@
         padding-right: 8px !important;
       }
     }
-
     /* Modo "Ver Mês Inteiro" */
     .mobile-fit-month .matrix-table .sticky-col-left {
       max-width: 92px !important;
@@ -359,10 +343,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/20 selection:text-cyan-950">
-
   <!-- Input oculto para Importar Backup JSON -->
   <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="handleImportBackupJSON(event)">
-
   <!-- Toast de Notificação -->
   <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
     <div class="bg-navy-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-xs sm:text-sm font-medium">
@@ -370,7 +352,6 @@
       <span id="toast-msg">Operação realizada com sucesso.</span>
     </div>
   </div>
-
   <!-- Barra Flutuante de Edição em Lote (Seleção Múltipla) -->
   <div id="batch-edit-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden w-[95%] max-w-3xl bg-navy-950/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-2xl border border-cyan-500/40">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -397,7 +378,6 @@
       </div>
     </div>
   </div>
-
   <!-- Cabeçalho Operacional Responsivo -->
   <header class="glass-header text-white shadow-lg border-b border-slate-800 sticky top-0 z-30">
     <div class="max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-col gap-2.5">
@@ -421,7 +401,6 @@
             </p>
           </div>
         </div>
-
         <!-- Ações Rápidas & Status (Linha 1 à direita) -->
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto lg:ml-auto lg:justify-end">
           <!-- Indicador de Sincronização Nuvem -->
@@ -429,34 +408,33 @@
             <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="cloud-sync-text" class="hidden sm:inline">Conectando...</span>
           </span>
-
+          <!-- Forçar Sincronização direto do servidor Firestore -->
+          <button type="button" onclick="forceSyncFromFirestore()" id="btn-force-sync" title="Forçar Sincronização: busca direto do servidor do Firestore e atualiza o cache local" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-wait">
+            <i id="force-sync-icon" class="fa-solid fa-arrows-rotate text-cyan-300"></i>
+            <span class="hidden md:inline">Forçar Sincronização</span>
+          </button>
           <!-- Turnos & Atividades -->
           <button type="button" onclick="openShiftsManagerModal()" id="btn-header-shifts" title="Visualizar ou Gerenciar Turnos, Atividades e Cargas Horárias" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-clock"></i>
             <span class="hidden sm:inline">Turnos &amp; Ativ.</span>
           </button>
-
           <!-- Botões Administrativos Compactos -->
           <button type="button" onclick="exportBackupJSON()" title="Salvar Backup Completo (.json) no dispositivo" class="admin-only hidden px-2.5 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 text-xs font-semibold transition items-center gap-1.5 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-download text-indigo-300"></i>
             <span class="hidden xl:inline">Backup</span>
           </button>
-
           <button type="button" onclick="triggerImportBackupJSON()" id="btn-header-restore" title="Restaurar Backup Completo (.json)" class="admin-only hidden px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition items-center gap-1.5 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-upload text-cyan-400"></i>
             <span class="hidden xl:inline">Restaurar</span>
           </button>
-
           <button type="button" onclick="exportCSV()" title="Exportar Cadastro CSV" class="admin-only hidden px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition items-center gap-1.5 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-file-csv text-emerald-400"></i>
             <span class="hidden 2xl:inline">CSV</span>
           </button>
-
           <button type="button" onclick="openFormModal()" id="btn-new-atco-desktop" class="admin-only hidden px-2.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs shadow-md shadow-cyan-950/50 transition items-center gap-1.5 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-plus"></i>
             <span>Novo ATCO</span>
           </button>
-
           <!-- Botão Único de Login Adm / Sair -->
           <button type="button" onclick="handleAuthHeaderClick()" id="btn-auth-header" title="Acesso Administrativo (Login Adm)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <i id="auth-icon-header" class="fa-solid fa-lock text-amber-400"></i>
@@ -464,7 +442,6 @@
           </button>
         </div>
       </div>
-
       <!-- Linha Inferior: Navegação Principal (Abas sempre inteiras e visíveis) -->
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-700/50">
         <nav aria-label="Navegação Principal" class="bg-navy-950/80 backdrop-blur-md p-1 rounded-xl border border-slate-700/70 shadow-inner flex flex-wrap items-center gap-1 w-full sm:w-auto">
@@ -487,7 +464,6 @@
       </div>
     </div>
   </header>
-
   <!-- Aviso discreto caso aberto via content:// (Android Downloads) -->
   <div id="content-protocol-banner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 px-3 sm:px-6 py-2 text-xs">
     <div class="max-w-[1680px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -500,15 +476,12 @@
       </button>
     </div>
   </div>
-
   <!-- Conteúdo Principal -->
   <main class="flex-1 max-w-[1680px] w-full mx-auto px-2.5 sm:px-6 lg:px-8 py-3.5 sm:py-5 space-y-4 sm:space-y-5">
-
     <!-- =====================================================================
          ABA 1 (PRINCIPAL): PROPOSIÇÃO DE ESCALA MENSAL (MATRIZ INTERATIVA)
          ===================================================================== -->
     <div id="view-escala" class="space-y-3.5 sm:space-y-4">
-
       <!-- Barra de Controle Superior da Grade -->
       <section class="pro-card rounded-2xl p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
         <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
@@ -528,7 +501,6 @@
                 <option value="TODOS_EFETIVO">TODOS (Escala + Expediente)</option>
               </select>
             </div>
-
             <!-- Mês e Ano lado a lado no mobile -->
             <div class="grid grid-cols-2 sm:flex items-center gap-2">
               <div class="flex items-center justify-between gap-1.5 bg-slate-100 px-2.5 py-2 rounded-xl border border-slate-200">
@@ -548,7 +520,6 @@
                   <option value="12">12 - DEZ</option>
                 </select>
               </div>
-
               <div class="flex items-center justify-between gap-1.5 bg-slate-100 px-2.5 py-2 rounded-xl border border-slate-200">
                 <label for="sched-year" class="text-[11px] sm:text-xs font-bold uppercase text-slate-500">Ano:</label>
                 <select id="sched-year" onchange="handleScheduleYearChange()" class="bg-white text-navy-900 font-mono text-xs sm:text-sm font-bold rounded-lg px-2 py-1 border border-slate-300 focus:outline-none focus:border-cyan-500 w-full sm:w-auto">
@@ -559,7 +530,6 @@
               </div>
             </div>
           </div>
-
           <!-- Ações Rápidas da Escala -->
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
             <button onclick="undoLastAction()" id="btn-undo-action" disabled title="Desfazer última alteração na grade (Ctrl+Z)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-900 border border-slate-200 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
@@ -597,7 +567,6 @@
             </button>
           </div>
         </div>
-
         <!-- Paleta de Modo de Preenchimento e Pincel Rápido -->
         <div class="pt-3 border-t border-slate-100 space-y-2">
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="brush-palette-container">
@@ -611,7 +580,6 @@
           </div>
         </div>
       </section>
-
       <!-- MATRIZ PRINCIPAL DA PROPOSIÇÃO DE ESCALA -->
       <section id="matrix-scroll-wrapper" class="rounded-2xl shadow-matrix border border-slate-700/90 bg-[#091829] ring-1 ring-cyan-500/10">
         <div class="overflow-auto max-h-[68dvh] sm:max-h-[72vh] rounded-2xl relative">
@@ -620,7 +588,6 @@
           </table>
         </div>
       </section>
-
       <!-- QUADRO DE REGRAS DE PROPOSIÇÃO DE ESCALA -->
       <section class="rounded-2xl overflow-hidden shadow-lg border border-slate-700/90 bg-gradient-to-br from-[#091629] to-[#0f2340] text-white grid grid-cols-1 lg:grid-cols-12">
         <div class="lg:col-span-3 bg-[#060f1d]/90 p-5 sm:p-6 flex flex-col items-center justify-center text-center border-b lg:border-b-0 lg:border-r border-slate-700/80">
@@ -632,7 +599,6 @@
           </span>
           <span class="text-[11px] text-slate-400 mt-1 font-mono">Padrão Operacional APP-CT</span>
         </div>
-
         <div class="lg:col-span-9 flex flex-col">
           <div class="bg-rose-950/80 py-2.5 px-4 flex items-center justify-center gap-2 border-b border-rose-800/60">
             <i class="fa-solid fa-triangle-exclamation text-amber-400 text-xs sm:text-sm"></i>
@@ -661,7 +627,6 @@
         </div>
       </section>
     </div>
-
     <!-- =====================================================================
          ABA 2: CONTABILIZAÇÃO DE CARGA HORÁRIA ANUAL & MANUTENÇÃO CHT (EXPEDIENTE)
          ===================================================================== -->
@@ -676,7 +641,6 @@
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">Consolidação automática de horas trabalhadas (C.H.T) e previstas (C.H.P) ao longo dos 12 meses.</p>
           </div>
-
           <div class="flex flex-wrap items-center gap-2">
             <!-- Ano -->
             <div class="flex items-center gap-2 bg-navy-900 text-white px-3 py-2 rounded-xl">
@@ -687,7 +651,6 @@
                 <option value="2028">2028</option>
               </select>
             </div>
-
             <!-- Filtro Grupo / Regime -->
             <select id="annual-group" onchange="renderAnnualWorkload()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-cyan-500">
               <option value="TODOS">Todos os ATCOs</option>
@@ -699,25 +662,21 @@
               <option value="OPERADORES">Operadores</option>
               <option value="COM_HORAS">Somente com Horas Lançadas</option>
             </select>
-
             <!-- Busca por nome -->
             <div class="relative flex-1 sm:flex-initial">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
               <input type="text" id="annual-search" oninput="renderAnnualWorkload()" placeholder="Filtrar militar..." class="w-full sm:w-44 pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-cyan-500">
             </div>
-
             <button onclick="exportAnnualCSV()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
               <i class="fa-solid fa-file-csv text-emerald-400"></i>
               <span>Exportar Anual CSV</span>
             </button>
-
             <button type="button" onclick="switchTab('escala')" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
               <i class="fa-solid fa-arrow-left"></i>
               <span>Voltar para a Escala</span>
             </button>
           </div>
         </div>
-
         <!-- KPIs Resumo Anual -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
@@ -738,7 +697,6 @@
           </div>
         </div>
       </section>
-
       <!-- Tabela Consolidada Anual (Mês a Mês + Totais) -->
       <section class="pro-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -771,7 +729,6 @@
           </table>
         </div>
       </section>
-
       <!-- PAINEL DE MANUTENÇÃO DE CHT (SOMENTE ADM LOGADO) -->
       <section id="expediente-maintenance-section" class="admin-only hidden bg-white rounded-2xl shadow-sm border border-purple-200 overflow-hidden">
         <div class="bg-gradient-to-r from-[#2b1f42] to-navy-900 px-4 py-3.5 text-white flex flex-col md:flex-row md:items-center justify-between gap-2">
@@ -789,7 +746,6 @@
             <span class="px-2 py-1 rounded bg-purple-500/20 text-purple-200 border border-purple-400/30">Data Hab. Opcional</span>
           </div>
         </div>
-
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse font-mono text-xs">
             <thead>
@@ -818,7 +774,6 @@
         </div>
       </section>
     </div>
-
     <!-- =====================================================================
          NOVA ABA: CONTROLE DE PFO (MATRIZ MENSAL POR MILITAR - SOMENTE ADM LOGADO)
          ===================================================================== -->
@@ -832,7 +787,6 @@
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">Exibindo somente os ATCOs cadastrados com <strong>PFO: TEM</strong>. Marque ou desmarque as caixas de seleção para cada mês.</p>
           </div>
-
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center gap-2 bg-navy-900 text-white px-3 py-2 rounded-xl">
               <label for="pfo-year" class="text-xs font-bold uppercase text-slate-300">Ano:</label>
@@ -842,24 +796,20 @@
                 <option value="2028">2028</option>
               </select>
             </div>
-
             <div class="relative flex-1 sm:flex-initial">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
               <input type="text" id="pfo-search" oninput="renderPfoMatrix()" placeholder="Filtrar militar..." class="w-full sm:w-48 pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-cyan-500">
             </div>
-
             <button onclick="exportPfoCSV()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
               <i class="fa-solid fa-file-csv text-emerald-400"></i>
               <span>Exportar PFO CSV</span>
             </button>
-
             <button type="button" onclick="switchTab('escala')" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
               <i class="fa-solid fa-arrow-left"></i>
               <span>Voltar para a Escala</span>
             </button>
           </div>
         </div>
-
         <!-- KPIs PFO -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
           <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-200">
@@ -872,7 +822,6 @@
           </div>
         </div>
       </section>
-
       <!-- Tabela Matriz Mensal PFO -->
       <section class="pro-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -902,7 +851,6 @@
         </div>
       </section>
     </div>
-
     <!-- =====================================================================
          NOVA ABA: CONTROLE DE INSPSAU (SOMENTE ADM LOGADO)
          ===================================================================== -->
@@ -918,7 +866,6 @@
               Cálculo automático de dias restantes até o vencimento com base na data de hoje (<strong id="inspsau-today-label" class="font-mono text-navy-900">--/--/----</strong>). Edite validade, agendamento, Letra G e observações diretamente na tabela.
             </p>
           </div>
-
           <div class="flex flex-wrap items-center gap-2">
             <select id="insp-tab-status-filter" onchange="renderInspsauTab()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-cyan-500">
               <option value="TODOS">Status: Todos</option>
@@ -927,30 +874,25 @@
               <option value="VALIDA">Válida (&gt;60 dias)</option>
               <option value="SEM_DATA">Sem Data (-)</option>
             </select>
-
             <select id="insp-tab-letrag-filter" onchange="renderInspsauTab()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-cyan-500">
               <option value="TODOS">Letra G: Todos</option>
               <option value="SIM">Com Letra G (SIM)</option>
               <option value="NÃO">Sem Letra G (NÃO)</option>
             </select>
-
             <div class="relative flex-1 sm:flex-initial">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
               <input type="text" id="insp-tab-search" oninput="renderInspsauTab()" placeholder="Filtrar militar ou obs..." class="w-full sm:w-48 pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-cyan-500">
             </div>
-
             <button onclick="exportInspsauCSV()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
               <i class="fa-solid fa-file-csv text-emerald-400"></i>
               <span>Exportar INSPSAU CSV</span>
             </button>
-
             <button type="button" onclick="switchTab('escala')" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
               <i class="fa-solid fa-arrow-left"></i>
               <span>Voltar para a Escala</span>
             </button>
           </div>
         </div>
-
         <!-- KPIs INSPSAU -->
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2 border-t border-slate-100">
           <div onclick="setInspQuickFilter('VENCIDA')" class="cursor-pointer bg-rose-50 hover:bg-rose-100/80 rounded-xl p-3 border border-rose-200 transition">
@@ -975,7 +917,6 @@
           </div>
         </div>
       </section>
-
       <!-- Tabela de Controle de INSPSAU -->
       <section class="pro-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -1000,12 +941,10 @@
         </div>
       </section>
     </div>
-
     <!-- =====================================================================
          ABA 3: EFETIVO & CADASTRO DE ATCOs (SOMENTE ADM AUTENTICADO)
          ===================================================================== -->
     <div id="view-cadastro" class="hidden space-y-4 sm:space-y-5">
-
       <!-- Barra de Retorno Rápido para a Escala -->
       <div class="bg-navy-900 text-white rounded-2xl px-4 py-3 shadow-sm border border-slate-700 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -1017,7 +956,6 @@
           <span>Voltar para a Escala</span>
         </button>
       </div>
-
       <!-- Painel de Indicadores (KPIs) -->
       <section aria-label="Indicadores Operacionais" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col justify-between relative overflow-hidden">
@@ -1038,7 +976,6 @@
             <span class="text-cyan-700 font-medium">Órgão: APP-CT</span>
           </div>
         </div>
-
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col justify-between">
           <div class="flex items-center justify-between mb-2">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Distribuição por Regime</p>
@@ -1060,7 +997,6 @@
           </div>
           <p class="text-[11px] text-slate-400 mt-1">Toque para filtrar</p>
         </div>
-
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col justify-between">
           <div class="flex items-center justify-between mb-2">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Habilitação (CHT)</p>
@@ -1086,7 +1022,6 @@
           </div>
           <p class="text-[11px] text-slate-400 mt-1">SUP • INST • OPE • EST</p>
         </div>
-
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col justify-between">
           <div class="flex items-center justify-between mb-2">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status INSPSAU</p>
@@ -1113,7 +1048,6 @@
           <p class="text-[11px] text-slate-400 mt-1">Vencida • &le;60 dias • Válida • S/D</p>
         </div>
       </section>
-
       <!-- Barra de Busca e Filtros Combinados -->
       <section class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/90 space-y-3">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
@@ -1122,7 +1056,6 @@
             <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Buscar Nome Guerra, Indicativo, SARAM, LPNA..."
               class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 transition">
           </div>
-
           <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
             <select id="filter-pg" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-cyan-500">
               <option value="">P/G: Todos</option>
@@ -1131,7 +1064,6 @@
               <option value="2S">2S</option>
               <option value="3S">3S</option>
             </select>
-
             <select id="filter-cht" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-cyan-500">
               <option value="">CHT: Todas</option>
               <option value="SUPERVISOR">SUPERVISOR</option>
@@ -1139,14 +1071,12 @@
               <option value="OPERADOR">OPERADOR</option>
               <option value="ESTAGIÁRIO">ESTAGIÁRIO</option>
             </select>
-
             <select id="filter-regime" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-cyan-500">
               <option value="">Regime: Todos</option>
               <option value="ESCALA">ESCALA</option>
               <option value="EXPEDIENTE">EXPEDIENTE</option>
               <option value="ESTÁGIO">ESTÁGIO</option>
             </select>
-
             <select id="filter-inspsau" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-cyan-500">
               <option value="">INSPSAU: Todas</option>
               <option value="VENCIDA">Vencida</option>
@@ -1154,21 +1084,18 @@
               <option value="VALIDA">Válida</option>
               <option value="SEM_DATA">Sem Data (-)</option>
             </select>
-
             <select id="filter-pfo" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-cyan-500">
               <option value="">PFO: Todos</option>
               <option value="TEM">TEM</option>
               <option value="QUER FAZER">QUER FAZER</option>
               <option value="NÃO">NÃO</option>
             </select>
-
             <button onclick="resetFilters()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 border border-slate-200">
               <i class="fa-solid fa-filter-circle-xmark text-slate-500"></i>
               <span>Limpar</span>
             </button>
           </div>
         </div>
-
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
           <div class="flex items-center gap-2">
             <button onclick="openFormModal()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold transition flex items-center gap-1.5">
@@ -1183,7 +1110,6 @@
           </div>
         </div>
       </section>
-
       <!-- Tabela Principal Interativa -->
       <section class="pro-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -1230,7 +1156,6 @@
             </tbody>
           </table>
         </div>
-
         <div id="empty-state" class="hidden py-12 px-4 text-center">
           <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
             <i class="fa-solid fa-radar text-2xl"></i>
@@ -1243,9 +1168,7 @@
         </div>
       </section>
     </div>
-
   </main>
-
   <!-- Rodapé -->
   <footer class="bg-white/90 backdrop-blur-sm border-t border-slate-200/90 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
     <div class="max-w-[1680px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 text-center sm:text-left">
@@ -1257,7 +1180,6 @@
       </div>
     </div>
   </footer>
-
   <!-- MODAL 1: CARTÃO INDIVIDUAL DO MILITAR -->
   <div id="detail-modal" class="fixed inset-0 z-40 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="modal-animate bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200/90 overflow-hidden my-auto">
@@ -1280,7 +1202,6 @@
           <i class="fa-solid fa-xmark text-xl"></i>
         </button>
       </div>
-
       <div class="p-4 sm:p-6 space-y-5 max-h-[74vh] overflow-y-auto">
         <div>
           <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 border-b border-slate-200 pb-2 mb-3 flex items-center gap-2">
@@ -1326,7 +1247,6 @@
             </div>
           </div>
         </div>
-
         <div>
           <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 border-b border-slate-200 pb-2 mb-3 flex items-center gap-2">
             <i class="fa-solid fa-plane-departure text-cyan-600"></i> Habilitação Operacional, Idiomas &amp; Controle
@@ -1377,7 +1297,6 @@
             </div>
           </div>
         </div>
-
         <!-- Campos Personalizados Dinâmicos no Cartão -->
         <div id="det-custom-fields-wrapper" class="hidden">
           <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 border-b border-slate-200 pb-2 mb-3 flex items-center gap-2">
@@ -1387,7 +1306,6 @@
             <!-- Renderizado dinamicamente -->
           </div>
         </div>
-
         <div>
           <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 border-b border-slate-200 pb-2 mb-3 flex items-center gap-2">
             <i class="fa-solid fa-address-book text-cyan-600"></i> Contato Operacional
@@ -1412,7 +1330,6 @@
           </div>
         </div>
       </div>
-
       <div class="bg-slate-50 px-4 sm:px-6 py-3.5 border-t border-slate-200 flex items-center justify-between gap-2">
         <button id="detail-modal-delete-btn" onclick="deleteCurrentPersonnel()" class="admin-only hidden px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs sm:text-sm font-semibold transition items-center gap-1.5">
           <i class="fa-solid fa-trash-can"></i> Excluir ATCO
@@ -1428,7 +1345,6 @@
       </div>
     </div>
   </div>
-
   <!-- MODAL 2: FORMULÁRIO DE CADASTRO / EDIÇÃO DE ATCO -->
   <div id="form-modal" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="modal-animate bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200/90 overflow-hidden my-auto">
@@ -1440,10 +1356,8 @@
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-
       <form id="personnel-form" onsubmit="savePersonnel(event)" class="p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[80vh] overflow-y-auto text-sm">
         <input type="hidden" id="form-id">
-
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nº Ordem *</label>
@@ -1470,7 +1384,6 @@
             </select>
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nome de Guerra *</label>
@@ -1481,7 +1394,6 @@
             <input type="text" id="f-nomeCompleto" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl uppercase focus:outline-none focus:border-cyan-500">
           </div>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-100">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">OM</label>
@@ -1508,7 +1420,6 @@
             <input type="text" id="f-idMil" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono focus:outline-none focus:border-cyan-500">
           </div>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-2 border-t border-slate-100">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">CHT *</label>
@@ -1540,7 +1451,6 @@
             <input type="text" id="f-chave" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono focus:outline-none focus:border-cyan-500">
           </div>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Função</label>
@@ -1575,7 +1485,6 @@
             <input type="text" id="f-dataHabilitacao" placeholder="DD/MM/AAAA" class="w-full px-3 py-2 bg-purple-50/50 border border-purple-200 rounded-xl font-mono focus:outline-none focus:border-purple-500">
           </div>
         </div>
-
         <!-- Seção de Campos Personalizados Dinâmicos -->
         <div class="pt-3 border-t border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1593,7 +1502,6 @@
             <!-- Renderizado dinamicamente -->
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">CPF</label>
@@ -1608,7 +1516,6 @@
             <input type="email" id="f-email" placeholder="militar@fab.mil.br" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono focus:outline-none focus:border-cyan-500">
           </div>
         </div>
-
         <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-200">
           <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition">
             Cancelar
@@ -1620,7 +1527,6 @@
       </form>
     </div>
   </div>
-
   <!-- MODAL 3: GERENCIADOR DE TURNOS E ATIVIDADES -->
   <div id="shifts-modal" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="modal-animate bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200/90 overflow-hidden my-auto">
@@ -1635,7 +1541,6 @@
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-
       <div class="p-4 sm:p-6 space-y-5 max-h-[78vh] overflow-y-auto">
         <!-- Formulário de Adição / Edição de Turno ou Atividade -->
         <form id="shift-form" onsubmit="saveShiftDefinition(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
@@ -1689,7 +1594,6 @@
             </div>
           </div>
         </form>
-
         <!-- Lista de Turnos e Atividades Cadastrados -->
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -1708,7 +1612,6 @@
             </tbody>
           </table>
         </div>
-
         <div class="flex items-center justify-between pt-2">
           <button type="button" id="btn-restore-default-shifts" onclick="restoreDefaultShifts()" class="text-xs text-amber-700 hover:underline font-semibold flex items-center gap-1">
             <i class="fa-solid fa-rotate-left"></i> Restaurar Padrão
@@ -1720,7 +1623,6 @@
       </div>
     </div>
   </div>
-
   <!-- MODAL 4: EDIÇÃO RÁPIDA DE CÉLULA DA ESCALA -->
   <div id="cell-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-animate bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200/90 overflow-hidden">
@@ -1752,7 +1654,6 @@
       </div>
     </div>
   </div>
-
   <!-- MODAL DE LOGIN ADM (FIREBASE AUTH) -->
   <div id="login-modal" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-animate bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200/90 overflow-hidden">
@@ -1770,25 +1671,20 @@
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-
       <form id="login-form" onsubmit="submitLoginForm(event)" class="p-5 space-y-4 text-sm">
         <div class="bg-cyan-50 border border-cyan-200/80 rounded-xl p-3 text-xs text-cyan-950 leading-relaxed">
           <i class="fa-solid fa-circle-info text-cyan-600 mr-1"></i>
           Sem login é possível consultar a <strong>Carga Horária Anual</strong> e editar os <strong>turnos/atividades</strong> na escala. Faça login administrativo para acessar PFO, INSPSAU, Manutenção de CHT e Cadastro de ATCOs.
         </div>
-
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1">E-mail Cadastrado</label>
           <input type="email" id="login-email" required placeholder="adm@fab.mil.br" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-cyan-500">
         </div>
-
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Senha</label>
           <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-cyan-500">
         </div>
-
         <p id="login-error-msg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
-
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">
             Cancelar
@@ -1801,7 +1697,6 @@
       </form>
     </div>
   </div>
-
   <!-- MODAL 5: CONFIRMAÇÃO PERSONALIZADA -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-animate bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200/90 p-6">
@@ -1822,13 +1717,11 @@
       </div>
     </div>
   </div>
-
   <script>
     // =========================================================================
     // ARMAZENAMENTO SEGURO (BLINDADO CONTRA content://, file:// E SANDBOX)
     // =========================================================================
     const memoryFallbackStorage = {};
-
     function safeGetItem(key) {
       try {
         return window.localStorage.getItem(key);
@@ -1838,7 +1731,6 @@
           : null;
       }
     }
-
     function safeSetItem(key, value) {
       memoryFallbackStorage[key] = value;
       try {
@@ -1847,7 +1739,6 @@
         // Fallback silencioso para memória RAM quando o protocolo bloqueia localStorage
       }
     }
-
     // =========================================================================
     // DADOS ORIGINAIS EXATOS DA PLANILHA (46 REGISTROS - ABA CADASTRO)
     // =========================================================================
@@ -1901,7 +1792,6 @@
       {"id": 47, "num": 47, "nomeGuerra": "CASTRO", "pg": "3S", "esp": "BCT", "nomeCompleto": "RAFAEL DE CASTRO COSTA", "om": "DTECA-CT", "setor": "APP-CT", "sexo": "M", "nasc": "13/06/2006", "praca": "16/01/2025", "saram": "7711956", "idMil": "732652", "cpf": "050.914.912-01", "funcao": "-", "pfo": "NÃO", "regime": "ESTÁGIO", "cht": "ESTAGIÁRIO", "lpna": "", "indicativo": "", "eplis": "2026-4", "vencEplis": "", "embryRiddle": "", "telefone": "(95) 981141110", "email": "", "chave": "", "inspsau": "18/11/2027", "inspsauAgendamento": "", "inspsauLetraG": "NÃO", "inspsauObs": "", "dataHabilitacao": "", "customFields": {}},
       {"id": 48, "num": 48, "nomeGuerra": "SALVADOR", "pg": "3S", "esp": "BCT", "nomeCompleto": "PEDRO CÈSAR OLIVEIRA SALVADOR", "om": "DTCEA-CT", "setor": "APP-CT", "sexo": "M", "nasc": "03/05/2005", "praca": "26/01/2025", "saram": "7715030", "idMil": "732598", "cpf": "444.371.798-62", "funcao": "-", "pfo": "NÃO", "regime": "ESTÁGIO", "cht": "ESTAGIÁRIO", "lpna": "", "indicativo": "", "eplis": "2026-5", "vencEplis": "", "embryRiddle": "", "telefone": "(12)991306535", "email": "", "chave": "", "inspsau": "", "inspsauAgendamento": "", "inspsauLetraG": "NÃO", "inspsauObs": "", "dataHabilitacao": "", "customFields": {}}
     ];
-
     // =========================================================================
     // TURNOS E ATIVIDADES PADRÃO GERENCIÁVEIS PELO GESTOR (EM MINUTOS)
     // =========================================================================
@@ -1921,7 +1811,6 @@
       { code: 'P',   type: 'TURNO', minutes: 360, group: 'OUTRO', desc: 'Pernoite / Noturno (06:00)' },
       { code: 'AT',  type: 'ATIVIDADE', minutes: 480, group: 'OUTRO', desc: 'Atividade Operacional / Administrativa (08:00)' }
     ];
-
     // =========================================================================
     // CONSTANTES E ESTADO DA APLICAÇÃO
     // =========================================================================
@@ -1931,9 +1820,7 @@
     const SHIFTS_STORAGE_KEY = 'appct_turnos_config_v3';
     const PFO_STORAGE_KEY = 'appct_controle_pfo_v1';
     const CUSTOM_SCHEMA_STORAGE_KEY = 'appct_custom_fields_schema_v1';
-
     const SUPERVISOR_GROUP_IDS = [6, 8, 10, 12, 16, 17, 18, 19, 20, 21];
-
     let personnelList = [];
     let filteredList = [];
     let shiftDefinitions = [];
@@ -1941,24 +1828,20 @@
     let chpData = {};
     let pfoMonthlyData = {}; // { "2027": { "1": { 1: "OK", 2: "DISP", ... } } }
     let customFieldsSchema = []; // [ { key: "curso_x", label: "Curso X", type: "text" } ]
-
     // Pilha de histórico para Desfazer (Ctrl+Z)
     const MAX_UNDO_HISTORY = 50;
     let undoStack = [];
-
     let activeBrush = 'TYPE';
     let isPaintingMouse = false;
     let isSelectingMouse = false;
     let selectionAnchor = null;
     let selectedCells = new Set();
     let cellModalContext = null;
-
     let showSensitive = false;
     let sortState = { field: 'num', asc: true };
     let selectedDetailId = null;
     let modalCpfRevealed = false;
     let currentActiveTab = 'escala';
-
     // =========================================================================
     // UTILITÁRIOS DE DATA ATUAL (INSPSAU & REFERÊNCIAS)
     // =========================================================================
@@ -1966,12 +1849,10 @@
       const now = new Date();
       return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
     }
-
     function formatTodayBR() {
       const now = new Date();
       return `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
     }
-
     function updateTodayLabels() {
       const todayStr = formatTodayBR();
       const hdr = document.getElementById('header-ref-date');
@@ -1981,7 +1862,6 @@
       const kpiBadge = document.getElementById('kpi-insp-ref-badge');
       if (kpiBadge) kpiBadge.textContent = todayStr;
     }
-
     // =========================================================================
     // SISTEMA DE DESFAZER (UNDO / CTRL+Z)
     // =========================================================================
@@ -1996,7 +1876,6 @@
       }
       updateUndoButtonUI();
     }
-
     function updateUndoButtonUI() {
       const btn = document.getElementById('btn-undo-action');
       const badge = document.getElementById('undo-count-badge');
@@ -2012,7 +1891,6 @@
         if (badge) badge.classList.add('hidden');
       }
     }
-
     function undoLastAction() {
       if (undoStack.length === 0) {
         showToast('Nada para desfazer.');
@@ -2029,7 +1907,6 @@
       }
       showToast(`Desfeito (${snapshot.description}).`);
     }
-
     // =========================================================================
     // INTEGRAÇÃO FIREBASE (CLOUD FIRESTORE + AUTHENTICATION)
     // =========================================================================
@@ -2041,7 +1918,6 @@
       messagingSenderId: "185416167208",
       appId: "1:185416167208:web:4d716bc08aaec53f396a1d"
     };
-
     let firebaseApp = null;
     let firebaseAuth = null;
     let firebaseDb = null;
@@ -2054,18 +1930,15 @@
       pfo: false
     };
     let isApplyingRemoteUpdate = false;
-
     function isAdminAuthenticated() {
       return Boolean(currentUser);
     }
-
     function requireAdminAuth(actionLabel = 'realizar esta alteração') {
       if (isAdminAuthenticated()) return true;
       showToast(`Login Adm necessário para ${actionLabel}.`);
       openLoginModal();
       return false;
     }
-
     function setCloudSyncStatus(state, text) {
       const dot = document.getElementById('cloud-sync-dot');
       const label = document.getElementById('cloud-sync-text');
@@ -2082,11 +1955,9 @@
       }
       label.textContent = text;
     }
-
     function updateAuthUI() {
       const logged = isAdminAuthenticated();
       const emailShort = logged && currentUser.email ? currentUser.email.split('@')[0] : '';
-
       const iconH = document.getElementById('auth-icon-header');
       const labelH = document.getElementById('auth-label-header');
       const btnH = document.getElementById('btn-auth-header');
@@ -2103,7 +1974,6 @@
           btnH.classList.remove('border-emerald-500/50', 'bg-emerald-950/40');
         }
       }
-
       // Exibe todas as ferramentas e abas administrativas quando logado
       document.querySelectorAll('.admin-only').forEach(el => {
         if (logged) {
@@ -2116,16 +1986,13 @@
           el.classList.remove('flex');
         }
       });
-
       // Se deslogar enquanto estiver em abas restritas, redireciona para Proposição
       if (!logged && (currentActiveTab === 'cadastro' || currentActiveTab === 'pfo' || currentActiveTab === 'inspsau')) {
         switchTab('escala');
       }
-
       if (!logged && showSensitive) {
         showSensitive = false;
       }
-
       const shiftForm = document.getElementById('shift-form');
       const restoreShiftsBtn = document.getElementById('btn-restore-default-shifts');
       if (shiftForm) {
@@ -2136,14 +2003,12 @@
         if (logged) restoreShiftsBtn.classList.remove('hidden');
         else restoreShiftsBtn.classList.add('hidden');
       }
-
       const btnRevealCpf = document.getElementById('btn-reveal-cpf');
       if (btnRevealCpf) {
         if (logged) btnRevealCpf.classList.remove('hidden');
         else btnRevealCpf.classList.add('hidden');
       }
     }
-
     function handleAuthHeaderClick() {
       if (isAdminAuthenticated()) {
         openConfirmModal(
@@ -2161,7 +2026,6 @@
         openLoginModal();
       }
     }
-
     function openLoginModal() {
       const errEl = document.getElementById('login-error-msg');
       if (errEl) {
@@ -2174,11 +2038,9 @@
         if (inp) inp.focus();
       }, 60);
     }
-
     function closeLoginModal() {
       document.getElementById('login-modal').classList.add('hidden');
     }
-
     function submitLoginForm(event) {
       event.preventDefault();
       if (!firebaseAuth) {
@@ -2189,11 +2051,9 @@
       const password = document.getElementById('login-password').value;
       const errEl = document.getElementById('login-error-msg');
       const submitBtn = document.getElementById('login-submit-btn');
-
       errEl.classList.add('hidden');
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Entrando...</span>';
-
       firebaseAuth.signInWithEmailAndPassword(email, password)
         .then(() => {
           document.getElementById('login-password').value = '';
@@ -2217,7 +2077,6 @@
           submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Entrar</span>';
         });
     }
-
     function initFirebaseIntegration() {
       if (typeof firebase === 'undefined') {
         setCloudSyncStatus('error', 'Offline (Local)');
@@ -2228,9 +2087,7 @@
         firebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
         firebaseAuth = firebase.auth();
         firebaseDb = firebase.firestore();
-
         firebaseDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-
         firebaseAuth.onAuthStateChanged((user) => {
           currentUser = user || null;
           updateAuthUI();
@@ -2249,7 +2106,6 @@
             renderShiftsList();
           }
         });
-
         setupFirestoreListeners();
       } catch (err) {
         console.error('Erro ao inicializar Firebase:', err);
@@ -2257,7 +2113,6 @@
         updateAuthUI();
       }
     }
-
     function normalizePersonnelRecord(p) {
       return {
         ...p,
@@ -2270,11 +2125,9 @@
         customFields: (p.customFields && typeof p.customFields === 'object') ? p.customFields : {}
       };
     }
-
     function setupFirestoreListeners() {
       if (!firebaseDb) return;
       const col = firebaseDb.collection('appct_dados');
-
       col.doc('escala_mensal').onSnapshot((docSnap) => {
         if (docSnap.exists) {
           const remote = docSnap.data();
@@ -2299,7 +2152,6 @@
         console.warn('Firestore escala_mensal:', err);
         setCloudSyncStatus('error', 'Sem permissão/Offline');
       });
-
       col.doc('efetivo').onSnapshot((docSnap) => {
         if (docSnap.exists) {
           const remote = docSnap.data();
@@ -2333,7 +2185,6 @@
       }, (err) => {
         console.warn('Firestore efetivo:', err);
       });
-
       col.doc('turnos').onSnapshot((docSnap) => {
         if (docSnap.exists) {
           const remote = docSnap.data();
@@ -2358,7 +2209,6 @@
       }, (err) => {
         console.warn('Firestore turnos:', err);
       });
-
       col.doc('chp').onSnapshot((docSnap) => {
         if (docSnap.exists) {
           const remote = docSnap.data();
@@ -2379,7 +2229,6 @@
       }, (err) => {
         console.warn('Firestore chp:', err);
       });
-
       col.doc('pfo_mensal').onSnapshot((docSnap) => {
         if (docSnap.exists) {
           const remote = docSnap.data();
@@ -2400,7 +2249,147 @@
         console.warn('Firestore pfo_mensal:', err);
       });
     }
-
+    let isForceSyncing = false;
+    async function forceSyncFromFirestore() {
+      if (isForceSyncing) return;
+      if (!firebaseDb || typeof firebase === 'undefined') {
+        showToast('Firebase indisponível no momento.');
+        return;
+      }
+      isForceSyncing = true;
+      const btn = document.getElementById('btn-force-sync');
+      const icon = document.getElementById('force-sync-icon');
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('fa-spin');
+      setCloudSyncStatus('syncing', 'Forçando sync...');
+      const col = firebaseDb.collection('appct_dados');
+      const serverGetOpts = { source: 'server' };
+      const errors = [];
+      let updatedCount = 0;
+      const fetchDocServer = async (docId) => {
+        try {
+          return await col.doc(docId).get(serverGetOpts);
+        } catch (err) {
+          // Caso o SDK/ambiente não suporte { source: 'server' }, tenta leitura padrão
+          if (err && (err.code === 'unavailable' || /server/i.test(String(err.message || '')))) {
+            throw err;
+          }
+          return await col.doc(docId).get();
+        }
+      };
+      isApplyingRemoteUpdate = true;
+      try {
+        // 1. Escala Mensal (público)
+        try {
+          const snap = await fetchDocServer('escala_mensal');
+          if (snap.exists) {
+            const remote = snap.data();
+            if (remote && remote.data && typeof remote.data === 'object') {
+              scheduleData = remote.data;
+              const curY = parseInt(document.getElementById('sched-year').value, 10) || 2027;
+              ensureExpedienteBloqForYear(curY);
+              safeSetItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+              updatedCount++;
+            }
+          }
+        } catch (e) {
+          errors.push('escala_mensal');
+        }
+        // 2. C.H.P (requer autenticação em algumas regras)
+        try {
+          const snap = await fetchDocServer('chp');
+          if (snap.exists) {
+            const remote = snap.data();
+            if (remote && remote.data && typeof remote.data === 'object') {
+              chpData = remote.data;
+              safeSetItem(CHP_STORAGE_KEY, JSON.stringify(chpData));
+              updatedCount++;
+            }
+          }
+        } catch (e) {
+          if (isAdminAuthenticated()) errors.push('chp');
+        }
+        // 3. Turnos & Atividades
+        try {
+          const snap = await fetchDocServer('turnos');
+          if (snap.exists) {
+            const remote = snap.data();
+            if (remote && Array.isArray(remote.list)) {
+              shiftDefinitions = remote.list;
+              safeSetItem(SHIFTS_STORAGE_KEY, JSON.stringify(shiftDefinitions));
+              updatedCount++;
+            }
+          }
+        } catch (e) {
+          errors.push('turnos');
+        }
+        // 4. Efetivo & Campos Personalizados (quando autorizado/disponível)
+        try {
+          const snap = await fetchDocServer('efetivo');
+          if (snap.exists) {
+            const remote = snap.data();
+            if (remote && Array.isArray(remote.list)) {
+              personnelList = remote.list.map(normalizePersonnelRecord);
+              const curYRef = parseInt(document.getElementById('sched-year').value, 10) || 2027;
+              ensureExpedienteBloqForYear(curYRef);
+              if (Array.isArray(remote.customFieldsSchema)) {
+                customFieldsSchema = remote.customFieldsSchema;
+                safeSetItem(CUSTOM_SCHEMA_STORAGE_KEY, JSON.stringify(customFieldsSchema));
+              }
+              safeSetItem(STORAGE_KEY, JSON.stringify(personnelList));
+              updatedCount++;
+            }
+          }
+        } catch (e) {
+          if (isAdminAuthenticated()) errors.push('efetivo');
+        }
+        // 5. PFO Mensal (quando autorizado/disponível)
+        try {
+          const snap = await fetchDocServer('pfo_mensal');
+          if (snap.exists) {
+            const remote = snap.data();
+            if (remote && remote.data && typeof remote.data === 'object') {
+              pfoMonthlyData = remote.data;
+              safeSetItem(PFO_STORAGE_KEY, JSON.stringify(pfoMonthlyData));
+              updatedCount++;
+            }
+          }
+        } catch (e) {
+          if (isAdminAuthenticated()) errors.push('pfo_mensal');
+        }
+      } finally {
+        isApplyingRemoteUpdate = false;
+      }
+      // Re-renderiza todas as interfaces com os dados atualizados
+      renderBrushPalette();
+      applyFilters();
+      renderScheduleMatrix();
+      if (!document.getElementById('view-anual').classList.contains('hidden')) {
+        renderAnnualWorkload();
+      }
+      if (!document.getElementById('view-pfo').classList.contains('hidden')) {
+        renderPfoMatrix();
+      }
+      if (!document.getElementById('view-inspsau').classList.contains('hidden')) {
+        renderInspsauTab();
+      }
+      if (!document.getElementById('shifts-modal').classList.contains('hidden')) {
+        renderShiftsList();
+      }
+      if (errors.length === 0 && updatedCount > 0) {
+        setCloudSyncStatus('online', 'Sincronizado');
+        showToast('Sincronização forçada concluída direto do Firestore!');
+      } else if (updatedCount > 0) {
+        setCloudSyncStatus('online', 'Sincronizado');
+        showToast(`Sincronizado (${updatedCount} coleção(ões)). Sem acesso a: ${errors.join(', ')}.`);
+      } else {
+        setCloudSyncStatus('error', 'Falha na sync');
+        showToast('Não foi possível buscar dados do servidor Firestore. Verifique a conexão.');
+      }
+      isForceSyncing = false;
+      if (btn) btn.disabled = false;
+      if (icon) icon.classList.remove('fa-spin');
+    }
     function syncScheduleCellsToCloud() {
       if (!firebaseDb || isApplyingRemoteUpdate) return;
       setCloudSyncStatus('syncing', 'Salvando...');
@@ -2416,7 +2405,6 @@
         showToast('Erro ao sincronizar escala com a nuvem. Verifique as regras do Firestore.');
       });
     }
-
     function syncChpToCloud() {
       if (!firebaseDb || isApplyingRemoteUpdate || !isAdminAuthenticated()) return;
       setCloudSyncStatus('syncing', 'Salvando...');
@@ -2431,7 +2419,6 @@
         setCloudSyncStatus('error', 'Erro ao salvar C.H.P');
       });
     }
-
     function syncPersonnelToCloud() {
       if (!firebaseDb || isApplyingRemoteUpdate || !isAdminAuthenticated()) return;
       setCloudSyncStatus('syncing', 'Salvando...');
@@ -2447,7 +2434,6 @@
         setCloudSyncStatus('error', 'Erro ao salvar efetivo');
       });
     }
-
     function syncShiftsToCloud() {
       if (!firebaseDb || isApplyingRemoteUpdate || !isAdminAuthenticated()) return;
       setCloudSyncStatus('syncing', 'Salvando...');
@@ -2462,7 +2448,6 @@
         setCloudSyncStatus('error', 'Erro ao salvar turnos');
       });
     }
-
     function syncPfoToCloud() {
       if (!firebaseDb || isApplyingRemoteUpdate || !isAdminAuthenticated()) return;
       setCloudSyncStatus('syncing', 'Salvando...');
@@ -2477,7 +2462,6 @@
         setCloudSyncStatus('error', 'Erro ao salvar PFO');
       });
     }
-
     // =========================================================================
     // CAMPOS PERSONALIZADOS DINÂMICOS (NO MODAL DE CADASTRO E DETALHES)
     // =========================================================================
@@ -2489,35 +2473,29 @@
         .replace(/[^a-z0-9]+/g, '_')
         .replace(/^_+|_+$/g, '') || `campo_${Date.now()}`;
     }
-
     function promptAddCustomField() {
       if (!requireAdminAuth('criar campos personalizados')) return;
       const label = prompt('Nome do novo campo (ex: Curso CGN006, Validade Passaporte, CNH, Setor Auxiliar):');
       if (!label || !label.trim()) return;
       const cleanLabel = label.trim();
       const key = slugifyFieldKey(cleanLabel);
-
       if (customFieldsSchema.some(f => f.key === key)) {
         showToast(`O campo "${cleanLabel}" já existe!`);
         return;
       }
-
       customFieldsSchema.push({ key, label: cleanLabel });
       safeSetItem(CUSTOM_SCHEMA_STORAGE_KEY, JSON.stringify(customFieldsSchema));
       syncPersonnelToCloud();
-
       // Preserva valores já preenchidos nos inputs dinâmicos atuais antes de re-renderizar
       const currentValues = collectFormCustomFields();
       renderFormCustomFields(currentValues);
       showToast(`Campo "${cleanLabel}" criado com sucesso!`);
     }
-
     function deleteCustomFieldDefinition(key) {
       if (!requireAdminAuth('remover campos personalizados')) return;
       const fieldObj = customFieldsSchema.find(f => f.key === key);
       if (!fieldObj) return;
       if (!confirm(`Remover o campo personalizado "${fieldObj.label}" de todos os formulários?`)) return;
-
       const currentValues = collectFormCustomFields();
       delete currentValues[key];
       customFieldsSchema = customFieldsSchema.filter(f => f.key !== key);
@@ -2526,11 +2504,9 @@
       renderFormCustomFields(currentValues);
       showToast(`Campo "${fieldObj.label}" removido.`);
     }
-
     function renderFormCustomFields(valuesObj = {}) {
       const container = document.getElementById('form-custom-fields-container');
       if (!container) return;
-
       if (customFieldsSchema.length === 0) {
         container.innerHTML = `
           <div class="col-span-full text-xs text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-xl px-3 py-2.5">
@@ -2539,7 +2515,6 @@
         `;
         return;
       }
-
       container.innerHTML = customFieldsSchema.map(f => {
         const val = valuesObj && valuesObj[f.key] ? String(valuesObj[f.key]).replace(/"/g, '&quot;') : '';
         return `
@@ -2555,7 +2530,6 @@
         `;
       }).join('');
     }
-
     function collectFormCustomFields() {
       const result = {};
       document.querySelectorAll('[data-custom-field-key]').forEach(inp => {
@@ -2564,7 +2538,6 @@
       });
       return result;
     }
-
     // =========================================================================
     // CONVERSORES DE TEMPO (MINUTOS <-> HH:MM)
     // =========================================================================
@@ -2575,7 +2548,6 @@
       const m = absMins % 60;
       return `${sign}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
-
     function parseDurationToMinutes(input) {
       if (input === null || input === undefined) return 0;
       const str = String(input).trim();
@@ -2591,7 +2563,6 @@
       const dec = parseFloat(str.replace(',', '.'));
       return isNaN(dec) ? 0 : Math.round(dec * 60);
     }
-
     function getShiftMinutes(shiftObj) {
       if (!shiftObj) return 0;
       if (typeof shiftObj.minutes === 'number' && !isNaN(shiftObj.minutes)) {
@@ -2602,7 +2573,6 @@
       }
       return 0;
     }
-
     // =========================================================================
     // DADOS DE EXEMPLO (JANEIRO / 2027)
     // =========================================================================
@@ -2664,7 +2634,6 @@
           23:"BLOQ", 24:"BLOQ", 25:"DISP", 26:"DISP", 27:"TS", 28:"DISP", 29:"DISP", 30:"BLOQ", 31:"BLOQ"
         }
       };
-
       const sampleChp = {
         "6": "-",
         "8": "84:00",
@@ -2673,10 +2642,8 @@
         "19": "91:30",
         "21": "-"
       };
-
       return { sample, sampleChp };
     }
-
     // =========================================================================
     // BACKUP E RESTAURAÇÃO COMPLETA (.JSON)
     // =========================================================================
@@ -2705,14 +2672,12 @@
       URL.revokeObjectURL(url);
       showToast('Backup completo (.json) baixado com sucesso!');
     }
-
     function triggerImportBackupJSON() {
       if (!requireAdminAuth('importar backup JSON')) return;
       const inp = document.getElementById('import-json-input');
       inp.value = '';
       inp.click();
     }
-
     function handleImportBackupJSON(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -2735,14 +2700,12 @@
             pfoMonthlyData = parsed.pfoMonthlyData;
             safeSetItem(PFO_STORAGE_KEY, JSON.stringify(pfoMonthlyData));
           }
-
           const curYImport = parseInt(document.getElementById('sched-year').value, 10) || 2027;
           ensureExpedienteBloqForYear(curYImport);
           saveToLocalStorage();
           saveShiftsStorage();
           saveScheduleStorage(true);
           syncPfoToCloud();
-
           clearCellSelection(false);
           renderBrushPalette();
           applyFilters();
@@ -2763,23 +2726,19 @@
       };
       reader.readAsText(file, 'UTF-8');
     }
-
     // =========================================================================
     // INICIALIZAÇÃO E PERSISTÊNCIA
     // =========================================================================
     function initApp() {
       updateTodayLabels();
-
       if (window.location && window.location.protocol === 'content:') {
         const banner = document.getElementById('content-protocol-banner');
         if (banner) banner.classList.remove('hidden');
       }
-
       const savedSchema = safeGetItem(CUSTOM_SCHEMA_STORAGE_KEY);
       if (savedSchema) {
         try { customFieldsSchema = JSON.parse(savedSchema); } catch (e) { customFieldsSchema = []; }
       }
-
       const saved = safeGetItem(STORAGE_KEY) || safeGetItem('appct_efetivo_cadastro_v1');
       if (saved) {
         try {
@@ -2791,7 +2750,6 @@
         personnelList = JSON.parse(JSON.stringify(INITIAL_DATA));
         saveToLocalStorage();
       }
-
       const savedShifts = safeGetItem(SHIFTS_STORAGE_KEY) || safeGetItem('appct_turnos_config_v2');
       if (savedShifts) {
         try {
@@ -2820,7 +2778,6 @@
         shiftDefinitions = JSON.parse(JSON.stringify(DEFAULT_SHIFTS));
         saveShiftsStorage();
       }
-
       const savedSched = safeGetItem(SCHEDULE_STORAGE_KEY) || safeGetItem('appct_proposicao_escala_v1');
       const savedChp = safeGetItem(CHP_STORAGE_KEY) || safeGetItem('appct_proposicao_chp_v1');
       if (savedSched) {
@@ -2829,29 +2786,24 @@
       if (savedChp) {
         try { chpData = JSON.parse(savedChp); } catch (e) { chpData = {}; }
       }
-
       const savedPfo = safeGetItem(PFO_STORAGE_KEY);
       if (savedPfo) {
         try { pfoMonthlyData = JSON.parse(savedPfo); } catch (e) { pfoMonthlyData = {}; }
       }
-
       if (!scheduleData["2027-1"]) {
         const { sample, sampleChp } = buildImageSampleData();
         scheduleData["2027-1"] = sample;
         chpData["2027-1"] = sampleChp;
         saveScheduleStorage();
       }
-
       const initialYear = parseInt(document.getElementById('sched-year').value, 10) || 2027;
       if (ensureExpedienteBloqForYear(initialYear)) {
         safeSetItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
       }
-
       document.addEventListener('mouseup', () => {
         isPaintingMouse = false;
         isSelectingMouse = false;
       });
-
       document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
           const activeTag = document.activeElement ? document.activeElement.tagName : '';
@@ -2866,12 +2818,10 @@
             return;
           }
         }
-
         if (e.key === 'Escape' && selectedCells.size > 0) {
           clearCellSelection();
         }
       });
-
       renderBrushPalette();
       applyFilters();
       renderScheduleMatrix();
@@ -2879,12 +2829,10 @@
       updateAuthUI();
       initFirebaseIntegration();
     }
-
     function saveToLocalStorage() {
       safeSetItem(STORAGE_KEY, JSON.stringify(personnelList));
       syncPersonnelToCloud();
     }
-
     function saveScheduleStorage(syncChpToo = false) {
       safeSetItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
       safeSetItem(CHP_STORAGE_KEY, JSON.stringify(chpData));
@@ -2893,17 +2841,14 @@
         syncChpToCloud();
       }
     }
-
     function saveShiftsStorage() {
       safeSetItem(SHIFTS_STORAGE_KEY, JSON.stringify(shiftDefinitions));
       syncShiftsToCloud();
     }
-
     function savePfoStorage() {
       safeSetItem(PFO_STORAGE_KEY, JSON.stringify(pfoMonthlyData));
       syncPfoToCloud();
     }
-
     // =========================================================================
     // GESTÃO DE TURNOS E ATIVIDADES (HH:MM EDITÁVEL)
     // =========================================================================
@@ -2914,24 +2859,20 @@
       });
       return map;
     }
-
     function handleShiftTypeChange() {
       const type = document.getElementById('s-type').value;
       if (type === 'ATIVIDADE') {
         document.getElementById('s-group').value = 'OUTRO';
       }
     }
-
     function openShiftsManagerModal() {
       resetShiftForm();
       renderShiftsList();
       document.getElementById('shifts-modal').classList.remove('hidden');
     }
-
     function closeShiftsManagerModal() {
       document.getElementById('shifts-modal').classList.add('hidden');
     }
-
     function renderShiftsList() {
       const tbody = document.getElementById('shifts-list-tbody');
       const groupLabels = {
@@ -2941,12 +2882,10 @@
         'M+P': 'M+P (Matutino + Noturno)',
         'OUTRO': 'OUTRO (Atividade / Geral)'
       };
-
       if (shiftDefinitions.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Nenhum turno ou atividade cadastrado. Adicione acima.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = shiftDefinitions.map(s => {
         const mins = getShiftMinutes(s);
         const isAtv = s.type === 'ATIVIDADE';
@@ -2972,7 +2911,6 @@
         `;
       }).join('');
     }
-
     function editShiftDefinition(code) {
       const s = shiftDefinitions.find(item => item.code === code);
       if (!s) return;
@@ -2989,7 +2927,6 @@
       document.getElementById('shift-cancel-edit-btn').classList.remove('hidden');
       document.getElementById('s-code').focus();
     }
-
     function resetShiftForm() {
       document.getElementById('shift-form').reset();
       document.getElementById('shift-edit-original-code').value = '';
@@ -3000,7 +2937,6 @@
       document.getElementById('shift-submit-label').textContent = 'Salvar';
       document.getElementById('shift-cancel-edit-btn').classList.add('hidden');
     }
-
     function saveShiftDefinition(event) {
       event.preventDefault();
       if (!requireAdminAuth('salvar ou editar turnos e atividades')) return;
@@ -3011,20 +2947,16 @@
       const mPart = parseInt(document.getElementById('s-mins-part').value, 10);
       const group = document.getElementById('s-group').value.trim().toUpperCase() || 'OUTRO';
       const desc = document.getElementById('s-desc').value.trim();
-
       if (!newCode || isNaN(hPart) || isNaN(mPart) || hPart < 0 || mPart < 0 || mPart > 59) {
         showToast('Informe horas e minutos válidos (minutos de 00 a 59).');
         return;
       }
-
       const totalMinutes = (hPart * 60) + mPart;
-
       const duplicate = shiftDefinitions.find(s => s.code.toUpperCase() === newCode && s.code !== origCode);
       if (duplicate) {
         showToast(`Já existe um cadastro com a sigla "${newCode}".`);
         return;
       }
-
       if (origCode) {
         const idx = shiftDefinitions.findIndex(s => s.code === origCode);
         if (idx !== -1) {
@@ -3048,7 +2980,6 @@
         shiftDefinitions.push({ code: newCode, type, minutes: totalMinutes, group, desc });
         showToast(`${type === 'ATIVIDADE' ? 'Atividade' : 'Turno'} ${newCode} (${formatMinutesToHHMM(totalMinutes)}) adicionado!`);
       }
-
       saveShiftsStorage();
       resetShiftForm();
       renderShiftsList();
@@ -3058,7 +2989,6 @@
         renderAnnualWorkload();
       }
     }
-
     function deleteShiftDefinition(code) {
       if (!requireAdminAuth('excluir turnos ou atividades')) return;
       openConfirmModal(
@@ -3078,7 +3008,6 @@
         }
       );
     }
-
     function restoreDefaultShifts() {
       if (!requireAdminAuth('restaurar os turnos padrão')) return;
       openConfirmModal(
@@ -3094,7 +3023,6 @@
         }
       );
     }
-
     // =========================================================================
     // PALETA DE MODOS E PINCÉIS (DINÂMICA) + SELEÇÃO MÚLTIPLA
     // =========================================================================
@@ -3114,7 +3042,6 @@
           <i class="fa-solid fa-mobile-screen-button mr-1 text-indigo-600"></i>Toque / Menu
         </button>
       `;
-
       shiftDefinitions.forEach(s => {
         const durStr = formatMinutesToHHMM(getShiftMinutes(s));
         const isAtv = s.type === 'ATIVIDADE';
@@ -3127,7 +3054,6 @@
           </button>
         `;
       });
-
       html += `
         <button onclick="setActiveBrush('F')" id="brush-F" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-extrabold bg-[#FFF200] text-amber-950 border border-amber-400 hover:brightness-95 transition whitespace-nowrap shrink-0">F (Férias)</button>
         <button onclick="setActiveBrush('V')" id="brush-V" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-600 text-white border border-emerald-700 hover:brightness-95 transition whitespace-nowrap shrink-0">V (Viagem)</button>
@@ -3139,12 +3065,10 @@
           <i class="fa-solid fa-xmark mr-1"></i>Apagar
         </button>
       `;
-
       container.innerHTML = html;
       populateBatchSelect();
       highlightActiveBrush();
     }
-
     function populateBatchSelect() {
       const sel = document.getElementById('batch-code-select');
       if (!sel) return;
@@ -3163,14 +3087,12 @@
       `;
       sel.innerHTML = opts;
     }
-
     function setActiveBrush(code) {
       activeBrush = code;
       if (code !== 'SELECT') {
         clearCellSelection(false);
       }
       highlightActiveBrush();
-
       const hint = document.getElementById('brush-hint');
       if (code === 'TYPE') {
         hint.innerHTML = `<i class="fa-solid fa-keyboard text-cyan-600 mr-1"></i> Modo <strong>Digitar Direto</strong> ativo: toque/clique em qualquer célula e digite a sigla do turno (Enter ou setas para navegar; <strong>Ctrl+Z</strong> desfaz).`;
@@ -3185,7 +3107,6 @@
       }
       renderScheduleMatrix();
     }
-
     function highlightActiveBrush() {
       document.querySelectorAll('[id^="brush-"]').forEach(btn => {
         btn.classList.remove('ring-2', 'ring-cyan-500', 'ring-offset-1', 'scale-[1.03]');
@@ -3196,14 +3117,12 @@
         activeBtn.classList.add('ring-2', 'ring-cyan-500', 'ring-offset-1', 'scale-[1.03]');
       }
     }
-
     // =========================================================================
     // CONTROLE DE SELEÇÃO MÚLTIPLA E EDIÇÃO EM LOTE
     // =========================================================================
     function getCellKey(pId, day) {
       return `${pId}:${day}`;
     }
-
     function updateBatchBarUI() {
       const bar = document.getElementById('batch-edit-bar');
       const countSpan = document.getElementById('batch-count');
@@ -3215,7 +3134,6 @@
         bar.classList.add('hidden');
       }
     }
-
     function syncSelectedClassesInDOM() {
       document.querySelectorAll('#schedule-matrix-table td[data-cell-key]').forEach(td => {
         const key = td.dataset.cellKey;
@@ -3227,20 +3145,17 @@
       });
       updateBatchBarUI();
     }
-
     function clearCellSelection(updateDom = true) {
       selectedCells.clear();
       selectionAnchor = null;
       if (updateDom) syncSelectedClassesInDOM();
       else updateBatchBarUI();
     }
-
     function handleSelectionCellMouseDown(pId, day, event) {
       if (event.button !== 0) return;
       event.preventDefault();
       isSelectingMouse = true;
       const key = getCellKey(pId, day);
-
       if (event.shiftKey && selectionAnchor) {
         selectRectangularRange(selectionAnchor, { pId, day }, event.ctrlKey || event.metaKey);
       } else if (event.ctrlKey || event.metaKey) {
@@ -3257,30 +3172,24 @@
       }
       syncSelectedClassesInDOM();
     }
-
     function handleSelectionCellMouseEnter(pId, day) {
       if (!isSelectingMouse || !selectionAnchor) return;
       selectRectangularRange(selectionAnchor, { pId, day }, true);
       syncSelectedClassesInDOM();
     }
-
     function selectRectangularRange(start, end, keepExisting = false) {
       const year = parseInt(document.getElementById('sched-year').value, 10);
       const month = parseInt(document.getElementById('sched-month').value, 10);
       const groupFilter = document.getElementById('sched-group').value;
       const visibleGroup = getScheduleGroupMembers(groupFilter);
-
       const idx1 = visibleGroup.findIndex(p => p.id === start.pId);
       const idx2 = visibleGroup.findIndex(p => p.id === end.pId);
       if (idx1 === -1 || idx2 === -1) return;
-
       const minRow = Math.min(idx1, idx2);
       const maxRow = Math.max(idx1, idx2);
       const minDay = Math.min(start.day, end.day);
       const maxDay = Math.max(start.day, end.day);
-
       if (!keepExisting) selectedCells.clear();
-
       for (let r = minRow; r <= maxRow; r++) {
         const personId = visibleGroup[r].id;
         for (let d = minDay; d <= maxDay; d++) {
@@ -3288,31 +3197,25 @@
         }
       }
     }
-
     function applyBatchEdit() {
       if (selectedCells.size === 0) return;
       const customVal = document.getElementById('batch-custom-input').value.trim().toUpperCase();
       const selectVal = document.getElementById('batch-code-select').value;
       const codeToApply = customVal || selectVal;
-
       if (!codeToApply) {
         showToast('Selecione ou digite um turno/status para aplicar.');
         return;
       }
-
       const year = parseInt(document.getElementById('sched-year').value, 10);
       const month = parseInt(document.getElementById('sched-month').value, 10);
       const key = getMonthKey(year, month);
       if (!scheduleData[key]) scheduleData[key] = {};
-
       pushUndoSnapshot(`lote (${selectedCells.size} células -> ${codeToApply})`);
-
       selectedCells.forEach(cellKey => {
         const [pIdStr, dayStr] = cellKey.split(':');
         if (!scheduleData[key][pIdStr]) scheduleData[key][pIdStr] = {};
         scheduleData[key][pIdStr][dayStr] = codeToApply;
       });
-
       const countApplied = selectedCells.size;
       document.getElementById('batch-custom-input').value = '';
       clearCellSelection(false);
@@ -3320,30 +3223,25 @@
       renderScheduleMatrix();
       showToast(`"${codeToApply}" aplicado em ${countApplied} célula(s)!`);
     }
-
     function clearBatchCells() {
       if (selectedCells.size === 0) return;
       const year = parseInt(document.getElementById('sched-year').value, 10);
       const month = parseInt(document.getElementById('sched-month').value, 10);
       const key = getMonthKey(year, month);
       if (!scheduleData[key]) return;
-
       pushUndoSnapshot(`limpar ${selectedCells.size} células`);
-
       selectedCells.forEach(cellKey => {
         const [pIdStr, dayStr] = cellKey.split(':');
         if (scheduleData[key][pIdStr]) {
           delete scheduleData[key][pIdStr][dayStr];
         }
       });
-
       const countCleared = selectedCells.size;
       clearCellSelection(false);
       saveScheduleStorage();
       renderScheduleMatrix();
       showToast(`${countCleared} célula(s) limpa(s)!`);
     }
-
     // =========================================================================
     // NAVEGAÇÃO ENTRE ABAS
     // =========================================================================
@@ -3355,13 +3253,11 @@
       }
       currentActiveTab = tab;
       clearCellSelection(false);
-
       const views = ['escala', 'anual', 'pfo', 'inspsau', 'cadastro'];
       views.forEach(v => {
         const viewEl = document.getElementById(`view-${v}`);
         const btnEl = document.getElementById(`tab-btn-${v}`);
         if (!viewEl || !btnEl) return;
-
         if (v === tab) {
           viewEl.classList.remove('hidden');
           btnEl.className = "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-600 text-white shadow whitespace-nowrap shrink-0";
@@ -3370,7 +3266,6 @@
           btnEl.className = "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white whitespace-nowrap shrink-0";
         }
       });
-
       if (tab === 'escala') {
         renderScheduleMatrix();
       } else if (tab === 'anual') {
@@ -3383,19 +3278,15 @@
         applyFilters();
       }
     }
-
     // =========================================================================
     // MOTOR DE CÁLCULO DA ESCALA MENSAL E ANUAL
     // =========================================================================
     const PT_MONTHS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
     const PT_WEEKDAYS = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
-
-
     // =========================================================================
     // FERIADOS NACIONAIS BRASILEIROS (FIXOS E MÓVEIS) E BLOQ PARA EXPEDIENTE
     // =========================================================================
     const holidaysCache = {};
-
     function computeEasterSunday(year) {
       // Algoritmo de Meeus/Jones/Butcher para o Domingo de Páscoa Gregoriano
       const a = year % 19;
@@ -3414,16 +3305,13 @@
       const day = ((h + l - 7 * m + 114) % 31) + 1;
       return new Date(year, month - 1, day, 0, 0, 0);
     }
-
     function getBrazilianNationalHolidays(year) {
       if (holidaysCache[year]) return holidaysCache[year];
-
       const map = {};
       const addHoliday = (m, d, name) => {
         const key = `${m}-${d}`;
         map[key] = map[key] ? `${map[key]} / ${name}` : name;
       };
-
       // Feriados Nacionais Fixos
       addHoliday(1, 1, 'Confraternização Universal');
       addHoliday(4, 21, 'Tiradentes');
@@ -3434,36 +3322,29 @@
       addHoliday(11, 15, 'Proclamação da República');
       addHoliday(11, 20, 'Dia Nacional de Zumbi e da Consciência Negra');
       addHoliday(12, 25, 'Natal');
-
       // Feriados Nacionais Móveis (baseados na Páscoa)
       const easter = computeEasterSunday(year);
       addHoliday(easter.getMonth() + 1, easter.getDate(), 'Páscoa');
-
       const goodFriday = new Date(easter.getTime());
       goodFriday.setDate(easter.getDate() - 2);
       addHoliday(goodFriday.getMonth() + 1, goodFriday.getDate(), 'Sexta-feira Santa');
-
       holidaysCache[year] = map;
       return map;
     }
-
     function getHolidayName(year, month, day) {
       const holidays = getBrazilianNationalHolidays(year);
       return holidays[`${month}-${day}`] || null;
     }
-
     function isWeekendOrNationalHoliday(year, month, day) {
       const dow = new Date(year, month - 1, day).getDay();
       if (dow === 0 || dow === 6) return true;
       return Boolean(getHolidayName(year, month, day));
     }
-
     function ensureExpedienteBloqForMonth(year, month) {
       const key = getMonthKey(year, month);
       if (!scheduleData[key]) scheduleData[key] = {};
       const daysInMonth = getDaysInMonth(year, month);
       let modified = false;
-
       const expMembers = personnelList.filter(p => p.regime === 'EXPEDIENTE');
       expMembers.forEach(p => {
         if (!scheduleData[key][p.id]) scheduleData[key][p.id] = {};
@@ -3478,10 +3359,8 @@
           }
         }
       });
-
       return modified;
     }
-
     function ensureExpedienteBloqForYear(year) {
       let anyModified = false;
       for (let m = 1; m <= 12; m++) {
@@ -3491,15 +3370,12 @@
       }
       return anyModified;
     }
-
     function getDaysInMonth(year, month) {
       return new Date(year, month, 0).getDate();
     }
-
     function getMonthKey(year, month) {
       return `${year}-${month}`;
     }
-
     function getScheduleGroupMembers(groupType) {
       if (groupType === 'SUPERVISORES') {
         return personnelList
@@ -3523,7 +3399,6 @@
       }
       return [...personnelList].sort((a, b) => a.num - b.num);
     }
-
     function getCellVisualInfo(rawVal, shiftMap, isExpedienteRow = false, isSupervisorRow = false) {
       const val = (rawVal || '').trim().toUpperCase();
       if (!val) {
@@ -3539,14 +3414,12 @@
       if (val === 'BLOQ') return { text: '', cssClass: 'cell-BLOQ', displayVal: 'BLOQ' };
       if (val === 'DISP') return { text: '', cssClass: 'cell-DISP', displayVal: 'DISP' };
       if (val === 'INAT') return { text: '', cssClass: 'cell-INAT', displayVal: 'INAT' };
-
       const shiftDef = shiftMap.get(val);
       if (shiftDef && shiftDef.type === 'ATIVIDADE') {
         return { text: val, cssClass: 'cell-ATIVIDADE', displayVal: val };
       }
       return { text: val, cssClass: 'cell-SVC', displayVal: val };
     }
-
     function computeRowStats(personSchedule, daysInMonth, chpRaw, shiftMap) {
       let countMS = 0;
       let countTS = 0;
@@ -3556,12 +3429,10 @@
       let totalMinutes = 0;
       let operationalMinutes = 0;
       let hasAnyEntry = false;
-
       for (let d = 1; d <= daysInMonth; d++) {
         const val = (personSchedule[d] || '').trim().toUpperCase();
         if (!val) continue;
         hasAnyEntry = true;
-
         const shift = shiftMap.get(val);
         if (shift) {
           const mins = getShiftMinutes(shift);
@@ -3576,11 +3447,9 @@
           else if (shift.group === 'M+P') countMP++;
         }
       }
-
       const chpStr = (chpRaw !== undefined && chpRaw !== null) ? String(chpRaw).trim() : '';
       let chpDisplay = chpStr !== '' ? chpStr : (hasAnyEntry ? '-' : '');
       let chpMinutes = parseDurationToMinutes(chpStr);
-
       let saldoDisplay = '-';
       if (chpMinutes > 0 || totalMinutes > 0) {
         if (chpMinutes > 0) {
@@ -3591,7 +3460,6 @@
           saldoDisplay = '-';
         }
       }
-
       return {
         countMS,
         countTS,
@@ -3607,16 +3475,13 @@
         hasAnyEntry
       };
     }
-
     let isMobileFitMonth = false;
     let isScheduleSummaryHidden = safeGetItem('appct_hide_summary_rows') === 'true';
-
     function toggleScheduleSummaryRows() {
       isScheduleSummaryHidden = !isScheduleSummaryHidden;
       safeSetItem('appct_hide_summary_rows', String(isScheduleSummaryHidden));
       renderScheduleMatrix();
     }
-
     function toggleMobileFitMonth() {
       isMobileFitMonth = !isMobileFitMonth;
       const wrapper = document.getElementById('matrix-scroll-wrapper');
@@ -3634,7 +3499,6 @@
         label.textContent = 'Ver Mês Inteiro';
       }
     }
-
     function handleScheduleYearChange() {
       clearCellSelection();
       const year = parseInt(document.getElementById('sched-year').value, 10);
@@ -3643,7 +3507,6 @@
       }
       renderScheduleMatrix();
     }
-
     function renderScheduleMatrix() {
       const year = parseInt(document.getElementById('sched-year').value, 10);
       const month = parseInt(document.getElementById('sched-month').value, 10);
@@ -3651,14 +3514,12 @@
       const key = getMonthKey(year, month);
       const daysInMonth = getDaysInMonth(year, month);
       const shiftMap = getShiftMap();
-
       const isNewMonth = !scheduleData[key] || Object.keys(scheduleData[key]).length === 0;
       if (!scheduleData[key]) scheduleData[key] = {};
       if (!chpData[key]) chpData[key] = {};
       if (ensureExpedienteBloqForMonth(year, month)) {
         safeSetItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
       }
-
       if (isNewMonth) {
         let changed = false;
         personnelList.forEach(p => {
@@ -3675,11 +3536,9 @@
         });
         if (changed) saveScheduleStorage();
       }
-
       const monthSched = scheduleData[key];
       const monthChp = chpData[key];
       const members = getScheduleGroupMembers(groupFilter);
-
       const groupLabels = {
         'SUPERVISORES': 'SUPERVISORES',
         'INSTRUTORES_REF': 'INSTRUTORES',
@@ -3687,7 +3546,6 @@
         'TODOS_ESCALA': 'TODOS EM ESCALA',
         'TODOS_EFETIVO': 'EFETIVO COMPLETO'
       };
-
       let dayNumHeaders = '';
       let dayWeekHeaders = '';
       for (let d = 1; d <= daysInMonth; d++) {
@@ -3704,7 +3562,6 @@
         dayNumHeaders += `<th${headerTitle} class="day-col py-1 px-0.5 min-w-[34px] text-xs font-bold ${bgClass}">${d}${holidayName ? '<span class="block text-[7px] leading-none text-amber-400">FER</span>' : ''}</th>`;
         dayWeekHeaders += `<th${headerTitle} class="day-col py-1 px-0.5 text-[10px] font-semibold tracking-tighter ${bgClass}">${PT_WEEKDAYS[dow]}</th>`;
       }
-
       let html = `
         <thead>
           <tr class="bg-[#0e1d36] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider">
@@ -3725,7 +3582,6 @@
         </thead>
         <tbody>
       `;
-
       const dailyTotals = {
         MS: Array(daysInMonth + 1).fill(0),
         TS: Array(daysInMonth + 1).fill(0),
@@ -3739,23 +3595,19 @@
         P:  Array(daysInMonth + 1).fill(0),
         TOTAL_TURNO: Array(daysInMonth + 1).fill(0)
       };
-
       members.forEach(p => {
         if (!monthSched[p.id]) monthSched[p.id] = {};
         const pSched = monthSched[p.id];
         const stats = computeRowStats(pSched, daysInMonth, monthChp[p.id], shiftMap);
-
         const isExp = p.regime === 'EXPEDIENTE';
         const isSup = !isExp && p.cht === 'SUPERVISOR';
         const nameCellClass = isExp ? 'row-expediente-name' : (isSup ? 'row-supervisor-name' : 'bg-[#0e1d36] text-white');
         const statCellClass = isExp ? 'row-expediente-stat' : (isSup ? 'row-supervisor-stat' : 'bg-[#0e1d36] text-white');
-
         let cellsHtml = '';
         for (let d = 1; d <= daysInMonth; d++) {
           const rawVal = pSched[d] || '';
           const upperVal = rawVal.trim().toUpperCase();
           const shiftDef = shiftMap.get(upperVal);
-
           if (shiftDef) {
             if (upperVal === 'MS') dailyTotals.MS[d]++;
             else if (upperVal === 'TS') dailyTotals.TS[d]++;
@@ -3770,19 +3622,16 @@
             else if (upperVal === 'MSP') { dailyTotals.MS[d]++; dailyTotals.P[d]++; }
             else if (upperVal === 'M1P') { dailyTotals.M1[d]++; dailyTotals.P[d]++; }
             else if (upperVal === 'M2P') { dailyTotals.M2[d]++; dailyTotals.P[d]++; }
-
             if (shiftDef.type !== 'ATIVIDADE') {
               dailyTotals.TOTAL_TURNO[d]++;
             }
           }
-
           const visual = getCellVisualInfo(rawVal, shiftMap, isExp, isSup);
           const cellKey = getCellKey(p.id, d);
           const isSel = selectedCells.has(cellKey) ? 'cell-selected' : '';
           const holidayName = getHolidayName(year, month, d);
           const holidaySuffix = holidayName ? ` • Feriado: ${holidayName}` : '';
           const titleTip = `${p.nomeGuerra} • Dia ${String(d).padStart(2, '0')}/${String(month).padStart(2, '0')}${holidaySuffix}: ${rawVal || 'Vazio'}`;
-
           if (activeBrush === 'TYPE') {
             cellsHtml += `
               <td data-cell-key="${cellKey}" class="day-col p-0 h-8 min-w-[34px] ${visual.cssClass} ${isSel}" title="${titleTip}">
@@ -3820,9 +3669,7 @@
             `;
           }
         }
-
         const expBadge = isExp ? `<span class="ml-1.5 px-1 py-0.2 rounded text-[9px] bg-purple-400/25 text-purple-200 border border-purple-400/40 font-mono">EXP</span>` : '';
-
         html += `
           <tr class="h-8">
             <td onclick="openDetailModal(${p.id})" title="Clique para abrir ficha de ${p.pg} ${p.nomeGuerra} (${p.regime})"
@@ -3839,7 +3686,6 @@
           </tr>
         `;
       });
-
       const summaryRows = [
         { label: 'MS', key: 'MS', tier: 'SUPERVISÃO', desc: 'Manhã Supervisor (inclui MSP)', bg: 'bg-[#0c1a33] text-sky-200', indent: false },
         { label: 'TS', key: 'TS', tier: 'SUPERVISÃO', desc: 'Tarde Supervisor', bg: 'bg-[#0c1a33] text-sky-200', indent: false },
@@ -3853,7 +3699,6 @@
         { label: 'P',  key: 'P',  tier: 'NOTURNO', desc: 'Pernoite / Noturno (P, MSP, M1P, M2P)', bg: 'bg-[#091326] text-indigo-200', indent: true },
         { label: 'TOTAL TURNO', key: 'TOTAL_TURNO', tier: 'GERAL', desc: 'Total de turnos operacionais no dia (exclui atividades)', bg: 'bg-[#050b17] text-cyan-300 font-extrabold', indent: false }
       ];
-
       html += `
         <tr class="border-t-2 border-slate-400 bg-[#060e1d]">
           <td class="sticky-col-left bg-[#060e1d] px-3 py-1.5 text-left font-sans text-[11px] font-extrabold uppercase tracking-wider text-cyan-300 border-r-2 border-slate-500">
@@ -3869,7 +3714,6 @@
           </td>
         </tr>
       `;
-
       summaryRows.forEach((sRow) => {
         if (isScheduleSummaryHidden && sRow.key !== 'TOTAL_TURNO') return;
         let dayCells = '';
@@ -3896,12 +3740,10 @@
           </tr>
         `;
       });
-
       html += `</tbody>`;
       document.getElementById('schedule-matrix-table').innerHTML = html;
       updateBatchBarUI();
     }
-
     // =========================================================================
     // DIGITAÇÃO DIRETA NA CÉLULA E NAVEGAÇÃO POR TECLADO
     // =========================================================================
@@ -3911,23 +3753,18 @@
       const key = getMonthKey(year, month);
       if (!scheduleData[key]) scheduleData[key] = {};
       if (!scheduleData[key][personId]) scheduleData[key][personId] = {};
-
       const clean = (newValue || '').trim().toUpperCase();
       const prev = (scheduleData[key][personId][day] || '').trim().toUpperCase();
       if (clean === prev) return;
-
       pushUndoSnapshot(`célula dia ${day}`);
-
       if (clean === '') {
         delete scheduleData[key][personId][day];
       } else {
         scheduleData[key][personId][day] = clean;
       }
-
       saveScheduleStorage();
       renderScheduleMatrix();
     }
-
     function handleDirectCellKeydown(event, personId, day, daysInMonth) {
       const keyName = event.key;
       if (keyName === 'Enter' || keyName === 'ArrowRight') {
@@ -3964,7 +3801,6 @@
         }
       }
     }
-
     // =========================================================================
     // INTERAÇÃO DE PINCEL / MODAL NA MATRIZ
     // =========================================================================
@@ -3978,41 +3814,34 @@
       isPaintingMouse = true;
       applyBrushToCell(personId, day, activeBrush);
     }
-
     function handleCellMouseEnter(personId, day) {
       if (!isPaintingMouse || activeBrush === 'MODAL' || activeBrush === 'TYPE' || activeBrush === 'SELECT') return;
       applyBrushToCell(personId, day, activeBrush);
     }
-
     function applyBrushToCell(personId, day, code) {
       const year = parseInt(document.getElementById('sched-year').value, 10);
       const month = parseInt(document.getElementById('sched-month').value, 10);
       const key = getMonthKey(year, month);
       if (!scheduleData[key]) scheduleData[key] = {};
       if (!scheduleData[key][personId]) scheduleData[key][personId] = {};
-
       if (code === '') {
         delete scheduleData[key][personId][day];
       } else {
         scheduleData[key][personId][day] = code;
       }
-
       saveScheduleStorage();
       renderScheduleMatrix();
     }
-
     function openCellModal(personId, day) {
       const year = parseInt(document.getElementById('sched-year').value, 10);
       const month = parseInt(document.getElementById('sched-month').value, 10);
       const key = getMonthKey(year, month);
       const person = personnelList.find(p => p.id === personId);
       const currentVal = (scheduleData[key] && scheduleData[key][personId] && scheduleData[key][personId][day]) || '';
-
       cellModalContext = { mode: 'CELL', personId, day, year, month };
       document.getElementById('cell-modal-title').textContent = `${person ? person.pg + ' ' + person.nomeGuerra : 'Militar'}`;
       document.getElementById('cell-modal-sub').textContent = `Dia ${String(day).padStart(2, '0')} • ${PT_MONTHS[month - 1]}/${year}`;
       document.getElementById('cell-modal-label').textContent = 'Sigla / Código na Célula';
-
       const shortcutsDiv = document.getElementById('cell-modal-shortcuts');
       let btns = '';
       shiftDefinitions.forEach(s => {
@@ -4033,13 +3862,11 @@
       `;
       shortcutsDiv.innerHTML = btns;
       shortcutsDiv.parentElement.classList.remove('hidden');
-
       const inp = document.getElementById('cell-modal-input');
       inp.value = currentVal;
       document.getElementById('cell-modal').classList.remove('hidden');
       setTimeout(() => { inp.focus(); inp.select(); }, 50);
     }
-
     function editPersonChp(personId) {
       if (!requireAdminAuth('editar a Carga Horária Prevista (C.H.P)')) return;
       const year = parseInt(document.getElementById('sched-year').value, 10);
@@ -4047,37 +3874,30 @@
       const key = getMonthKey(year, month);
       const person = personnelList.find(p => p.id === personId);
       const currentVal = (chpData[key] && chpData[key][personId]) || '';
-
       cellModalContext = { mode: 'CHP', personId, year, month };
       document.getElementById('cell-modal-title').textContent = `C.H.P — ${person ? person.nomeGuerra : ''}`;
       document.getElementById('cell-modal-sub').textContent = `Carga Horária Prevista (HH:MM) • ${PT_MONTHS[month - 1]}/${year}`;
       document.getElementById('cell-modal-label').textContent = 'Horas Previstas no Mês (ex: 84:00, 91:30 ou -)';
       document.getElementById('cell-modal-shortcuts').parentElement.classList.add('hidden');
-
       const inp = document.getElementById('cell-modal-input');
       inp.value = currentVal;
       document.getElementById('cell-modal').classList.remove('hidden');
       setTimeout(() => { inp.focus(); inp.select(); }, 50);
     }
-
     function quickSetCellModal(val) {
       document.getElementById('cell-modal-input').value = val;
       saveCellModal();
     }
-
     function saveCellModal() {
       if (!cellModalContext) return;
       const val = document.getElementById('cell-modal-input').value.trim().toUpperCase();
       const { mode, personId, day, year, month } = cellModalContext;
       const key = getMonthKey(year, month);
-
       if (mode === 'CHP' && !requireAdminAuth('editar a C.H.P')) {
         closeCellModal();
         return;
       }
-
       pushUndoSnapshot(mode === 'CHP' ? 'editar C.H.P' : `editar dia ${day}`);
-
       if (mode === 'CHP') {
         if (!chpData[key]) chpData[key] = {};
         if (val === '') delete chpData[key][personId];
@@ -4088,18 +3908,15 @@
         if (val === '') delete scheduleData[key][personId][day];
         else scheduleData[key][personId][day] = val;
       }
-
       saveScheduleStorage(mode === 'CHP');
       closeCellModal();
       renderScheduleMatrix();
     }
-
     function closeCellModal() {
       document.getElementById('cell-modal').classList.add('hidden');
       document.getElementById('cell-modal-shortcuts').parentElement.classList.remove('hidden');
       cellModalContext = null;
     }
-
     function loadSampleSchedule() {
       if (!requireAdminAuth('carregar o exemplo de Janeiro/2027')) return;
       document.getElementById('sched-year').value = '2027';
@@ -4113,17 +3930,14 @@
       renderScheduleMatrix();
       showToast('Exemplo de Janeiro/2027 carregado com sucesso!');
     }
-
     function blockExpedienteWeekends() {
       if (!requireAdminAuth('bloquear finais de semana do expediente')) return;
       const year = parseInt(document.getElementById('sched-year').value, 10);
       const month = parseInt(document.getElementById('sched-month').value, 10);
       const key = getMonthKey(year, month);
       const daysInMonth = getDaysInMonth(year, month);
-
       if (!scheduleData[key]) scheduleData[key] = {};
       pushUndoSnapshot(`bloquear FDS expediente em ${PT_MONTHS[month - 1]}/${year}`);
-
       let count = 0;
       personnelList.forEach(p => {
         if (p.regime === 'EXPEDIENTE') {
@@ -4137,12 +3951,10 @@
           }
         }
       });
-
       saveScheduleStorage();
       renderScheduleMatrix();
       showToast(count > 0 ? `${count} células de FDS bloqueadas para o Expediente!` : 'Todos os FDS do Expediente já estavam preenchidos.');
     }
-
     function confirmClearMonthSchedule() {
       if (!requireAdminAuth('limpar os lançamentos do mês')) return;
       const year = parseInt(document.getElementById('sched-year').value, 10);
@@ -4162,7 +3974,6 @@
         }
       );
     }
-
     function exportScheduleCSV() {
       const year = parseInt(document.getElementById('sched-year').value, 10);
       const month = parseInt(document.getElementById('sched-month').value, 10);
@@ -4173,10 +3984,8 @@
       const members = getScheduleGroupMembers(groupFilter);
       const monthSched = scheduleData[key] || {};
       const monthChp = chpData[key] || {};
-
       const dayHeaders = Array.from({ length: daysInMonth }, (_, i) => `${i + 1} (${PT_WEEKDAYS[new Date(year, month - 1, i + 1).getDay()]})`);
       const headers = ['MILITAR', 'REGIME', ...dayHeaders, 'MS', 'TS', 'RS', 'M+P', 'SVC', 'C.H.P', 'C.H.T', 'SALDO'];
-
       const rows = members.map(p => {
         const pSched = monthSched[p.id] || {};
         const stats = computeRowStats(pSched, daysInMonth, monthChp[p.id], shiftMap);
@@ -4195,7 +4004,6 @@
           stats.saldoDisplay
         ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';');
       });
-
       const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -4208,7 +4016,6 @@
       URL.revokeObjectURL(url);
       showToast('Planilha da escala exportada em CSV!');
     }
-
     // =========================================================================
     // ABA 2: CONTABILIZAÇÃO DE CARGA HORÁRIA ANUAL + MANUTENÇÃO EXPEDIENTE
     // =========================================================================
@@ -4217,7 +4024,6 @@
       const groupFilter = document.getElementById('annual-group').value;
       const search = document.getElementById('annual-search').value.trim().toLowerCase();
       const shiftMap = getShiftMap();
-
       let list = [...personnelList].sort((a, b) => a.num - b.num);
       if (groupFilter === 'ESCALA') list = list.filter(p => p.regime === 'ESCALA');
       else if (groupFilter === 'EXPEDIENTE') list = list.filter(p => p.regime === 'EXPEDIENTE');
@@ -4225,7 +4031,6 @@
       else if (groupFilter === 'SUPERVISORES') list = list.filter(p => p.cht === 'SUPERVISOR');
       else if (groupFilter === 'INSTRUTORES') list = list.filter(p => p.cht === 'INSTRUTOR');
       else if (groupFilter === 'OPERADORES') list = list.filter(p => p.cht === 'OPERADOR');
-
       if (search) {
         list = list.filter(p =>
           p.nomeGuerra.toLowerCase().includes(search) ||
@@ -4233,31 +4038,26 @@
           p.indicativo.toLowerCase().includes(search)
         );
       }
-
       let grandChtMins = 0;
       let grandChpMins = 0;
       let grandSvc = 0;
       let activeAtcosCount = 0;
-
       const computedRows = list.map(p => {
         const monthlyCht = [];
         let yearChtMins = 0;
         let yearChpMins = 0;
         let yearSvc = 0;
-
         for (let m = 1; m <= 12; m++) {
           const mKey = getMonthKey(year, m);
           const days = getDaysInMonth(year, m);
           const pSched = (scheduleData[mKey] && scheduleData[mKey][p.id]) || {};
           const chpRaw = chpData[mKey] ? chpData[mKey][p.id] : '';
           const st = computeRowStats(pSched, days, chpRaw, shiftMap);
-
           monthlyCht.push(st.totalMinutes);
           yearChtMins += st.totalMinutes;
           yearChpMins += st.chpMinutes;
           yearSvc += st.totalSVC;
         }
-
         return {
           person: p,
           monthlyCht,
@@ -4270,7 +4070,6 @@
         if (groupFilter === 'COM_HORAS') return item.yearChtMins > 0 || item.yearChpMins > 0;
         return true;
       });
-
       const tbody = document.getElementById('annual-tbody');
       if (computedRows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="18" class="py-10 text-center text-slate-400 font-sans">Nenhum registro encontrado para o filtro selecionado.</td></tr>`;
@@ -4280,29 +4079,24 @@
           grandChpMins += r.yearChpMins;
           grandSvc += r.yearSvc;
           if (r.yearChtMins > 0) activeAtcosCount++;
-
           const isExp = r.person.regime === 'EXPEDIENTE';
           const isSup = !isExp && r.person.cht === 'SUPERVISOR';
           const rowBg = isExp ? 'bg-purple-50/70 hover:bg-purple-100/70' : (isSup ? 'bg-sky-50/70 hover:bg-sky-100/70' : 'hover:bg-slate-50');
           const stickyBg = isExp ? 'bg-purple-100/90 text-purple-950' : (isSup ? 'bg-sky-100/90 text-sky-950' : 'bg-white text-navy-900');
-
           // Tag EXP idêntica à matriz de Proposição ao lado do nome
           const expTag = isExp
             ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] bg-[#3b2d56] text-purple-200 border border-purple-400/50 font-mono font-bold">EXP</span>`
             : '';
-
           const monthsCells = r.monthlyCht.map(mins => {
             if (mins === 0) return `<td class="py-2.5 px-2 text-center text-slate-300">-</td>`;
             return `<td class="py-2.5 px-2 text-center font-semibold text-slate-800">${formatMinutesToHHMM(mins)}</td>`;
           }).join('');
-
           const saldoStr = r.yearSaldoMins === null
             ? '-'
             : `${r.yearSaldoMins > 0 ? '+' : ''}${formatMinutesToHHMM(r.yearSaldoMins)}`;
           const saldoColor = r.yearSaldoMins === null
             ? 'text-slate-400'
             : (r.yearSaldoMins >= 0 ? 'text-emerald-700' : 'text-rose-600');
-
           return `
             <tr class="${rowBg} transition">
               <td onclick="openDetailModal(${r.person.id})" class="sticky-col-left ${stickyBg} cursor-pointer py-2.5 px-3 font-sans font-bold border-r border-slate-200 whitespace-nowrap">
@@ -4321,18 +4115,15 @@
           `;
         }).join('');
       }
-
       document.getElementById('ann-kpi-cht').textContent = formatMinutesToHHMM(grandChtMins);
       document.getElementById('ann-kpi-chp').textContent = formatMinutesToHHMM(grandChpMins);
       document.getElementById('ann-kpi-svc').textContent = grandSvc;
       const avgMins = activeAtcosCount > 0 ? Math.round(grandChtMins / activeAtcosCount) : 0;
       document.getElementById('ann-kpi-avg').textContent = formatMinutesToHHMM(avgMins);
-
       if (isAdminAuthenticated()) {
         renderExpedienteMaintenance(year, shiftMap);
       }
     }
-
     function parseDateBR(str) {
       if (!str) return null;
       const parts = str.trim().split('/');
@@ -4343,18 +4134,15 @@
       if (isNaN(d) || isNaN(m) || isNaN(y) || y < 1990) return null;
       return new Date(y, m - 1, d, 0, 0, 0);
     }
-
     function calcProportionalGoalMinutes(baseGoalMinutes, periodStart, periodEnd, habDate) {
       if (!habDate) return baseGoalMinutes;
       if (habDate <= periodStart) return baseGoalMinutes;
       if (habDate > periodEnd) return 0;
-
       const msPerDay = 1000 * 60 * 60 * 24;
       const totalDays = Math.round((periodEnd - periodStart) / msPerDay) + 1;
       const eligibleDays = Math.round((periodEnd - habDate) / msPerDay) + 1;
       return Math.round((baseGoalMinutes * eligibleDays) / totalDays);
     }
-
     function updatePersonHabilitacaoDate(personId, value) {
       if (!requireAdminAuth('alterar a data de habilitação')) return;
       const idx = personnelList.findIndex(p => p.id === personId);
@@ -4364,19 +4152,16 @@
       renderAnnualWorkload();
       showToast(`Data de habilitação de ${personnelList[idx].nomeGuerra} atualizada!`);
     }
-
     function renderExpedienteMaintenance(year, shiftMap) {
       const tbody = document.getElementById('expediente-maintenance-tbody');
       if (!tbody) return;
       const expMembers = personnelList
         .filter(p => p.regime === 'EXPEDIENTE')
         .sort((a, b) => a.num - b.num);
-
       if (expMembers.length === 0) {
         tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400 font-sans">Nenhum ATCO cadastrado no regime EXPEDIENTE.</td></tr>`;
         return;
       }
-
       const bimesters = [
         { name: '1º Bim', months: [1, 2],   start: new Date(year, 0, 1),  end: new Date(year, 2, 0) },
         { name: '2º Bim', months: [3, 4],   start: new Date(year, 2, 1),  end: new Date(year, 4, 0) },
@@ -4385,13 +4170,11 @@
         { name: '5º Bim', months: [9, 10],  start: new Date(year, 8, 1),  end: new Date(year, 10, 0) },
         { name: '6º Bim', months: [11, 12], start: new Date(year, 10, 1), end: new Date(year, 12, 0) }
       ];
-
       const quadrimesters = [
         { name: '1º Quad', months: [1, 2, 3, 4],    start: new Date(year, 0, 1), end: new Date(year, 4, 0) },
         { name: '2º Quad', months: [5, 6, 7, 8],    start: new Date(year, 4, 1), end: new Date(year, 8, 0) },
         { name: '3º Quad', months: [9, 10, 11, 12], start: new Date(year, 8, 1), end: new Date(year, 12, 0) }
       ];
-
       tbody.innerHTML = expMembers.map(p => {
         const monthlyOpMins = {};
         for (let m = 1; m <= 12; m++) {
@@ -4401,23 +4184,18 @@
           const st = computeRowStats(pSched, days, '', shiftMap);
           monthlyOpMins[m] = st.operationalMinutes;
         }
-
         const habDate = parseDateBR(p.dataHabilitacao);
-
         const bimCells = bimesters.map((bim, idx) => {
           const realized = bim.months.reduce((acc, m) => acc + (monthlyOpMins[m] || 0), 0);
           const goal = calcProportionalGoalMinutes(30 * 60, bim.start, bim.end, habDate);
           const borderR = idx === 5 ? 'border-r border-slate-200' : '';
-
           if (goal === 0) {
             return `<td class="py-2.5 px-2 text-center text-slate-400 bg-slate-50 ${borderR}" title="Ainda não habilitado neste bimestre">N/A</td>`;
           }
-
           const ok = realized >= goal;
           const badgeClass = ok
             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
             : (realized > 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
-
           return `
             <td class="py-2 px-1.5 text-center ${borderR}">
               <div class="inline-flex flex-col items-center px-2 py-1 rounded-lg border ${badgeClass}">
@@ -4427,20 +4205,16 @@
             </td>
           `;
         }).join('');
-
         const quadCells = quadrimesters.map(quad => {
           const realized = quad.months.reduce((acc, m) => acc + (monthlyOpMins[m] || 0), 0);
           const goal = calcProportionalGoalMinutes(120 * 60, quad.start, quad.end, habDate);
-
           if (goal === 0) {
             return `<td class="py-2.5 px-2 text-center text-slate-400 bg-slate-50" title="Ainda não habilitado neste quadrimestre">N/A</td>`;
           }
-
           const ok = realized >= goal;
           const badgeClass = ok
             ? 'bg-emerald-100/80 text-emerald-900 border-emerald-300'
             : (realized > 0 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
-
           return `
             <td class="py-2 px-1.5 text-center">
               <div class="inline-flex flex-col items-center px-2.5 py-1 rounded-lg border ${badgeClass}">
@@ -4450,7 +4224,6 @@
             </td>
           `;
         }).join('');
-
         return `
           <tr class="hover:bg-purple-50/40 transition">
             <td onclick="openDetailModal(${p.id})" class="sticky-col-left bg-purple-100/90 text-purple-950 cursor-pointer py-2.5 px-3 font-sans font-bold border-r border-slate-200 whitespace-nowrap">
@@ -4471,18 +4244,15 @@
         `;
       }).join('');
     }
-
     function exportAnnualCSV() {
       const year = parseInt(document.getElementById('annual-year').value, 10);
       const shiftMap = getShiftMap();
       const headers = ['NUM', 'PG', 'NOME_GUERRA', 'CHT', 'REGIME', ...PT_MONTHS, 'SVC_ANO', 'CHP_ANO', 'CHT_ANO', 'SALDO_ANO'];
-
       const rows = [...personnelList].sort((a, b) => a.num - b.num).map(p => {
         const monthlyStrs = [];
         let yearChtMins = 0;
         let yearChpMins = 0;
         let yearSvc = 0;
-
         for (let m = 1; m <= 12; m++) {
           const mKey = getMonthKey(year, m);
           const days = getDaysInMonth(year, m);
@@ -4494,7 +4264,6 @@
           yearChpMins += st.chpMinutes;
           yearSvc += st.totalSVC;
         }
-
         const saldo = yearChpMins > 0 ? formatMinutesToHHMM(yearChtMins - yearChpMins) : '-';
         return [
           p.num,
@@ -4509,7 +4278,6 @@
           saldo
         ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';');
       });
-
       const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -4522,7 +4290,6 @@
       URL.revokeObjectURL(url);
       showToast(`Relatório anual de ${year} exportado em CSV!`);
     }
-
     // =========================================================================
     // NOVA ABA: CONTROLE DE PFO (MATRIZ MENSAL POR MILITAR - SOMENTE ADM)
     // =========================================================================
@@ -4531,7 +4298,6 @@
       const v = String(val || '').trim().toUpperCase();
       return v === 'OK' || v === 'SIM' || v === 'TRUE' || v === '1' || v === 'X';
     }
-
     function togglePfoMonthCheckbox(personId, monthIdx, isChecked) {
       if (!requireAdminAuth('alterar o controle de PFO')) {
         renderPfoMatrix();
@@ -4539,29 +4305,23 @@
       }
       const year = String(document.getElementById('pfo-year').value);
       const mStr = String(monthIdx);
-
       if (!pfoMonthlyData[year]) pfoMonthlyData[year] = {};
       if (!pfoMonthlyData[year][mStr]) pfoMonthlyData[year][mStr] = {};
-
       if (isChecked) {
         pfoMonthlyData[year][mStr][personId] = 'OK';
       } else {
         delete pfoMonthlyData[year][mStr][personId];
       }
-
       savePfoStorage();
       renderPfoMatrix();
     }
-
     function renderPfoMatrix() {
       const year = String(document.getElementById('pfo-year').value);
       const search = document.getElementById('pfo-search').value.trim().toLowerCase();
-
       const temMembers = personnelList
         .filter(p => (p.pfo || '').trim().toUpperCase() === 'TEM')
         .sort((a, b) => a.num - b.num);
       const temIds = new Set(temMembers.map(p => String(p.id)));
-
       let totalCheckedYear = 0;
       const yearData = pfoMonthlyData[year] || {};
       for (let m = 1; m <= 12; m++) {
@@ -4572,10 +4332,8 @@
           }
         });
       }
-
       document.getElementById('pfo-kpi-tem').textContent = temMembers.length;
       document.getElementById('pfo-kpi-ok-year').textContent = totalCheckedYear;
-
       let list = temMembers;
       if (search) {
         list = list.filter(p =>
@@ -4584,29 +4342,24 @@
           p.indicativo.toLowerCase().includes(search)
         );
       }
-
       const tbody = document.getElementById('pfo-tbody');
       if (list.length === 0) {
         tbody.innerHTML = `<tr><td colspan="14" class="py-10 text-center text-slate-400 font-sans">Nenhum ATCO com PFO "TEM" encontrado para o filtro selecionado.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = list.map(p => {
         const isExp = p.regime === 'EXPEDIENTE';
         const stickyBg = isExp ? 'bg-purple-100/90 text-purple-950' : 'bg-white text-navy-900';
         const expTag = isExp
           ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] bg-[#3b2d56] text-purple-200 border border-purple-400/50 font-mono font-bold">EXP</span>`
           : '';
-
         let personCheckedCount = 0;
         let monthsHtml = '';
-
         for (let m = 1; m <= 12; m++) {
           const val = (yearData[String(m)] && yearData[String(m)][p.id]) || '';
           const checked = isPfoCellChecked(val);
           if (checked) personCheckedCount++;
           const cellBg = checked ? 'bg-emerald-50/70' : 'bg-white';
-
           monthsHtml += `
             <td class="p-1.5 border border-slate-200 text-center ${cellBg}">
               <input type="checkbox"
@@ -4617,7 +4370,6 @@
             </td>
           `;
         }
-
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td onclick="openDetailModal(${p.id})" class="sticky-col-left ${stickyBg} cursor-pointer py-2 px-3 font-sans font-bold border-r border-slate-200 whitespace-nowrap">
@@ -4629,16 +4381,13 @@
         `;
       }).join('');
     }
-
     function exportPfoCSV() {
       const year = String(document.getElementById('pfo-year').value);
       const yearData = pfoMonthlyData[year] || {};
       const headers = ['NUM', 'PG', 'NOME_GUERRA', 'REGIME', ...PT_MONTHS, 'TOTAL_ANO'];
-
       const temMembers = personnelList
         .filter(p => (p.pfo || '').trim().toUpperCase() === 'TEM')
         .sort((a, b) => a.num - b.num);
-
       const rows = temMembers.map(p => {
         let checkedCount = 0;
         const mCols = PT_MONTHS.map((_, idx) => {
@@ -4656,7 +4405,6 @@
           checkedCount
         ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';');
       });
-
       const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -4669,7 +4417,6 @@
       URL.revokeObjectURL(url);
       showToast(`Controle de PFO (${year}) exportado em CSV!`);
     }
-
     // =========================================================================
     // NOVA ABA: CONTROLE DE INSPSAU (SOMENTE ADM LOGADO)
     // =========================================================================
@@ -4679,7 +4426,6 @@
       sel.value = sel.value === status ? 'TODOS' : status;
       renderInspsauTab();
     }
-
     function updateInspsauInlineField(personId, field, value) {
       if (!requireAdminAuth('alterar dados de INSPSAU')) return;
       const idx = personnelList.findIndex(p => p.id === personId);
@@ -4690,13 +4436,11 @@
       updateKPIs();
       showToast(`INSPSAU de ${personnelList[idx].nomeGuerra} atualizado!`);
     }
-
     function renderInspsauTab() {
       updateTodayLabels();
       const statusFilter = document.getElementById('insp-tab-status-filter').value;
       const letraGFilter = document.getElementById('insp-tab-letrag-filter').value;
       const search = document.getElementById('insp-tab-search').value.trim().toLowerCase();
-
       // Contadores globais
       let cntVencida = 0, cntProxima = 0, cntValida = 0, cntSemData = 0, cntLetraG = 0;
       personnelList.forEach(p => {
@@ -4705,16 +4449,13 @@
         else if (st.code === 'PROXIMA') cntProxima++;
         else if (st.code === 'VALIDA') cntValida++;
         else cntSemData++;
-
         if ((p.inspsauLetraG || '').toUpperCase() === 'SIM') cntLetraG++;
       });
-
       document.getElementById('insp-tab-kpi-vencida').textContent = cntVencida;
       document.getElementById('insp-tab-kpi-proxima').textContent = cntProxima;
       document.getElementById('insp-tab-kpi-valida').textContent = cntValida;
       document.getElementById('insp-tab-kpi-sem').textContent = cntSemData;
       document.getElementById('insp-tab-kpi-letrag').textContent = cntLetraG;
-
       let list = [...personnelList].sort((a, b) => a.num - b.num);
       if (statusFilter !== 'TODOS') {
         list = list.filter(p => getInspsauStatus(p.inspsau).code === statusFilter);
@@ -4730,13 +4471,11 @@
           (p.inspsauAgendamento || '').toLowerCase().includes(search)
         );
       }
-
       const tbody = document.getElementById('inspsau-tbody');
       if (list.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">Nenhum militar encontrado com os filtros aplicados.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = list.map(p => {
         const st = getInspsauStatus(p.inspsau);
         const isExp = p.regime === 'EXPEDIENTE';
@@ -4744,7 +4483,6 @@
         const expTag = isExp
           ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] bg-[#3b2d56] text-purple-200 border border-purple-400/50 font-mono font-bold">EXP</span>`
           : '';
-
         let daysBadge = `<span class="text-slate-400 font-mono">-</span>`;
         if (st.diffDays !== null) {
           if (st.diffDays < 0) {
@@ -4757,12 +4495,10 @@
             daysBadge = `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-xs font-bold">+${st.diffDays} dias</span>`;
           }
         }
-
         const letraGVal = (p.inspsauLetraG || 'NÃO').toUpperCase();
         const letraGStyle = letraGVal === 'SIM'
           ? 'bg-purple-100 text-purple-900 border-purple-300 font-bold'
           : 'bg-slate-50 text-slate-700 border-slate-200';
-
         return `
           <tr class="hover:bg-slate-50/90 transition">
             <td class="py-2.5 px-3 font-mono text-xs font-semibold text-slate-500">${String(p.num).padStart(2, '0')}</td>
@@ -4808,7 +4544,6 @@
         `;
       }).join('');
     }
-
     function exportInspsauCSV() {
       const headers = ['NUM', 'PG', 'NOME_GUERRA', 'CHT', 'REGIME', 'VALIDADE_INSPSAU', 'DIAS_PARA_VENCIMENTO', 'SITUACAO', 'AGENDAMENTO', 'LETRA_G', 'OBSERVACOES'];
       const rows = [...personnelList].sort((a, b) => a.num - b.num).map(p => {
@@ -4827,7 +4562,6 @@
           p.inspsauObs || ''
         ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';');
       });
-
       const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -4840,7 +4574,6 @@
       URL.revokeObjectURL(url);
       showToast('Controle de INSPSAU exportado em CSV!');
     }
-
     // =========================================================================
     // MOTOR DE CLASSIFICAÇÃO DE INSPSAU (DINÂMICO COM A DATA ATUAL)
     // =========================================================================
@@ -4856,15 +4589,12 @@
       const month = parseInt(parts[1], 10) - 1;
       const year = parseInt(parts[2], 10);
       const dt = new Date(year, month, day, 0, 0, 0);
-
       if (isNaN(dt.getTime())) {
         return { code: 'SEM_DATA', label: inspsauStr, badgeClass: 'bg-slate-100 text-slate-600 border-slate-200', dateObj: null, diffDays: null };
       }
-
       const today = getTodayMidnight();
       const msPerDay = 1000 * 60 * 60 * 24;
       const diffDays = Math.round((dt - today) / msPerDay);
-
       if (diffDays < 0) {
         return { code: 'VENCIDA', label: 'Vencida', badgeClass: 'bg-rose-100 text-rose-800 border-rose-200', dateObj: dt, diffDays };
       } else if (diffDays <= 60) {
@@ -4873,7 +4603,6 @@
         return { code: 'VALIDA', label: 'Válida', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200', dateObj: dt, diffDays };
       }
     }
-
     // =========================================================================
     // FILTROS, ORDENAÇÃO E KPIs (ABA CADASTRO DE ATCOs)
     // =========================================================================
@@ -4884,7 +4613,6 @@
       const regime = document.getElementById('filter-regime').value;
       const inspsauFilter = document.getElementById('filter-inspsau').value;
       const pfo = document.getElementById('filter-pfo').value;
-
       filteredList = personnelList.filter(p => {
         if (search) {
           const customVals = p.customFields ? Object.values(p.customFields).join(' ').toLowerCase() : '';
@@ -4901,12 +4629,10 @@
         }
         return true;
       });
-
       sortList();
       updateKPIs();
       renderTable();
     }
-
     function quickFilter(type, value) {
       const map = {
         'regime': 'filter-regime',
@@ -4918,7 +4644,6 @@
       el.value = el.value === value ? '' : value;
       applyFilters();
     }
-
     function resetFilters() {
       document.getElementById('filter-search').value = '';
       document.getElementById('filter-pg').value = '';
@@ -4928,7 +4653,6 @@
       document.getElementById('filter-pfo').value = '';
       applyFilters();
     }
-
     function sortBy(field) {
       if (sortState.field === field) {
         sortState.asc = !sortState.asc;
@@ -4940,11 +4664,9 @@
       updateSortIcons();
       renderTable();
     }
-
     function sortList() {
       const { field, asc } = sortState;
       const mult = asc ? 1 : -1;
-
       filteredList.sort((a, b) => {
         if (field === 'num') {
           return (Number(a.num) - Number(b.num)) * mult;
@@ -4961,7 +4683,6 @@
         return valA.localeCompare(valB, 'pt-BR') * mult;
       });
     }
-
     function updateSortIcons() {
       document.querySelectorAll('[id^="sort-"]').forEach(icon => {
         icon.className = 'fa-solid fa-sort text-slate-500 ml-1';
@@ -4973,21 +4694,17 @@
           : 'fa-solid fa-sort-down text-cyan-400 ml-1';
       }
     }
-
     function updateKPIs() {
       document.getElementById('kpi-total').textContent = personnelList.length;
       document.getElementById('kpi-filtered').textContent = filteredList.length;
       document.getElementById('badge-tab-count').textContent = personnelList.length;
-
       document.getElementById('kpi-reg-escala').textContent = personnelList.filter(p => p.regime === 'ESCALA').length;
       document.getElementById('kpi-reg-expediente').textContent = personnelList.filter(p => p.regime === 'EXPEDIENTE').length;
       document.getElementById('kpi-reg-estagio').textContent = personnelList.filter(p => p.regime === 'ESTÁGIO').length;
-
       document.getElementById('kpi-cht-sup').textContent = personnelList.filter(p => p.cht === 'SUPERVISOR').length;
       document.getElementById('kpi-cht-inst').textContent = personnelList.filter(p => p.cht === 'INSTRUTOR').length;
       document.getElementById('kpi-cht-ope').textContent = personnelList.filter(p => p.cht === 'OPERADOR').length;
       document.getElementById('kpi-cht-est').textContent = personnelList.filter(p => p.cht === 'ESTAGIÁRIO').length;
-
       let vencida = 0, proxima = 0, valida = 0, semData = 0;
       personnelList.forEach(p => {
         const code = getInspsauStatus(p.inspsau).code;
@@ -4996,13 +4713,11 @@
         else if (code === 'VALIDA') valida++;
         else semData++;
       });
-
       document.getElementById('kpi-insp-vencida').textContent = vencida;
       document.getElementById('kpi-insp-proxima').textContent = proxima;
       document.getElementById('kpi-insp-valida').textContent = valida;
       document.getElementById('kpi-insp-sem').textContent = semData;
     }
-
     // =========================================================================
     // RENDERIZAÇÃO DA TABELA DE CADASTRO DE ATCOs
     // =========================================================================
@@ -5015,7 +4730,6 @@
       };
       return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${styles[cht] || 'bg-slate-100 text-slate-700 border-slate-200'}">${cht}</span>`;
     }
-
     function getRegimeBadge(regime) {
       const styles = {
         'ESCALA': 'bg-blue-50 text-blue-700 border-blue-200',
@@ -5024,24 +4738,20 @@
       };
       return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${styles[regime] || 'bg-slate-100 text-slate-700'}">${regime}</span>`;
     }
-
     function renderTable() {
       const tbody = document.getElementById('personnel-tbody');
       const emptyState = document.getElementById('empty-state');
-
       if (filteredList.length === 0) {
         tbody.innerHTML = '';
         emptyState.classList.remove('hidden');
         return;
       }
-
       emptyState.classList.add('hidden');
       tbody.innerHTML = filteredList.map(p => {
         const insp = getInspsauStatus(p.inspsau);
         const isExp = p.regime === 'EXPEDIENTE';
         const rowBg = isExp ? 'bg-purple-50/60 hover:bg-purple-100/60' : 'hover:bg-cyan-50/40';
         const eplisFull = (p.vencEplis && p.vencEplis !== '-') ? `${p.eplis} <span class="text-cyan-700 font-bold">(${p.vencEplis})</span>` : (p.eplis || '-');
-
         return `
           <tr onclick="openDetailModal(${p.id})" class="${rowBg} transition cursor-pointer group">
             <td class="py-3 px-3 font-mono text-xs font-semibold text-slate-500">${String(p.num).padStart(2, '0')}</td>
@@ -5084,7 +4794,6 @@
         `;
       }).join('');
     }
-
     function formatMaskedCpf(cpf) {
       if (!cpf || cpf.trim() === '') return 'Não informado';
       const digits = cpf.replace(/\D/g, '');
@@ -5093,7 +4802,6 @@
       }
       return '***.***.***-**';
     }
-
     // =========================================================================
     // MODAL DE DETALHES (CARTÃO INDIVIDUAL DO ATCO)
     // =========================================================================
@@ -5102,14 +4810,12 @@
       if (!p) return;
       selectedDetailId = id;
       modalCpfRevealed = false;
-
       document.getElementById('modal-pg').textContent = p.pg;
       document.getElementById('modal-num').textContent = `#${String(p.num).padStart(2, '0')}`;
       document.getElementById('modal-nome-guerra').textContent = p.nomeGuerra;
       document.getElementById('modal-nome-completo').textContent = p.nomeCompleto;
       document.getElementById('modal-cht-badge').textContent = p.cht;
       document.getElementById('modal-regime-badge').textContent = p.regime;
-
       document.getElementById('det-pg-esp').textContent = `${p.pg} ${p.esp}`;
       document.getElementById('det-saram').textContent = p.saram || '-';
       document.getElementById('det-id-mil').textContent = p.idMil || '-';
@@ -5119,7 +4825,6 @@
       document.getElementById('det-sexo').textContent = p.sexo === 'F' ? 'Feminino (F)' : 'Masculino (M)';
       document.getElementById('det-nasc').textContent = p.nasc || '-';
       document.getElementById('det-praca').textContent = p.praca || '-';
-
       document.getElementById('det-lpna').textContent = p.lpna || '-';
       document.getElementById('det-indicativo').textContent = p.indicativo || '-';
       document.getElementById('det-eplis').textContent = p.eplis || '-';
@@ -5130,10 +4835,8 @@
       document.getElementById('det-pfo').textContent = p.pfo || '-';
       document.getElementById('det-habilitacao').textContent = p.dataHabilitacao || 'Não informada';
       document.getElementById('det-inspsau').textContent = p.inspsau || '-';
-
       const insp = getInspsauStatus(p.inspsau);
       document.getElementById('det-inspsau-badge').innerHTML = `<span class="px-2 py-0.5 rounded-md text-xs font-bold border ${insp.badgeClass}">${insp.label}</span>`;
-
       // Renderizar campos personalizados dinâmicos no cartão de detalhes
       const customWrap = document.getElementById('det-custom-fields-wrapper');
       const customGrid = document.getElementById('det-custom-fields-grid');
@@ -5151,7 +4854,6 @@
       } else {
         customWrap.classList.add('hidden');
       }
-
       const tel = p.telefone ? p.telefone.trim() : '';
       document.getElementById('det-telefone').textContent = tel || 'Não cadastrado';
       const telActions = document.getElementById('det-tel-actions');
@@ -5169,16 +4871,13 @@
       } else {
         telActions.innerHTML = '';
       }
-
       document.getElementById('det-email').textContent = p.email || 'Não cadastrado';
       document.getElementById('detail-modal').classList.remove('hidden');
     }
-
     function closeDetailModal() {
       document.getElementById('detail-modal').classList.add('hidden');
       selectedDetailId = null;
     }
-
     function toggleModalCpf() {
       if (!requireAdminAuth('visualizar CPF')) return;
       const p = personnelList.find(item => item.id === selectedDetailId);
@@ -5189,7 +4888,6 @@
         : formatMaskedCpf(p.cpf);
       document.getElementById('btn-reveal-cpf').textContent = modalCpfRevealed ? 'Ocultar' : 'Revelar';
     }
-
     function copyModalEmail() {
       const p = personnelList.find(item => item.id === selectedDetailId);
       if (!p || !p.email) {
@@ -5200,19 +4898,16 @@
         showToast(`E-mail copiado: ${p.email}`);
       });
     }
-
     function editFromDetailModal() {
       const id = selectedDetailId;
       closeDetailModal();
       openFormModal(id);
     }
-
     function deleteCurrentPersonnel() {
       const id = selectedDetailId;
       closeDetailModal();
       confirmDelete(id);
     }
-
     // =========================================================================
     // MODAL DE FORMULÁRIO (ADICIONAR / EDITAR ATCO)
     // =========================================================================
@@ -5220,7 +4915,6 @@
       if (!requireAdminAuth('cadastrar ou editar ATCOs')) return;
       const form = document.getElementById('personnel-form');
       form.reset();
-
       if (id) {
         const p = personnelList.find(item => item.id === id);
         if (!p) return;
@@ -5270,20 +4964,16 @@
         document.getElementById('f-dataHabilitacao').value = '';
         renderFormCustomFields({});
       }
-
       document.getElementById('form-modal').classList.remove('hidden');
     }
-
     function closeFormModal() {
       document.getElementById('form-modal').classList.add('hidden');
     }
-
     function savePersonnel(event) {
       event.preventDefault();
       if (!requireAdminAuth('salvar cadastro de ATCO')) return;
       const idVal = document.getElementById('form-id').value;
       const existing = idVal ? personnelList.find(p => p.id === Number(idVal)) : null;
-
       const record = {
         id: idVal ? Number(idVal) : Date.now(),
         num: Number(document.getElementById('f-num').value),
@@ -5318,7 +5008,6 @@
         email: document.getElementById('f-email').value.trim().toLowerCase(),
         customFields: collectFormCustomFields()
       };
-
       if (idVal) {
         const idx = personnelList.findIndex(p => p.id === Number(idVal));
         if (idx !== -1) personnelList[idx] = record;
@@ -5327,7 +5016,6 @@
         personnelList.push(record);
         showToast(`${record.pg} ${record.nomeGuerra} adicionado ao efetivo!`);
       }
-
       if (record.regime === 'EXPEDIENTE') {
         const curY = parseInt(document.getElementById('sched-year').value, 10) || 2027;
         if (ensureExpedienteBloqForYear(curY)) {
@@ -5341,31 +5029,26 @@
       if (!document.getElementById('view-pfo').classList.contains('hidden')) renderPfoMatrix();
       if (!document.getElementById('view-inspsau').classList.contains('hidden')) renderInspsauTab();
     }
-
     // =========================================================================
     // EXCLUSÃO, RESTAURAÇÃO E EXPORTAÇÃO CSV (EFETIVO)
     // =========================================================================
     let pendingConfirmAction = null;
-
     function openConfirmModal(title, message, onConfirm) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
       pendingConfirmAction = onConfirm;
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
-
     function closeConfirmModal() {
       document.getElementById('confirm-modal').classList.add('hidden');
       pendingConfirmAction = null;
     }
-
     document.getElementById('confirm-ok-btn').addEventListener('click', () => {
       if (typeof pendingConfirmAction === 'function') {
         pendingConfirmAction();
       }
       closeConfirmModal();
     });
-
     function confirmDelete(id) {
       if (!requireAdminAuth('excluir ATCO do cadastro')) return;
       const p = personnelList.find(item => item.id === id);
@@ -5382,7 +5065,6 @@
         }
       );
     }
-
     function confirmRestoreDefaults() {
       if (!requireAdminAuth('restaurar o cadastro padrão')) return;
       openConfirmModal(
@@ -5401,7 +5083,6 @@
         }
       );
     }
-
     function exportCSV() {
       if (!requireAdminAuth('exportar o cadastro em CSV')) return;
       const customHeaders = customFieldsSchema.map(f => f.label.toUpperCase());
@@ -5418,7 +5099,6 @@
           p.dataHabilitacao || '', ...customVals
         ].map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(';');
       });
-
       const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -5431,7 +5111,6 @@
       URL.revokeObjectURL(url);
       showToast(`Exportados ${filteredList.length} registros em CSV!`);
     }
-
     // =========================================================================
     // TOAST DE NOTIFICAÇÃO
     // =========================================================================
@@ -5449,7 +5128,6 @@
         setTimeout(() => toast.classList.add('hidden'), 300);
       }, 3000);
     }
-
     // Inicializar aplicação
     document.addEventListener('DOMContentLoaded', initApp);
   </script>
