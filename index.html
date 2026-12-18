@@ -1104,7 +1104,7 @@
             <span class="hidden sm:inline">Toque na linha para ver detalhes ou use os ícones à direita para editar/excluir.</span>
           </div>
           <div class="flex items-center gap-3">
-            <button type="button" onclick="confirmSyncInitialDataToFirestore()" class="text-cyan-700 hover:text-cyan-800 hover:underline font-semibold flex items-center gap-1" title="Insere novos militares do HTML e atualiza dados cadastrais no Firestore preservando escalas, férias, afastamentos, PFO e INSPSAU">
+            <button type="button" onclick="confirmSyncInitialDataToFirestore()" class="text-cyan-700 hover:text-cyan-800 hover:underline font-semibold flex items-center gap-1" title="Envia o cadastro atual da aplicação para o Firestore (mantendo exclusões, edições e novos ATCOs)">
               <i class="fa-solid fa-cloud-arrow-up"></i> Sincronizar INITIAL_DATA → Firestore
             </button>
             <span class="text-slate-300">|</span>
@@ -5060,113 +5060,64 @@
       );
     }
     function confirmSyncInitialDataToFirestore() {
-      if (!requireAdminAuth('sincronizar o cadastro base (INITIAL_DATA) com o Firestore')) return;
+      if (!requireAdminAuth('sincronizar o cadastro atual com o Firestore')) return;
       openConfirmModal(
-        'Sincronizar INITIAL_DATA → Firestore',
-        'Esta ação fará um merge (setDoc com merge: true) entre o array INITIAL_DATA deste HTML e o cadastro atual no Firestore: militares novos serão inseridos e campos cadastrais serão atualizados, preservando escalas, férias, afastamentos, PFO, INSPSAU, observações e campos personalizados. Deseja continuar?',
+        'Sincronizar Cadastro Atual → Firestore',
+        'Esta ação enviará exatamente o cadastro exibido agora na aplicação para o Firestore (sobrescrevendo a lista antiga do servidor). Exclusões, edições e novos cadastros feitos aqui serão mantidos, preservando escalas, férias e afastamentos. Deseja continuar?',
         () => {
           syncInitialDataToFirestore();
         }
       );
     }
+
     async function syncInitialDataToFirestore() {
-      if (!requireAdminAuth('sincronizar o cadastro base com o Firestore')) return;
+      if (!requireAdminAuth('sincronizar o cadastro atual com o Firestore')) return;
       if (!firebaseDb || typeof firebase === 'undefined') {
         showToast('Firebase indisponível no momento. Verifique sua conexão.');
         return;
       }
+
       setCloudSyncStatus('syncing', 'Sincronizando base...');
       const docRef = firebaseDb.collection('appct_dados').doc('efetivo');
+
       try {
-        // 1. Busca o estado atual no servidor (se existir) para não sobrescrever campos operacionais
-        let existingList = [];
-        try {
-          const snap = await docRef.get({ source: 'server' });
-          if (snap.exists && Array.isArray(snap.data().list)) {
-            existingList = snap.data().list.map(normalizePersonnelRecord);
-          } else {
-            existingList = personnelList.map(normalizePersonnelRecord);
-          }
-        } catch (fetchErr) {
-          existingList = personnelList.map(normalizePersonnelRecord);
-        }
-        const existingMap = new Map(existingList.map(p => [String(p.id), p]));
-        let addedCount = 0;
-        let updatedCount = 0;
-        // Campos cadastrais base que serão atualizados a partir do INITIAL_DATA
-        const baseFields = [
-          'num', 'nomeGuerra', 'pg', 'esp', 'nomeCompleto', 'om', 'setor',
-          'sexo', 'nasc', 'praca', 'saram', 'idMil', 'cpf', 'funcao', 'pfo',
-          'regime', 'cht', 'lpna', 'indicativo', 'eplis', 'vencEplis',
-          'embryRiddle', 'telefone', 'email', 'chave'
-        ];
-        const mergedList = [];
-        const processedIds = new Set();
-        INITIAL_DATA.forEach(rawInit => {
-          const initRec = normalizePersonnelRecord(rawInit);
-          const idKey = String(initRec.id);
-          processedIds.add(idKey);
-          if (existingMap.has(idKey)) {
-            const existing = existingMap.get(idKey);
-            const merged = { ...existing };
-            let changed = false;
-            baseFields.forEach(field => {
-              const newVal = initRec[field];
-              // Atualiza se o campo do HTML não estiver vazio/nulo e for diferente do atual
-              if (newVal !== undefined && newVal !== null && String(newVal).trim() !== '' && merged[field] !== newVal) {
-                merged[field] = newVal;
-                changed = true;
-              }
-            });
-            // Preserva campos de controle operacional (inspsau, agendamento, Letra G, obs, dataHabilitacao, customFields)
-            merged.inspsau = existing.inspsau || initRec.inspsau || '';
-            merged.inspsauAgendamento = existing.inspsauAgendamento || initRec.inspsauAgendamento || '';
-            merged.inspsauLetraG = existing.inspsauLetraG || initRec.inspsauLetraG || 'NÃO';
-            merged.inspsauObs = existing.inspsauObs || initRec.inspsauObs || '';
-            merged.dataHabilitacao = existing.dataHabilitacao || initRec.dataHabilitacao || '';
-            merged.customFields = { ...(initRec.customFields || {}), ...(existing.customFields || {}) };
-            if (changed) updatedCount++;
-            mergedList.push(merged);
-          } else {
-            mergedList.push(initRec);
-            addedCount++;
-          }
-        });
-        // Preserva quaisquer militares que tenham sido adicionados diretamente no app e não estejam no INITIAL_DATA
-        existingList.forEach(existing => {
-          if (!processedIds.has(String(existing.id))) {
-            mergedList.push(existing);
-          }
-        });
-        mergedList.sort((a, b) => (Number(a.num) || 0) - (Number(b.num) || 0));
-        // 2. Grava no Firestore com merge: true e aguarda confirmação real
+        // Usa o estado atual da aplicação (personnelList) como fonte da verdade,
+        // garantindo que exclusões (ex: remoção de ATCO) e edições locais não sejam revertidas.
+        const currentList = personnelList
+          .map(normalizePersonnelRecord)
+          .sort((a, b) => (Number(a.num) || 0) - (Number(b.num) || 0));
+
+        // Grava no Firestore sobrescrevendo o campo 'list' com a lista atual da aplicação
         await docRef.set({
-          list: mergedList,
+          list: currentList,
           customFieldsSchema: customFieldsSchema,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedBy: currentUser.email
         }, { merge: true });
-        // 3. Atualiza memória local e interface apenas após confirmação do Firestore
-        personnelList = mergedList;
+
+        personnelList = currentList;
         const curY = parseInt(document.getElementById('sched-year').value, 10) || 2027;
         if (ensureExpedienteBloqForYear(curY)) {
           saveScheduleStorage();
         }
         safeSetItem(STORAGE_KEY, JSON.stringify(personnelList));
+
         applyFilters();
         renderScheduleMatrix();
         if (!document.getElementById('view-anual').classList.contains('hidden')) renderAnnualWorkload();
         if (!document.getElementById('view-pfo').classList.contains('hidden')) renderPfoMatrix();
         if (!document.getElementById('view-inspsau').classList.contains('hidden')) renderInspsauTab();
+
         setCloudSyncStatus('online', 'Sincronizado');
-        showToast(`Sincronização concluída! ${addedCount} novo(s) inserido(s), ${updatedCount} atualizado(s). Escalas, férias e observações preservados.`);
+        showToast(`Sincronização concluída! ${currentList.length} ATCO(s) enviados da aplicação para o Firestore.`);
       } catch (err) {
-        console.error('Erro ao sincronizar INITIAL_DATA com Firestore:', err);
+        console.error('Erro ao sincronizar cadastro com Firestore:', err);
         setCloudSyncStatus('error', 'Erro ao sincronizar');
         alert('Erro ao gravar no Firestore: ' + (err && err.message ? err.message : err) + '\nVerifique as Regras de Segurança do Firestore ou sua conexão.');
         showToast('Falha ao sincronizar com o Firestore. Nenhum dado local foi sobrescrito.');
       }
     }
+
     function confirmRestoreDefaults() {
       if (!requireAdminAuth('restaurar o cadastro padrão')) return;
       openConfirmModal(
