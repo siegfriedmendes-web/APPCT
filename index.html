@@ -408,6 +408,11 @@
             <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="cloud-sync-text" class="hidden sm:inline">Conectando...</span>
           </span>
+          <!-- Forçar Sincronização direto do servidor Firestore -->
+          <button type="button" onclick="forceSyncFromFirestore()" id="btn-force-sync" title="Forçar Sincronização: busca direto do servidor do Firestore e atualiza o cache local" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-wait">
+            <i id="force-sync-icon" class="fa-solid fa-arrows-rotate text-cyan-300"></i>
+            <span class="hidden md:inline">Forçar Sincronização</span>
+          </button>
           <!-- Turnos & Atividades -->
           <button type="button" onclick="openShiftsManagerModal()" id="btn-header-shifts" title="Visualizar ou Gerenciar Turnos, Atividades e Cargas Horárias" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <i class="fa-solid fa-clock"></i>
@@ -2244,6 +2249,137 @@
         console.warn('Firestore pfo_mensal:', err);
       });
     }
+    let isForceSyncing = false;
+    async function forceSyncFromFirestore() {
+      if (isForceSyncing) return;
+      if (!firebaseDb || typeof firebase === 'undefined') {
+        showToast('Firebase indisponível no momento.');
+        return;
+      }
+      isForceSyncing = true;
+      const btn = document.getElementById('btn-force-sync');
+      const icon = document.getElementById('force-sync-icon');
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('fa-spin');
+      setCloudSyncStatus('syncing', 'Forçando sync...');
+      const col = firebaseDb.collection('appct_dados');
+      const failures = [];
+      let updatedCount = 0;
+      const tryFetchDoc = async (docId) => {
+        try {
+          return await col.doc(docId).get({ source: 'server' });
+        } catch (serverErr) {
+          // Se for erro de rede/indisponibilidade, registra falha específica
+          const code = serverErr && serverErr.code ? serverErr.code : 'erro';
+          throw new Error(`${docId} (${code})`);
+        }
+      };
+      isApplyingRemoteUpdate = true;
+      try {
+        const docsToSync = [
+          {
+            id: 'escala_mensal',
+            publicDoc: true,
+            apply: (remote) => {
+              if (remote && remote.data && typeof remote.data === 'object') {
+                scheduleData = remote.data;
+                const curY = parseInt(document.getElementById('sched-year').value, 10) || 2027;
+                ensureExpedienteBloqForYear(curY);
+                safeSetItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+                updatedCount++;
+              }
+            }
+          },
+          {
+            id: 'turnos',
+            publicDoc: true,
+            apply: (remote) => {
+              if (remote && Array.isArray(remote.list)) {
+                shiftDefinitions = remote.list;
+                safeSetItem(SHIFTS_STORAGE_KEY, JSON.stringify(shiftDefinitions));
+                updatedCount++;
+              }
+            }
+          },
+          {
+            id: 'chp',
+            publicDoc: false,
+            apply: (remote) => {
+              if (remote && remote.data && typeof remote.data === 'object') {
+                chpData = remote.data;
+                safeSetItem(CHP_STORAGE_KEY, JSON.stringify(chpData));
+                updatedCount++;
+              }
+            }
+          },
+          {
+            id: 'efetivo',
+            publicDoc: false,
+            apply: (remote) => {
+              if (remote && Array.isArray(remote.list)) {
+                personnelList = remote.list.map(normalizePersonnelRecord);
+                const curYRef = parseInt(document.getElementById('sched-year').value, 10) || 2027;
+                ensureExpedienteBloqForYear(curYRef);
+                if (Array.isArray(remote.customFieldsSchema)) {
+                  customFieldsSchema = remote.customFieldsSchema;
+                  safeSetItem(CUSTOM_SCHEMA_STORAGE_KEY, JSON.stringify(customFieldsSchema));
+                }
+                safeSetItem(STORAGE_KEY, JSON.stringify(personnelList));
+                updatedCount++;
+              }
+            }
+          },
+          {
+            id: 'pfo_mensal',
+            publicDoc: false,
+            apply: (remote) => {
+              if (remote && remote.data && typeof remote.data === 'object') {
+                pfoMonthlyData = remote.data;
+                safeSetItem(PFO_STORAGE_KEY, JSON.stringify(pfoMonthlyData));
+                updatedCount++;
+              }
+            }
+          }
+        ];
+        for (const item of docsToSync) {
+          if (!item.publicDoc && !isAdminAuthenticated()) continue;
+          try {
+            const snap = await tryFetchDoc(item.id);
+            if (snap.exists) {
+              item.apply(snap.data());
+            }
+          } catch (err) {
+            failures.push(err.message || item.id);
+          }
+        }
+      } finally {
+        isApplyingRemoteUpdate = false;
+      }
+      renderBrushPalette();
+      applyFilters();
+      renderScheduleMatrix();
+      if (!document.getElementById('view-anual').classList.contains('hidden')) renderAnnualWorkload();
+      if (!document.getElementById('view-pfo').classList.contains('hidden')) renderPfoMatrix();
+      if (!document.getElementById('view-inspsau').classList.contains('hidden')) renderInspsauTab();
+      if (!document.getElementById('shifts-modal').classList.contains('hidden')) renderShiftsList();
+      if (failures.length === 0 && updatedCount > 0) {
+        setCloudSyncStatus('online', 'Sincronizado');
+        showToast(`Sincronização concluída (${updatedCount} coleções atualizadas).`);
+      } else if (updatedCount > 0) {
+        setCloudSyncStatus('online', 'Parcial');
+        showToast(`Atualizado (${updatedCount}), mas falhou em: ${failures.join(', ')}`);
+      } else {
+        setCloudSyncStatus('error', 'Falha na sync');
+        showToast(
+          failures.length
+            ? `Falha ao buscar do servidor: ${failures.join(', ')}`
+            : 'Nenhum documento encontrado no servidor Firestore.'
+        );
+      }
+      isForceSyncing = false;
+      if (btn) btn.disabled = false;
+      if (icon) icon.classList.remove('fa-spin');
+    }
     function syncScheduleCellsToCloud() {
       if (!firebaseDb || isApplyingRemoteUpdate) return;
       setCloudSyncStatus('syncing', 'Salvando...');
@@ -3230,27 +3366,20 @@
     function getMonthKey(year, month) {
       return `${year}-${month}`;
     }
-    function hasCht(person, role) {
-      const target = String(role || '').toUpperCase();
-      if (Array.isArray(person.chtList)) {
-        return person.chtList.map(c => String(c).toUpperCase()).includes(target);
-      }
-      return String(person.cht || '').toUpperCase() === target;
-    }
     function getScheduleGroupMembers(groupType) {
       if (groupType === 'SUPERVISORES') {
         return personnelList
-          .filter(p => hasCht(p, 'SUPERVISOR'))
+          .filter(p => SUPERVISOR_GROUP_IDS.includes(p.id) || p.cht === 'SUPERVISOR')
           .sort((a, b) => a.num - b.num);
       }
       if (groupType === 'INSTRUTORES_REF') {
         return personnelList
-          .filter(p => hasCht(p, 'INSTRUTOR') || hasCht(p, 'SUPERVISOR'))
+          .filter(p => p.cht === 'SUPERVISOR' || p.cht === 'INSTRUTOR')
           .sort((a, b) => a.num - b.num);
       }
       if (groupType === 'OPERADORES') {
         return personnelList
-          .filter(p => p.regime === 'ESCALA' && hasCht(p, 'OPERADOR'))
+          .filter(p => p.regime === 'ESCALA' && p.cht === 'OPERADOR')
           .sort((a, b) => a.num - b.num);
       }
       if (groupType === 'TODOS_ESCALA') {
@@ -3889,9 +4018,9 @@
       if (groupFilter === 'ESCALA') list = list.filter(p => p.regime === 'ESCALA');
       else if (groupFilter === 'EXPEDIENTE') list = list.filter(p => p.regime === 'EXPEDIENTE');
       else if (groupFilter === 'ESTÁGIO') list = list.filter(p => p.regime === 'ESTÁGIO');
-      else if (groupFilter === 'SUPERVISORES') list = list.filter(p => hasCht(p, 'SUPERVISOR'));
-      else if (groupFilter === 'INSTRUTORES') list = list.filter(p => hasCht(p, 'INSTRUTOR'));
-      else if (groupFilter === 'OPERADORES') list = list.filter(p => hasCht(p, 'OPERADOR'));
+      else if (groupFilter === 'SUPERVISORES') list = list.filter(p => p.cht === 'SUPERVISOR');
+      else if (groupFilter === 'INSTRUTORES') list = list.filter(p => p.cht === 'INSTRUTOR');
+      else if (groupFilter === 'OPERADORES') list = list.filter(p => p.cht === 'OPERADOR');
       if (search) {
         list = list.filter(p =>
           p.nomeGuerra.toLowerCase().includes(search) ||
@@ -4481,7 +4610,7 @@
           if (!haystack.includes(search)) return false;
         }
         if (pg && p.pg !== pg) return false;
-        if (cht && !hasCht(p, cht)) return false;
+        if (cht && p.cht !== cht) return false;
         if (regime && p.regime !== regime) return false;
         if (pfo && p.pfo !== pfo) return false;
         if (inspsauFilter) {
@@ -4562,10 +4691,10 @@
       document.getElementById('kpi-reg-escala').textContent = personnelList.filter(p => p.regime === 'ESCALA').length;
       document.getElementById('kpi-reg-expediente').textContent = personnelList.filter(p => p.regime === 'EXPEDIENTE').length;
       document.getElementById('kpi-reg-estagio').textContent = personnelList.filter(p => p.regime === 'ESTÁGIO').length;
-      document.getElementById('kpi-cht-sup').textContent = personnelList.filter(p => hasCht(p, 'SUPERVISOR')).length;
-      document.getElementById('kpi-cht-inst').textContent = personnelList.filter(p => hasCht(p, 'INSTRUTOR')).length;
-      document.getElementById('kpi-cht-ope').textContent = personnelList.filter(p => hasCht(p, 'OPERADOR')).length;
-      document.getElementById('kpi-cht-est').textContent = personnelList.filter(p => hasCht(p, 'ESTAGIÁRIO')).length;
+      document.getElementById('kpi-cht-sup').textContent = personnelList.filter(p => p.cht === 'SUPERVISOR').length;
+      document.getElementById('kpi-cht-inst').textContent = personnelList.filter(p => p.cht === 'INSTRUTOR').length;
+      document.getElementById('kpi-cht-ope').textContent = personnelList.filter(p => p.cht === 'OPERADOR').length;
+      document.getElementById('kpi-cht-est').textContent = personnelList.filter(p => p.cht === 'ESTAGIÁRIO').length;
       let vencida = 0, proxima = 0, valida = 0, semData = 0;
       personnelList.forEach(p => {
         const code = getInspsauStatus(p.inspsau).code;
