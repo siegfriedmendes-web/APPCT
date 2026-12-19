@@ -3373,7 +3373,7 @@
     function getScheduleGroupMembers(groupType) {
       if (groupType === 'SUPERVISORES') {
         return personnelList
-          .filter(p => SUPERVISOR_GROUP_IDS.includes(p.id) || p.cht === 'SUPERVISOR')
+          .filter(p => p.cht === 'SUPERVISOR')
           .sort((a, b) => a.num - b.num);
       }
       if (groupType === 'INSTRUTORES_REF') {
@@ -5069,24 +5069,20 @@
         }
       );
     }
-
     async function syncInitialDataToFirestore() {
       if (!requireAdminAuth('sincronizar o cadastro atual com o Firestore')) return;
       if (!firebaseDb || typeof firebase === 'undefined') {
         showToast('Firebase indisponível no momento. Verifique sua conexão.');
         return;
       }
-
       setCloudSyncStatus('syncing', 'Sincronizando base...');
       const docRef = firebaseDb.collection('appct_dados').doc('efetivo');
-
       try {
         // Usa o estado atual da aplicação (personnelList) como fonte da verdade,
         // garantindo que exclusões (ex: remoção de ATCO) e edições locais não sejam revertidas.
         const currentList = personnelList
           .map(normalizePersonnelRecord)
           .sort((a, b) => (Number(a.num) || 0) - (Number(b.num) || 0));
-
         // Grava no Firestore sobrescrevendo o campo 'list' com a lista atual da aplicação
         await docRef.set({
           list: currentList,
@@ -5094,20 +5090,17 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedBy: currentUser.email
         }, { merge: true });
-
         personnelList = currentList;
         const curY = parseInt(document.getElementById('sched-year').value, 10) || 2027;
         if (ensureExpedienteBloqForYear(curY)) {
           saveScheduleStorage();
         }
         safeSetItem(STORAGE_KEY, JSON.stringify(personnelList));
-
         applyFilters();
         renderScheduleMatrix();
         if (!document.getElementById('view-anual').classList.contains('hidden')) renderAnnualWorkload();
         if (!document.getElementById('view-pfo').classList.contains('hidden')) renderPfoMatrix();
         if (!document.getElementById('view-inspsau').classList.contains('hidden')) renderInspsauTab();
-
         setCloudSyncStatus('online', 'Sincronizado');
         showToast(`Sincronização concluída! ${currentList.length} ATCO(s) enviados da aplicação para o Firestore.`);
       } catch (err) {
@@ -5117,7 +5110,6 @@
         showToast('Falha ao sincronizar com o Firestore. Nenhum dado local foi sobrescrito.');
       }
     }
-
     function confirmRestoreDefaults() {
       if (!requireAdminAuth('restaurar o cadastro padrão')) return;
       openConfirmModal(
