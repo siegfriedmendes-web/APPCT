@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Gestão de Efetivo e Escala • APP-CT</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -2095,6 +2098,9 @@
         firebaseAuth.onAuthStateChanged((user) => {
           currentUser = user || null;
           updateAuthUI();
+          if (currentUser && pendingScheduleCloudSync) {
+            syncScheduleCellsToCloud();
+          }
           applyFilters();
           renderScheduleMatrix();
           if (!document.getElementById('view-anual').classList.contains('hidden')) {
@@ -2111,6 +2117,12 @@
           }
         });
         setupFirestoreListeners();
+        setTimeout(() => forceSyncFromFirestore({ silent: true }), 800);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            forceSyncFromFirestore({ silent: true });
+          }
+        });
       } catch (err) {
         console.error('Erro ao inicializar Firebase:', err);
         setCloudSyncStatus('error', 'Erro Nuvem');
@@ -2136,6 +2148,12 @@
         if (docSnap.exists) {
           const remote = docSnap.data();
           if (remote && remote.data && typeof remote.data === 'object') {
+            if (pendingScheduleCloudSync && !currentUser) {
+              cloudInitialSyncDone.escala = true;
+              setCloudSyncStatus('error', 'Pendente (Regras)');
+              return;
+            }
+            pendingScheduleCloudSync = false;
             isApplyingRemoteUpdate = true;
             scheduleData = remote.data;
             const curY = parseInt(document.getElementById('sched-year').value, 10) || 2027;
@@ -2147,7 +2165,7 @@
             }
             isApplyingRemoteUpdate = false;
           }
-        } else if (!cloudInitialSyncDone.escala) {
+        } else if (!cloudInitialSyncDone.escala && !docSnap.metadata.fromCache) {
           syncScheduleCellsToCloud();
         }
         cloudInitialSyncDone.escala = true;
@@ -2254,10 +2272,11 @@
       });
     }
     let isForceSyncing = false;
-    async function forceSyncFromFirestore() {
+    async function forceSyncFromFirestore(options = {}) {
+      const silent = Boolean(options && options.silent);
       if (isForceSyncing) return;
       if (!firebaseDb || typeof firebase === 'undefined') {
-        showToast('Firebase indisponível no momento.');
+        if (!silent) showToast('Firebase indisponível no momento.');
         return;
       }
       isForceSyncing = true;
@@ -2265,7 +2284,7 @@
       const icon = document.getElementById('force-sync-icon');
       if (btn) btn.disabled = true;
       if (icon) icon.classList.add('fa-spin');
-      setCloudSyncStatus('syncing', 'Forçando sync...');
+      setCloudSyncStatus('syncing', 'Sincronizando...');
       const col = firebaseDb.collection('appct_dados');
       const failures = [];
       let updatedCount = 0;
@@ -2368,35 +2387,55 @@
       if (!document.getElementById('shifts-modal').classList.contains('hidden')) renderShiftsList();
       if (failures.length === 0 && updatedCount > 0) {
         setCloudSyncStatus('online', 'Sincronizado');
-        showToast(`Sincronização concluída (${updatedCount} coleções atualizadas).`);
       } else if (updatedCount > 0) {
         setCloudSyncStatus('online', 'Parcial');
-        showToast(`Atualizado (${updatedCount}), mas falhou em: ${failures.join(', ')}`);
       } else {
         setCloudSyncStatus('error', 'Falha na sync');
-        showToast(
-          failures.length
-            ? `Falha ao buscar do servidor: ${failures.join(', ')}`
-            : 'Nenhum documento encontrado no servidor Firestore.'
-        );
+      }
+      if (!silent) {
+        if (failures.length === 0 && updatedCount > 0) {
+          showToast(`Sincronização concluída (${updatedCount} coleções atualizadas).`);
+        } else if (updatedCount > 0) {
+          showToast(`Atualizado (${updatedCount}), mas falhou em: ${failures.join(', ')}`);
+        } else {
+          showToast(
+            failures.length
+              ? `Falha ao buscar do servidor: ${failures.join(', ')}`
+              : 'Nenhum documento encontrado no servidor Firestore.'
+          );
+        }
       }
       isForceSyncing = false;
       if (btn) btn.disabled = false;
       if (icon) icon.classList.remove('fa-spin');
     }
+    let pendingScheduleCloudSync = false;
+    let lastSchedulePermissionToastAt = 0;
     function syncScheduleCellsToCloud() {
       if (!firebaseDb || isApplyingRemoteUpdate) return;
+      pendingScheduleCloudSync = true;
       setCloudSyncStatus('syncing', 'Salvando...');
-      firebaseDb.collection('appct_dados').doc('escala_mensal').set({
+      const payload = {
         data: scheduleData,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedBy: currentUser ? currentUser.email : 'publico'
-      }).then(() => {
+      };
+      firebaseDb.collection('appct_dados').doc('escala_mensal').set(payload, { merge: true }).then(() => {
+        pendingScheduleCloudSync = false;
         setCloudSyncStatus('online', 'Sincronizado');
       }).catch((err) => {
         console.error('Erro ao gravar escala_mensal:', err);
-        setCloudSyncStatus('error', 'Erro ao salvar');
-        showToast('Erro ao sincronizar escala com a nuvem. Verifique as regras do Firestore.');
+        const isPerm = err && (err.code === 'permission-denied' || String(err.message || '').includes('permission'));
+        setCloudSyncStatus('error', isPerm ? 'Pendente (Regras)' : 'Erro ao salvar');
+        const now = Date.now();
+        if (now - lastSchedulePermissionToastAt > 8000) {
+          lastSchedulePermissionToastAt = now;
+          if (!currentUser && isPerm) {
+            showToast('Alteração salva localmente. Para gravar na nuvem sem login, libere escrita em appct_dados/escala_mensal nas regras do Firestore.');
+          } else {
+            showToast('Erro ao sincronizar escala com a nuvem. Verifique as regras do Firestore.');
+          }
+        }
       });
     }
     function syncChpToCloud() {
@@ -3339,9 +3378,7 @@
       if (!scheduleData[key]) scheduleData[key] = {};
       const daysInMonth = getDaysInMonth(year, month);
       let modified = false;
-      const isExpRegime = (p) => String(p.regime || '').trim().toUpperCase() === 'EXPEDIENTE';
-      // 1) Aplica BLOQ em FDS/feriados vazios apenas para regime EXPEDIENTE
-      const expMembers = personnelList.filter(isExpRegime);
+      const expMembers = personnelList.filter(p => p.regime === 'EXPEDIENTE');
       expMembers.forEach(p => {
         if (!scheduleData[key][p.id]) scheduleData[key][p.id] = {};
         const pSched = scheduleData[key][p.id];
@@ -3350,22 +3387,6 @@
             const cur = (pSched[d] || '').trim();
             if (!cur) {
               pSched[d] = 'BLOQ';
-              modified = true;
-            }
-          }
-        }
-      });
-      // 2) Remove BLOQ indevido em finais de semana de militares que NÃO são do regime EXPEDIENTE
-      const nonExpMembers = personnelList.filter(p => !isExpRegime(p));
-      nonExpMembers.forEach(p => {
-        const pSched = scheduleData[key][p.id];
-        if (!pSched) return;
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dow = new Date(year, month - 1, d).getDay();
-          if (dow === 0 || dow === 6) {
-            const cur = String(pSched[d] || '').trim().toUpperCase();
-            if (cur === 'BLOQ') {
-              delete pSched[d];
               modified = true;
             }
           }
@@ -3526,10 +3547,27 @@
       const key = getMonthKey(year, month);
       const daysInMonth = getDaysInMonth(year, month);
       const shiftMap = getShiftMap();
+      const isNewMonth = !scheduleData[key] || Object.keys(scheduleData[key]).length === 0;
       if (!scheduleData[key]) scheduleData[key] = {};
       if (!chpData[key]) chpData[key] = {};
       if (ensureExpedienteBloqForMonth(year, month)) {
         safeSetItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleData));
+      }
+      if (isNewMonth) {
+        let changed = false;
+        personnelList.forEach(p => {
+          if (p.regime === 'EXPEDIENTE') {
+            if (!scheduleData[key][p.id]) scheduleData[key][p.id] = {};
+            for (let d = 1; d <= daysInMonth; d++) {
+              const dow = new Date(year, month - 1, d).getDay();
+              if ((dow === 0 || dow === 6) && !scheduleData[key][p.id][d]) {
+                scheduleData[key][p.id][d] = 'BLOQ';
+                changed = true;
+              }
+            }
+          }
+        });
+        if (changed) saveScheduleStorage();
       }
       const monthSched = scheduleData[key];
       const monthChp = chpData[key];
