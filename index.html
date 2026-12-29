@@ -2199,6 +2199,7 @@
             isApplyingRemoteUpdate = false;
           }
         } else if (!cloudInitialSyncDone.escala && !docSnap.metadata.fromCache) {
+          cloudInitialSyncDone.escala = true;
           syncScheduleCellsToCloud();
         }
         cloudInitialSyncDone.escala = true;
@@ -2448,6 +2449,8 @@
     let lastSchedulePermissionToastAt = 0;
     function syncScheduleCellsToCloud() {
       if (!firebaseDb || isApplyingRemoteUpdate) return;
+      // Não grava antes de receber a escala da nuvem (evita sobrescrever com cópia antiga)
+      if (!cloudInitialSyncDone.escala) return;
       pendingScheduleCloudSync = true;
       setCloudSyncStatus('syncing', 'Salvando...');
       const payload = {
@@ -2455,7 +2458,7 @@
         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedBy: currentUser ? currentUser.email : 'publico'
       };
-      firebaseDb.collection('appct_dados').doc('escala_mensal').set(payload, { merge: true }).then(() => {
+      firebaseDb.collection('appct_dados').doc('escala_mensal').set(payload, { mergeFields: ['data', 'updatedAt', 'updatedBy'] }).then(() => {
         pendingScheduleCloudSync = false;
         setCloudSyncStatus('online', 'Sincronizado');
       }).catch((err) => {
